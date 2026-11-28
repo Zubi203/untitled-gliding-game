@@ -2,17 +2,19 @@ using UnityEngine;
 using Unity.Mathematics;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
+using UnityEngine.EventSystems;
 
-public class MapGenerator : MonoBehaviour
+public class CanyonMapGenerator : MonoBehaviour
 {
     [SerializeField] private int width = 100;
     [SerializeField] private int height = 100;
-    [SerializeField] private int noiseScale = 10;
+    [SerializeField] private int noiseScale = 25;
     [SerializeField] private int terraceSteps = 15;
     [SerializeField] private float noiseResolution = 0.05f;
     [SerializeField] private float caveResolution = 0.1f;
     [SerializeField] private bool visualizeNoise;
-    [SerializeField] private AnimationCurve caveDensityCurve;
+    [SerializeField] private AnimationCurve caveDensityCurveX;
+    [SerializeField] private AnimationCurve caveDensityCurveY;
     [SerializeField] private AnimationCurve mountainDensityCurve;
     [SerializeField] private AnimationCurve mountainHeightCurve;
     private float[,,] heights;
@@ -29,9 +31,10 @@ public class MapGenerator : MonoBehaviour
 
         SetCanyonBase();
         SetMountains();
-        FlattenTops();
         CreateTunnels();
         TerraceTerrain();
+        FlattenTops();
+        Cleanup();
         marchingCubes.GenerateMesh(heights, noiseScale);
 
     }
@@ -152,8 +155,10 @@ public class MapGenerator : MonoBehaviour
                 for (int z = 0; z < width + 1; z++)
                 {
                     float currentHeight = height * noise.snoise((float3)transform.position + new float3(x, y, z) * caveResolution);
-                    currentHeight *= caveDensityCurve.Evaluate((float)x / (float)(width + 1));
-                    currentHeight *= caveDensityCurve.Evaluate((float)y / (float)(height + 1));
+                    currentHeight = currentHeight - ((y % terraceSteps) / terraceSteps) * (height / terraceSteps);
+                    currentHeight = (currentHeight > 0) ? 1 : 0;
+                    currentHeight *= caveDensityCurveX.Evaluate((float)x / (float)(width + 1));
+                    currentHeight *= caveDensityCurveY.Evaluate((float)y / (float)(height + 1));
                     currentHeight = Mathf.RoundToInt(currentHeight);
                     if (heights[x, y, z] <= 0f)
                     {
@@ -168,20 +173,54 @@ public class MapGenerator : MonoBehaviour
 
     private void TerraceTerrain()
     {
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        if (!visualizeNoise || !Application.isPlaying) return;
-
+        int stepHeight = height / terraceSteps;
         for (int x = 0; x < width + 1; x++)
         {
-            for (int y = 0; y < height + 1; y++)
+            for (int y = 0; y < height; y++)
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    Gizmos.color = new Color(heights[x, y, z], heights[x, y, z], heights[x, y, z], 1f);
-                    Gizmos.DrawCube(new Vector3(x, y, z) * noiseScale, Vector3.one);
+                    if (heights[x, y, z] == 0f && heights[x, y + 1, z] == 1f)
+                    {
+                        int targetY = (y / stepHeight) * stepHeight;
+
+                        for (int carveY = y; carveY > targetY; carveY--)
+                        {
+                            if (heights[x, carveY, z] == 1f) break;
+                            heights[x, carveY, z] = 1f;
+                        }
+                    }
+                    
+                }
+            }
+        }
+    }
+
+    private void Cleanup()
+    {
+        for (int x = 1; x < width; x++)
+        {
+            for (int y = 1; y < height; y++)
+            {
+                for (int z = 1; z < width; z++)
+                {
+                    if (heights[x, y, z] == 1f) continue;
+
+                    int numEmptySides = 0;
+
+                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
+                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
+                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
+                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
+                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
+                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
+
+                    if (numEmptySides > 5)
+                    {
+                        heights[x, y, z] = 1f;
+                    }
+
+
                 }
             }
         }
