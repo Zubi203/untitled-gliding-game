@@ -15,7 +15,7 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+  m_FogColor: {r: 0.8113208, g: 0.47330448, b: 0.32299745, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
   m_LinearFogStart: 0
@@ -395,7 +395,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bde37009a7817bf4dab096d4e626718e, type: 3}
   m_Name: 
@@ -520,7 +520,132 @@ MonoBehaviour:
   width: 128
   height: 96
   noiseScale: 25
-  noiseResolution: 0.05
+  baseHeight: 0.1
+  baseNoiseResolution: 0.04
+  towerDensityResolution: 0.1
+  towerHeightCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 1.568454
+      outSlope: 1.568454
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.19334763
+      value: 0.30325687
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.3998093
+      value: 0.55252576
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.6204701
+      value: 0.77710885
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1.0100098
+      value: 0.7744713
+      inSlope: -0.0067709796
+      outSlope: -0.0067709796
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  tunnelResolution: 0.15
+  tunnelClusterResolution: 0.05
+  tunnelDensityCurveY:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 9.175211
+      outSlope: 9.175211
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.109187745
+      value: 1.0018206
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.30697662
+      value: 0.6947346
+      inSlope: -1.1087202
+      outSlope: -1.1087202
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 1
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.47315288
+      value: 0.6930592
+      inSlope: -Infinity
+      outSlope: -Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6553167
+      value: 0.3790004
+      inSlope: -Infinity
+      outSlope: -Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.67036575
+      value: 0.0074642487
+      inSlope: 0.022421423
+      outSlope: 0.022421423
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.6409199
+    - serializedVersion: 3
+      time: 1.0033348
+      value: 0.0066452026
+      inSlope: -0.0024598266
+      outSlope: -0.0024598266
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  terraceSteps: 20
 --- !u!114 &71067523
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -533,6 +658,133 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0846e9c7ba0d0504d9d24a7c67599e43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  width: 128
+  height: 96
+  noiseScale: 25
+  noiseResolution: 0.05
+  baseHeight: 0.15
+  baseTerraceCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0.0033340454
+      value: 0.03805542
+      inSlope: 1.0422083
+      outSlope: 1.0422083
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.22891696
+      value: 0.2731598
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.48999578
+      value: 0.5414799
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.75
+      value: 0.7888586
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.84456563
+      outSlope: 0.84456563
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  largeSpireAvgRadius: 0.3
+  largeSpireNoiseResolution: 0.14
+  spireWitherCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.14446217
+      value: 0.50265205
+      inSlope: 0.41721335
+      outSlope: 0.41721335
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.90112597
+      outWeight: 0.29842904
+    - serializedVersion: 3
+      time: 1.0133362
+      value: 0.9942932
+      inSlope: 0.33609137
+      outSlope: 0.33609137
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.25553912
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spireBreakageCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.120917946
+      value: 0.0024511106
+      inSlope: 0.027432112
+      outSlope: 0.027432112
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.28671134
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spireBreakageResolution: 0.1
+  spireWitherResolution: 0.12
+  spireWitherThreshold: 0.2
 --- !u!114 &71067524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -540,7 +792,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fea8e03f451d4b14bb438e2ca2834228, type: 3}
   m_Name: 
