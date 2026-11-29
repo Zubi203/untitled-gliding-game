@@ -15,7 +15,7 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.8113208, g: 0.47330448, b: 0.32299745, a: 1}
+  m_FogColor: {r: 0.31061023, g: 0.28987536, b: 0.4641509, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
   m_LinearFogStart: 0
@@ -136,6 +136,8 @@ GameObject:
   - component: {fileID: 71067524}
   - component: {fileID: 71067523}
   - component: {fileID: 71067522}
+  - component: {fileID: 71067526}
+  - component: {fileID: 71067525}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Wall
@@ -792,15 +794,56 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fea8e03f451d4b14bb438e2ca2834228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
   width: 128
+  height: 64
+  noiseScale: 25
+  islandNoiseResolution: 0.15
+  islandDensityResolution: 0.04
+  islandBottomResolution: 0.3
+  terraceSteps: 20
+  debrisNoiseResolution: 0.1
+  debrisClusterResolution: 0.04
+--- !u!114 &71067525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71067515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8f5f394e1126d540ab1fdeef157b6f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  width: 128
   height: 96
   noiseScale: 25
-  noiseResolution: 0.05
+  planetResolution: 0.02
+  planetBreakageResolution: 0.1
+  planetBreakageThreshold: 0.1
+  planetInnerResolution: 0.15
+  debrisNoiseResolution: 0.07
+  debrisClusterResolution: 0.04
+--- !u!114 &71067526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71067515}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48ee451fcf583b64a9a260a11dd8f442, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  width: 128
+  height: 96
+  noiseScale: 25
 --- !u!1 &347017172
 GameObject:
   m_ObjectHideFlags: 0
@@ -1207,7 +1250,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 953
+      value: 1843
       objectReference: {fileID: 0}
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalPosition.z
