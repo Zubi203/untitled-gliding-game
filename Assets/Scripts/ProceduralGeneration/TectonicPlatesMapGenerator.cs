@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 public class TectonicPlatesMapGenerator : MonoBehaviour
@@ -5,6 +6,19 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
     [SerializeField] private int width = 128;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
+
+    [Header("Plates")]
+    [SerializeField] private float plateWidthResolution = 0.05f;
+    [SerializeField] private float plateThicknessResolution = 0.5f;
+    [SerializeField] private float maxHeightPercent = 0.8f;
+
+    [Header("Spires")]
+    [SerializeField] private float spireResolution = 0.05f;
+    [SerializeField] private AnimationCurve spireHeightCurve;
+
+    [Header("Debris")]
+    [SerializeField] private float debrisNoiseResolution = 0.1f;
+    [SerializeField] private float debrisClusterResolution = 0.04f;
 
     private float[,,] heights;
     private MarchingCubes marchingCubes;
@@ -38,7 +52,26 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
             {
                 for(int z = 0; z < width + 1; z++)
                 {
-                    
+                    float plateMap = noise.cnoise(new float3(x * plateWidthResolution, y * plateThicknessResolution, z * plateWidthResolution));
+                    float heightPercent = (float)y / (float)(height + 1);
+                    if (plateMap > 0.4f)
+                    {
+                        heights[x, y, z] = 0f;
+                    }
+                    else
+                    {
+                        heights[x, y, z] = 1f;
+                    }
+
+                    if (y == 0)
+                    {
+                        heights[x, y, z] = 0f;
+                    }
+
+                    if (heightPercent > maxHeightPercent)
+                    {
+                        heights[x, y, z] = 1f;
+                    }
 
                 }
             }
@@ -47,12 +80,49 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
 
     private void CreateSpires()
     {
-        
+        for(int x = 0; x < width + 1; x++)
+        {
+            for(int y = 0; y < height + 1; y++)
+            {
+                for(int z = 0; z < width + 1; z++)
+                {
+                    float2 spireMapRaw = noise.cellular(new float3(x, 0f, z) * spireResolution);
+                    float spireMap = spireMapRaw.y - spireMapRaw.x;
+                    float heightPercent = (float)y / (float)(height + 1);
+                    spireMap *= spireHeightCurve.Evaluate(heightPercent);
+
+                    if (spireMap > 0.4f)
+                    {
+                        heights[x, y, z] = 0f;
+                    }
+
+                    
+
+                }
+            }
+        }
     }
 
     private void AddFloatingRocks()
     {
-        
+        for (int x = 0; x < width + 1; x++)
+        {
+            for (int y = 0; y < height + 1; y++)
+            {
+                for (int z = 0; z < width + 1; z++)
+                {
+                    float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterResolution);
+                    clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
+                    float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseResolution);
+                    debrisMap *= clusterMap;
+                    if (debrisMap > 0.6f)
+                    {
+                        heights[x, y, z] = 0f;
+                    }
+
+                }
+            }
+        }
     }
 
     private void Cleanup()
