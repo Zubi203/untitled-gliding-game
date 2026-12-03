@@ -21,6 +21,7 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
     [SerializeField] private float debrisClusterResolution = 0.04f;
 
     private float[,,] heights;
+    private int[,,] debrisArea;
     private MarchingCubes marchingCubes;
 
     private void Start()
@@ -33,10 +34,11 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
         if (marchingCubes == null) return;
 
         heights =  new float[width + 1, height + 1, width + 1];
+        debrisArea =  new int[width + 1, height + 1, width + 1];
 
         CreatePlates();
         CreateSpires();
-        AddFloatingRocks();
+        //AddFloatingRocks();
         Cleanup();
 
 
@@ -54,14 +56,10 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
                 {
                     float plateMap = noise.cnoise(new float3(x * plateWidthResolution, y * plateThicknessResolution, z * plateWidthResolution));
                     float heightPercent = (float)y / (float)(height + 1);
-                    if (plateMap > 0.4f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-                    else
-                    {
-                        heights[x, y, z] = 1f;
-                    }
+
+                    debrisArea[x, y, z] = (plateMap > 0.1f) ? 1 : 0;
+
+                    heights[x, y, z] = (plateMap > 0.4f) ? 0f : 1f;
 
                     if (y == 0)
                     {
@@ -96,6 +94,11 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
                         heights[x, y, z] = 0f;
                     }
 
+                    if (spireMap > 0.1f)
+                    {
+                        debrisArea[x, y, z] = 1;
+                    }
+
                     
 
                 }
@@ -111,6 +114,7 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
+                    if (debrisArea[x, y, z] == 0) continue;
                     float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterResolution);
                     clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
                     float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseResolution);
@@ -118,6 +122,12 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
                     if (debrisMap > 0.6f)
                     {
                         heights[x, y, z] = 0f;
+                    }
+
+                    float heightPercent = (float)y / (float)(height + 1);
+                    if (heightPercent > maxHeightPercent)
+                    {
+                        heights[x, y, z] = 1f;
                     }
 
                 }

@@ -138,6 +138,7 @@ GameObject:
   - component: {fileID: 71067522}
   - component: {fileID: 71067526}
   - component: {fileID: 71067525}
+  - component: {fileID: 71067527}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Wall
@@ -198,7 +199,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a4c8b2f7b3605d64281e0f119c297ea1, type: 2}
+  - {fileID: 2100000, guid: cab9422f168284344ba6c89da855458f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -844,25 +845,25 @@ MonoBehaviour:
   width: 128
   height: 96
   noiseScale: 25
-  plateWidthResolution: 0.03
+  plateWidthResolution: 0.035
   plateThicknessResolution: 0.4
   maxHeightPercent: 0.8
-  spireResolution: 0.1
+  spireResolution: 0.12
   spireHeightCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
       value: 1
-      inSlope: -1.2292173
-      outSlope: -1.2292173
+      inSlope: -0.7572581
+      outSlope: -0.7572581
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.04666667
+      outWeight: 0.06440696
     - serializedVersion: 3
-      time: 1.0087433
-      value: 0.5015068
+      time: 1.0106049
+      value: 0.54847336
       inSlope: -0.16608417
       outSlope: -0.16608417
       tangentMode: 0
@@ -872,8 +873,20 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  debrisNoiseResolution: 0.1
-  debrisClusterResolution: 0.04
+  debrisNoiseResolution: 0.07
+  debrisClusterResolution: 0.08
+--- !u!114 &71067527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71067515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac2507af7297c974aa65d8edac6686c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
