@@ -420,7 +420,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 695564407}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1629591131}
+        m_TargetAssemblyTypeName: TitleScreen, Assembly-CSharp
+        m_MethodName: ButtonPress
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &695564407
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -720,7 +732,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 796455381}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1629591131}
+        m_TargetAssemblyTypeName: TitleScreen, Assembly-CSharp
+        m_MethodName: ButtonPress
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &796455381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -978,7 +1002,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1193579330}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1629591131}
+        m_TargetAssemblyTypeName: TitleScreen, Assembly-CSharp
+        m_MethodName: ButtonPress
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1193579330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1590,6 +1626,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfaab267ec5e0a34f97ff92e93d19dd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  buttonSound: {fileID: 8300000, guid: f16e8c676e452184c8674bece78433ca, type: 3}
 --- !u!4 &1629591132
 Transform:
   m_ObjectHideFlags: 0

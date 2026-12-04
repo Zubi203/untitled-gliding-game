@@ -1,8 +1,4 @@
 using UnityEngine;
-using Unity.Mathematics;
-using UnityEngine.Rendering.Universal;
-using UnityEngine.UIElements;
-using UnityEngine.EventSystems;
 
 public class CanyonMapGenerator : MonoBehaviour
 {
@@ -154,7 +150,7 @@ public class CanyonMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float currentHeight = height * noise.snoise((float3)transform.position + new float3(x, y, z) * caveResolution);
+                    float currentHeight = height * NoiseGenerator.SimplexNoise3D(new Vector3(x, y ,z), caveResolution);
                     currentHeight = currentHeight - ((y % terraceSteps) / terraceSteps) * (height / terraceSteps);
                     currentHeight = (currentHeight > 0) ? 1 : 0;
                     currentHeight *= caveDensityCurveX.Evaluate((float)x / (float)(width + 1));

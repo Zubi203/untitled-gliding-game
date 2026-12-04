@@ -1,7 +1,4 @@
-using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement.CodeGen;
 using UnityEngine;
-using Unity.Mathematics;
 
 public class FracturedSpiresMapGenerator : MonoBehaviour
 {
@@ -120,7 +117,7 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float currentHeight = noise.snoise((float3)transform.position + new float3(x, y, z) * spireWitherResolution);
+                    float currentHeight = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), spireWitherResolution);
                     float heightPercent = (float)y / (float)(height + 1);
                     currentHeight *= spireWitherCurve.Evaluate(heightPercent);
                     if (heights[x, y ,z] == 0f && currentHeight >= spireWitherThreshold)
@@ -141,7 +138,7 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float2 rawCellularNoise = noise.cellular(new float3(x, y, z) * spireBreakageResolution);
+                    Vector2 rawCellularNoise = NoiseGenerator.CellularNoise3D(new Vector3(x, y, z), spireBreakageResolution);
                     float breakageMap = rawCellularNoise.y - rawCellularNoise.x;
                     float heightPercent = (float)y / (float)(height + 1);
                     float breakageThreshold = spireBreakageCurve.Evaluate(heightPercent);
@@ -149,9 +146,6 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
                     {
                         heights[x, y, z] = 1f;
                     }
-
-
-
                 }
             }
         }

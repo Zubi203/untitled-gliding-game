@@ -1,6 +1,4 @@
 using NUnit.Framework;
-using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class SkyIslandsMapGenerator : MonoBehaviour
@@ -56,9 +54,9 @@ public class SkyIslandsMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float islandDensityMap = noise.cnoise(new float3(x, y ,z) * islandDensityResolution);
+                    float islandDensityMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y ,z), islandDensityResolution);
                     islandDensityMap = (islandDensityMap > 0.3f) ? 1f : 0f;
-                    float2 islandMapRaw = noise.cellular(new float3(x, 0f, z) * islandNoiseResolution);
+                    Vector2 islandMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), islandNoiseResolution);
                     float islandMap = islandMapRaw.y - islandMapRaw.x;
                     islandMap *= islandDensityMap;
                     if (islandMap > 0.2f)
@@ -99,7 +97,7 @@ public class SkyIslandsMapGenerator : MonoBehaviour
                 for (int z = 0; z < width + 1; z++)
                 {
                     if (islandBasesMap[x, z] == 0) continue;
-                    float2 islandBottomMap = noise.cellular(new float3(x, 0f, z) * islandBottomResolution);
+                    Vector2 islandBottomMap = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), islandBottomResolution);
                     float islandBottoms = islandBottomMap.y - islandBottomMap.x;
 
                     if (islandBottoms < 0.1f) continue;
@@ -153,9 +151,9 @@ public class SkyIslandsMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterResolution);
+                    float clusterMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), debrisClusterResolution);
                     clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-                    float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseResolution);
+                    float debrisMap = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), debrisNoiseResolution);
                     debrisMap *= clusterMap;
                     if (debrisMap > 0.5f)
                     {

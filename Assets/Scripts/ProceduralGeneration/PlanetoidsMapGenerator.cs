@@ -1,5 +1,4 @@
 using UnityEngine;
-using Unity.Mathematics;
 
 public class PlanetoidsMapGenerator : MonoBehaviour
 {
@@ -54,7 +53,7 @@ public class PlanetoidsMapGenerator : MonoBehaviour
             {
                 for(int z = 0; z < width + 1; z++)
                 {
-                    float2 planetOuterMapRaw = noise.cellular(new float3(x, y ,z) * planetResolution);
+                    Vector2 planetOuterMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, y ,z), planetResolution);
                     float planetOuterMap = planetOuterMapRaw.x;
                     float outerThreshold = 0.35f;
                     float innerThreshold = 0.3f;
@@ -83,7 +82,7 @@ public class PlanetoidsMapGenerator : MonoBehaviour
             {
                 for(int z = 0; z < width + 1; z++)
                 {
-                    float shellBreakageMap = noise.cnoise(new float3(x, y, z) * planetBreakageResolution);
+                    float shellBreakageMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), planetBreakageResolution);
                     if (shellBreakageMap > planetBreakageThreshold && heights[x, y, z] == 0f)
                     {
                         heights[x, y, z] = 1f;
@@ -102,7 +101,7 @@ public class PlanetoidsMapGenerator : MonoBehaviour
                 for(int z = 0; z < width + 1; z++)
                 {
                     if (planetInsides[x, y, z] == 0f) continue;
-                    float2 planetInnerMapRaw = noise.cellular(new float3(x, y ,z) * planetInnerResolution);
+                    Vector2 planetInnerMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, y ,z), planetInnerResolution);
                     float planetInnerMap = planetInnerMapRaw.y * planetInnerMapRaw.x;
                     if (planetInnerMap > 0.4f)
                     {
@@ -123,9 +122,9 @@ public class PlanetoidsMapGenerator : MonoBehaviour
                 for (int z = 0; z < width + 1; z++)
                 {
                     if (planetInsides[x, y, z] == 1f) continue;
-                    float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterResolution);
+                    float clusterMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), debrisClusterResolution);
                     clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-                    float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseResolution);
+                    float debrisMap = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), debrisNoiseResolution);
                     debrisMap *= clusterMap;
                     if (debrisMap > 0.6f)
                     {

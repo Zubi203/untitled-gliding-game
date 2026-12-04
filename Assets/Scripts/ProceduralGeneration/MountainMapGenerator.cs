@@ -1,4 +1,3 @@
-using Unity.Mathematics;
 using UnityEngine;
 
 public class MountainMapGenerator : MonoBehaviour
@@ -120,7 +119,7 @@ public class MountainMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float currentHeight = height * -noise.cnoise((float3)transform.position + new float3(x, y, z) * caveResolution);
+                    float currentHeight = height * -NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), caveResolution);
                     currentHeight *= caveDensityCurveX.Evaluate((float)x / (float)(width + 1));
                     currentHeight *= caveDensityCurveY.Evaluate((float)y / (float)(height + 1));
                     currentHeight = Mathf.RoundToInt(currentHeight);

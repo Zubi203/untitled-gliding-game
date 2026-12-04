@@ -1,4 +1,3 @@
-using Unity.Mathematics;
 using UnityEngine;
 
 public class TectonicPlatesMapGenerator : MonoBehaviour
@@ -54,7 +53,8 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
             {
                 for(int z = 0; z < width + 1; z++)
                 {
-                    float plateMap = noise.cnoise(new float3(x * plateWidthResolution, y * plateThicknessResolution, z * plateWidthResolution));
+                    Vector3 plateCoords = new Vector3(x * plateWidthResolution, y * plateThicknessResolution, z * plateWidthResolution);
+                    float plateMap = NoiseGenerator.PerlinNoise3D(plateCoords);
                     float heightPercent = (float)y / (float)(height + 1);
 
                     debrisArea[x, y, z] = (plateMap > 0.1f) ? 1 : 0;
@@ -84,7 +84,7 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
             {
                 for(int z = 0; z < width + 1; z++)
                 {
-                    float2 spireMapRaw = noise.cellular(new float3(x, 0f, z) * spireResolution);
+                    Vector2 spireMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), spireResolution);
                     float spireMap = spireMapRaw.y - spireMapRaw.x;
                     float heightPercent = (float)y / (float)(height + 1);
                     spireMap *= spireHeightCurve.Evaluate(heightPercent);
@@ -115,9 +115,9 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
                 for (int z = 0; z < width + 1; z++)
                 {
                     if (debrisArea[x, y, z] == 0) continue;
-                    float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterResolution);
+                    float clusterMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), debrisClusterResolution);
                     clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-                    float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseResolution);
+                    float debrisMap = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), debrisNoiseResolution);
                     debrisMap *= clusterMap;
                     if (debrisMap > 0.6f)
                     {

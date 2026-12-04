@@ -1,7 +1,9 @@
+using PooledAudioSystem;
 using UnityEngine;
 
 public class TitleScreen : MonoBehaviour
 {
+    [SerializeField] private AudioClip buttonSound;
     public void PlayButtonPressed()
     {
         SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
@@ -11,5 +13,13 @@ public class TitleScreen : MonoBehaviour
             .UseLoadingOverlay()
             .Unload(SceneDatabase.Scenes.TitleScreen)
             .Perform();
+    }
+
+    public void ButtonPress()
+    {
+        AudioManager manager = ServiceLocator.Instance.GetService<AudioManager>();
+        manager.CreateSound(buttonSound)
+            .WithRandomPitch(0.1f)
+            .Play();
     }
 }

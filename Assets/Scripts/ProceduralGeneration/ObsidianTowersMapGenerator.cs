@@ -1,4 +1,3 @@
-using Unity.Mathematics;
 using UnityEngine;
 
 public class ObsidianTowersMapGenerator : MonoBehaviour
@@ -82,7 +81,7 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
                 for(int z = 0; z < width + 1; z++)
                 {
                     float clusterMapRaw = Mathf.PerlinNoise(x * baseNoiseResolution, z * baseNoiseResolution);
-                    float2 towerMapRaw = noise.cellular(new float3(x, 0f, z) * towerDensityResolution);
+                    Vector2 towerMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), towerDensityResolution);
                     float heightPercent = (float)y / (float)(height + 1);
                     float towerMap = towerMapRaw.y * towerMapRaw.x;
                     float towerGapMap = towerMapRaw.y - towerMapRaw.x;
@@ -112,13 +111,13 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float tunnelMap = height * -noise.snoise((float3)transform.position + new float3(x, y, z) * tunnelResolution);
+                    float tunnelMap = height * -NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), tunnelResolution);
                     tunnelMap = tunnelMap - ((y % terraceSteps) / terraceSteps) * (height / terraceSteps);
                     tunnelMap = (tunnelMap > 0) ? 1 : 0;
                     tunnelMap *= tunnelDensityCurveY.Evaluate((float)y / (float)(height + 1));
                     tunnelMap = Mathf.Round(tunnelMap);
 
-                    float tunnelClusterMap = -noise.snoise(new float3(x, y, z) * tunnelClusterResolution);
+                    float tunnelClusterMap = -NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), tunnelClusterResolution);
                     tunnelClusterMap = (tunnelClusterMap > 0.3f) ? 1f : 0f;
                     tunnelMap *= tunnelClusterMap;
 
