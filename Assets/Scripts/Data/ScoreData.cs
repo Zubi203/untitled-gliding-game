@@ -1,8 +1,9 @@
+using SaveAndLoadSystem;
 using UnityEngine;
 using UnityEngine.Events;
 
 [CreateAssetMenu(fileName = "ScoreData", menuName = "Scriptable Objects/ScoreData")]
-public class ScoreData : ScriptableObject
+public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 {
     public UnityEvent<int> TotalScoreChanged;
     public UnityEvent<int> ScorePoolChanged;
@@ -41,4 +42,21 @@ public class ScoreData : ScriptableObject
         ResetScorePool();
     }
 
+    public void Save(ref ScoreSaveData data)
+    {
+        
+    }
+
+    public void Load(ScoreSaveData data)
+    {
+        
+    }
+
+}
+
+[System.Serializable]
+public struct ScoreSaveData
+{
+    public int highestScore;
+    public int highestCombo;
 }

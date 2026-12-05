@@ -17,8 +17,9 @@ public class TitleScreen : MonoBehaviour
 
     public void ButtonPress()
     {
-        AudioManager manager = ServiceLocator.Instance.GetService<AudioManager>();
-        manager.CreateSound(buttonSound)
+        AudioManager audioManager = ServiceLocator.Instance.GetService<AudioManager>();
+
+        audioManager.CreateSound(buttonSound)
             .WithRandomPitch(0.1f)
             .Play();
     }
