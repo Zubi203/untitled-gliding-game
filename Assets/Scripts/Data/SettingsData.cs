@@ -2,16 +2,21 @@ using SaveAndLoadSystem;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "SettingsData", menuName = "Scriptable Objects/SettingsData")]
-public class SettingsData : ScriptableObject, ISaveable<SettingsData>
+public class SettingsData : ScriptableObject, ISaveable<Settings>
 {
-    public void Save(ref SettingsData data)
+    private Settings settingsData;
+    public void Save(ref Settings data)
     {
-        
+        data.Audio = settingsData.Audio;
+        data.Video = settingsData.Video;
+        data.Gameplay = settingsData.Gameplay;
     }
 
-    public void Load(SettingsData data)
+    public void Load(Settings data)
     {
-        
+        settingsData.Audio = data.Audio;
+        settingsData.Video = data.Video;
+        settingsData.Gameplay = data.Gameplay;
     }
 }
 

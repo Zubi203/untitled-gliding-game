@@ -5,33 +5,33 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SeedData", menuName = "Scriptable Objects/SeedData")]
 public class SeedData : ScriptableObject, ISaveable<SeedSaveData>
 {
-    private SeedSaveData data;
+    private SeedSaveData seedData;
 
     public void SaveSeed(string seed)
     {
-        if (data.savedSeeds.Contains(seed)) return;
-        data.savedSeeds.Add(seed);
+        if (seedData.savedSeeds.Contains(seed)) return;
+        seedData.savedSeeds.Add(seed);
     }
 
     public void DeleteSeed(string seed)
     {
-        if (!data.savedSeeds.Contains(seed)) return;
-        data.savedSeeds.Remove(seed);
+        if (!seedData.savedSeeds.Contains(seed)) return;
+        seedData.savedSeeds.Remove(seed);
     }
 
     public List<string> GetSavedSeeds()
     {
-        return data.savedSeeds;
+        return seedData.savedSeeds;
     }
 
     public void Save(ref SeedSaveData data)
     {
-        
+        data.savedSeeds = seedData.savedSeeds;
     }
 
     public void Load(SeedSaveData data)
     {
-        
+        seedData.savedSeeds = data.savedSeeds;
     }
 }
 

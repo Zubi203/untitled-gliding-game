@@ -12,6 +12,7 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     public int BaseScoreGain = 10;
     public int CurrentScore => _currentScore;
     public int ScorePool => _scorePool;
+    private ScoreSaveData scoreRecords;
 
 
     public void ChangeTotalScore(int amount)
@@ -44,12 +45,14 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 
     public void Save(ref ScoreSaveData data)
     {
-        
+        data.highestScore = scoreRecords.highestScore;
+        data.highestCombo = scoreRecords.highestCombo;
     }
 
     public void Load(ScoreSaveData data)
     {
-        
+        scoreRecords.highestScore = data.highestScore;
+        scoreRecords.highestCombo = data.highestCombo;
     }
 
 }

@@ -1,28 +1,31 @@
 using UnityEngine;
 
-public class SaveDataHandler : Service
+namespace SaveAndLoadSystem
 {
-    #region Service
-        void Awake()
-        {
-            RegisterToServiceLocator(this);
-        }
-
-        void OnDestroy()
-        {
-            UnregisterFromServiceLocator<SaveDataHandler>();
-        }
-
-        #endregion
-    
-    public ScoreData scoreData;
-    public SettingsData settingsData;
-    public SeedData seedData;
-
-    void Start()
+    public class SaveDataHandler : Service
     {
-        scoreData = Resources.Load<ScoreData>(nameof(ScoreData));
-        settingsData = Resources.Load<SettingsData>(nameof(SettingsData));
-        seedData = Resources.Load<SeedData>(nameof(SeedData));
+        #region Service
+            void Awake()
+            {
+                RegisterToServiceLocator(this);
+            }
+
+            void OnDestroy()
+            {
+                UnregisterFromServiceLocator<SaveDataHandler>();
+            }
+
+            #endregion
+        
+        public ScoreData scoreData;
+        public SettingsData settingsData;
+        public SeedData seedData;
+
+        void Start()
+        {
+            scoreData = Resources.Load<ScoreData>(nameof(ScoreData));
+            settingsData = Resources.Load<SettingsData>(nameof(SettingsData));
+            seedData = Resources.Load<SeedData>(nameof(SeedData));
+        }
     }
 }
