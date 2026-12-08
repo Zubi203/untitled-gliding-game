@@ -1,20 +1,12 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
     <ui:VisualElement name="Container" style="flex-grow: 1;">
-        <ui:Label text="Untitled Gliding Game" name="Title" class="header" style="height: 404px; align-self: stretch; align-content: auto; -unity-text-align: middle-center; font-size: 81px;"/>
-        <ui:VisualElement name="ButtonContainer" style="flex-grow: 1; flex-direction: row; align-items: center;">
-            <ui:VisualElement name="Padding" style="flex-grow: 1;"/>
-            <ui:VisualElement name="Padding" style="flex-grow: 1;"/>
-            <ui:VisualElement name="Padding" style="flex-grow: 1;"/>
-            <ui:VisualElement name="MenuButtons" style="flex-grow: 1; margin-top: 10px; margin-left: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; height: 572px;">
-                <ui:Button text="PLAY" name="Play" emoji-fallback-support="false" class="menuButton"/>
-                <ui:Button text="SETTINGS" name="Settings" class="menuButton"/>
-                <ui:Button text="MAPS" name="Maps" class="menuButton"/>
-                <ui:Button text="EXIT" name="Exit" class="menuButton"/>
-            </ui:VisualElement>
-            <ui:VisualElement name="Padding" style="flex-grow: 1;"/>
-            <ui:VisualElement name="Padding" style="flex-grow: 1;"/>
-            <ui:VisualElement name="Padding" style="flex-grow: 1;"/>
+        <ui:Label text="Untitled Gliding Game" name="Title" class="header" style="height: 25%; align-self: stretch; align-content: auto; -unity-text-align: middle-left; font-size: 81px; padding-left: 4%; padding-top: 0; padding-right: 0; padding-bottom: 0; margin-left: 0; margin-bottom: 0; margin-right: 0; margin-top: 0; -unity-text-auto-size: best-fit 10px 100px;"/>
+        <ui:VisualElement name="MenuButtons" style="flex-grow: 0; height: 50%; width: 20%; justify-content: space-between; margin-left: 4%;">
+            <ui:Button text="PLAY" name="Play" emoji-fallback-support="false" class="menuButton"/>
+            <ui:Button text="SETTINGS" name="Settings" class="menuButton"/>
+            <ui:Button text="MAPS" name="Maps" class="menuButton"/>
+            <ui:Button text="EXIT" name="Exit" class="menuButton"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

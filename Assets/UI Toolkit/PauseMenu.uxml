@@ -1,0 +1,14 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
+    <ui:VisualElement name="Background" class="translucentOverlay" style="flex-grow: 1; align-self: auto; align-items: center; justify-content: center;">
+        <ui:VisualElement name="PausePanel" class="defaultPanel" style="height: 65%; justify-content: space-around;">
+            <ui:Label text="PAUSED" name="PausedLabel" class="subHeader"/>
+            <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; justify-content: space-around; height: 70%;">
+                <ui:Button text="RESUME" name="ResumeButton" class="menuButton"/>
+                <ui:Button text="SETTINGS" name="SettingsButton" class="menuButton"/>
+                <ui:Button text="SAVE SEED" name="SaveMapButton" class="menuButton"/>
+                <ui:Button text="MAIN MENU" name="MainMenuButton" class="menuButton"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

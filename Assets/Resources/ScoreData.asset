@@ -19,3 +19,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   BaseScoreGain: 3
+  scoreRecords:
+    highestScore: 325000
+    highestCombo: 78000

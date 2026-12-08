@@ -1,0 +1,17 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
+    <ui:VisualElement name="Background" class="translucentOverlay" style="flex-grow: 1; justify-content: center; flex-direction: row; align-items: flex-start;">
+        <ui:VisualElement name="CrashMenuPanel" class="defaultPanel" style="flex-grow: 0; width: 50%; height: 55%; justify-content: space-around; align-items: center; padding-top: 1%; padding-bottom: 1%; margin-top: 7%;">
+            <ui:Label text="CRASHED!" name="CrashedLabel" class="header" style="flex-grow: 0;"/>
+            <ui:VisualElement name="ScoreContainer" style="flex-grow: 0;">
+                <ui:Label text="Final Score:" name="FinalScoreLabel" class="subHeader" style="-unity-text-align: upper-center;"/>
+                <ui:Label text="235000" name="FinalScoreNumber" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; flex-direction: row; justify-content: space-around; align-items: center; width: 90%;">
+                <ui:Button text="Restart" name="RestartButton" class="menuButton"/>
+                <ui:Button text="New Map" name="NewMapButton" class="menuButton"/>
+                <ui:Button text="Main Menu" name="MainMenuButton" class="menuButton"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

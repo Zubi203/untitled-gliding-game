@@ -9735,7 +9735,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  wallDetectionRange: 60
+  wallDetectionRange: 100
   wallTag: Wall
   maxOverTimeMultiplier: 2
   scoreGainOverTime:

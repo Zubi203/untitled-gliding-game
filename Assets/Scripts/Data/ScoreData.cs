@@ -12,13 +12,16 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     public int BaseScoreGain = 10;
     public int CurrentScore => _currentScore;
     public int ScorePool => _scorePool;
-    private ScoreSaveData scoreRecords;
+    public string CurrentScoreDisplay;
+    public string ScorePoolDisplay;
+    public ScoreSaveData scoreRecords;
 
 
     public void ChangeTotalScore(int amount)
     {
         _currentScore += amount;
         TotalScoreChanged?.Invoke(_currentScore);
+        CurrentScoreDisplay = string.Format("Score: " + _currentScore);
     } 
 
     public void ResetTotalScore()
@@ -30,6 +33,7 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     {
         _scorePool += amount;
         ScorePoolChanged?.Invoke(_scorePool);
+        ScorePoolDisplay = (_scorePool > 0) ? string.Format("+" + _scorePool) : "";
     } 
 
     public void ResetScorePool()
