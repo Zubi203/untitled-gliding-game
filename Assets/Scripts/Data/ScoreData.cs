@@ -21,7 +21,7 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     {
         _currentScore += amount;
         TotalScoreChanged?.Invoke(_currentScore);
-        CurrentScoreDisplay = string.Format("Score: " + _currentScore);
+        CurrentScoreDisplay = _currentScore.ToString();
     } 
 
     public void ResetTotalScore()

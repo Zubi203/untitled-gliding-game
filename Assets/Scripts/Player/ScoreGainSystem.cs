@@ -129,6 +129,8 @@ public class ScoreGainSystem : MonoBehaviour
 
     private void IncrementScorePool()
     {
+        if (Time.timeScale == 0) return;
+        
         float wallDirectionMultiplier = GetWallDirectionScoreMultiplier();
         float wallProximityMultiplier = GetWallProximityScoreMultiplier();
         float overTimeMultiplier = GetScoreGainOverTimeMultiplier();

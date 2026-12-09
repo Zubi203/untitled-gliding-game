@@ -1,14 +1,14 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
-    <ui:VisualElement name="Container" style="flex-grow: 1; flex-direction: row;">
-        <ui:VisualElement name="FirstColumn" class="gameHUDColumns">
+    <ui:VisualElement name="Container" picking-mode="Ignore" style="flex-grow: 1; flex-direction: row;">
+        <ui:VisualElement name="FirstColumn" class="gameHUDColumns" style="padding-left: 7%;">
             <ui:Label text="Label" name="ScoreLabel" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText">
                 <Bindings>
                     <ui:DataBinding property="text" data-source-path="CurrentScoreDisplay" binding-mode="ToTarget"/>
                 </Bindings>
             </ui:Label>
         </ui:VisualElement>
-        <ui:VisualElement name="SecondColumn" class="gameHUDColumns" style="justify-content: space-between; width: 34%;">
+        <ui:VisualElement name="SecondColumn" class="gameHUDColumns" style="justify-content: space-between; width: 34%; align-items: stretch;">
             <ui:Label text="Label" name="ScorePoolLabel" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText">
                 <Bindings>
                     <ui:DataBinding property="text" data-source-path="ScorePoolDisplay" binding-mode="ToTarget"/>

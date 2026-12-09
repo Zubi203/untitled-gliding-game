@@ -1,0 +1,9 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+[CreateAssetMenu(fileName = "GlobalEvents", menuName = "Scriptable Objects/GlobalEvents")]
+public class GlobalEvents : ScriptableObject
+{
+    public UnityEvent PlayerCrashed;
+    public UnityEvent PauseGame;
+}

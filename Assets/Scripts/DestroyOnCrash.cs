@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 public class DestroyOnCrash : MonoBehaviour
 {
     [SerializeField] private string wallTag = "Wall";
-    [SerializeField] private float sceneReloadDelay = 2f;
+    [SerializeField] private float sceneReloadDelay = 1f;
     [SerializeField] private GameObject[] playerVisuals;
     [SerializeField] private ParticleSystem deathParticles;
     private bool isReloadingScene;
@@ -56,13 +56,10 @@ public class DestroyOnCrash : MonoBehaviour
 
         isReloadingScene = true;
         yield return new WaitForSeconds(sceneReloadDelay);
-        SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
-        sceneLoader
-            .NewTransition()
-            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
-            .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
-            .Perform();
+        
+        GlobalEvents eventBus = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
+        eventBus.PlayerCrashed?.Invoke();
+
         isReloadingScene = false;
     }
 }

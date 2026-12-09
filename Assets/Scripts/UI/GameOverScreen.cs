@@ -1,0 +1,72 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public class GameOverScreen : ButtonControl
+{
+    [SerializeField] private string retryButtonName = "RestartButton";
+    [SerializeField] private string newMapButtonName = "NewMapButton";
+    [SerializeField] private string mainMenuButtonName = "MainMenuButton";
+    private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+
+    void Awake()
+    {
+        GlobalEvents eventBus = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
+        eventBus.PlayerCrashed.AddListener(OnPlayerCrashed);
+    }
+    protected override void RegisterButtons()
+    {
+        ConnectButton(retryButtonName, OnRetryButtonPressed);
+        ConnectButton(newMapButtonName, OnNewMapButtonPressed);
+        ConnectButton(mainMenuButtonName, OnMainMenuButtonPressed);
+    }
+
+    protected override void UnregisterButtons()
+    {
+        DisconnectButton(retryButtonName, OnRetryButtonPressed);
+        DisconnectButton(newMapButtonName, OnNewMapButtonPressed);
+        DisconnectButton(mainMenuButtonName, OnMainMenuButtonPressed);
+    }
+
+    private void OnPlayerCrashed()
+    {
+        Debug.Log("GAME OVER");
+        uiManager.ChangeState(UIManager.UIStates.GameOver);
+    }
+
+    private void OnRetryButtonPressed()
+    {
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+
+        sceneLoader
+            .NewTransition()
+            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
+            .UseLoadingOverlay()
+            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Perform();
+    }
+
+    private void OnNewMapButtonPressed()
+    {
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+
+        sceneLoader
+            .NewTransition()
+            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
+            .UseLoadingOverlay()
+            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Perform();
+    }
+
+    private void OnMainMenuButtonPressed()
+    {
+        uiManager.ChangeState(UIManager.UIStates.TitleScreen);
+
+        sceneLoader
+            .NewTransition()
+            .Load(SceneDatabase.Scenes.TitleScreen, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TitleScreen), true)
+            .UseLoadingOverlay()
+            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Perform();
+    }
+}

@@ -1,6 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
-    <ui:VisualElement name="Container" style="flex-grow: 1; justify-content: flex-start; align-items: flex-end; width: 50%; margin-left: 5%; flex-direction: row;">
+    <ui:VisualElement name="Container" picking-mode="Ignore" style="flex-grow: 1; justify-content: flex-start; align-items: flex-end; width: 50%; margin-left: 5%; flex-direction: row;">
         <ui:VisualElement name="HighScoreContainer" class="scoreContainer">
             <ui:Label text="HIGHEST SCORE:" name="HighScoreLabel" class="highscoreTextLabel"/>
             <ui:Label text="390768" name="HighScoreNumber" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="highscoreNumberLabel">

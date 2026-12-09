@@ -1,11 +1,36 @@
-using PooledAudioSystem;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 
-public class TitleScreen : MonoBehaviour
+public class TitleScreen : ButtonControl
 {
-    [SerializeField] private AudioClip buttonSound;
-    public void PlayButtonPressed()
+    [SerializeField] private string playButtonName = "Play";
+    [SerializeField] private string settingsButtonName = "Settings";
+    [SerializeField] private string mapButtonName = "Maps";
+    [SerializeField] private string exitButtonName = "Exit";
+
+    protected override void RegisterButtons()
     {
+        ConnectButton(playButtonName, PlayButtonPressed);
+        ConnectButton(settingsButtonName, SettingsButtonPressed);
+        ConnectButton(mapButtonName, MapsButtonPressed);
+        ConnectButton(exitButtonName, ExitButtonPressed);
+    }
+
+    protected override void UnregisterButtons()
+    {
+        DisconnectButton(playButtonName, PlayButtonPressed);
+        DisconnectButton(settingsButtonName, SettingsButtonPressed);
+        DisconnectButton(mapButtonName, MapsButtonPressed);
+        DisconnectButton(exitButtonName, ExitButtonPressed);
+    }
+
+    
+
+    private void PlayButtonPressed()
+    {
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+
         SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
         sceneLoader
             .NewTransition()
@@ -15,12 +40,18 @@ public class TitleScreen : MonoBehaviour
             .Perform();
     }
 
-    public void ButtonPress()
+    private void SettingsButtonPressed()
     {
-        AudioManager audioManager = ServiceLocator.Instance.GetService<AudioManager>();
+        uiManager.ChangeState(UIManager.UIStates.Settings);
+    }
 
-        audioManager.CreateSound(buttonSound)
-            .WithRandomPitch(0.1f)
-            .Play();
+    private void MapsButtonPressed()
+    {
+        uiManager.ChangeState(UIManager.UIStates.MapSelect);
+    }
+
+    private void ExitButtonPressed()
+    {
+        Application.Quit();
     }
 }
