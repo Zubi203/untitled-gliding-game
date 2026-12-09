@@ -22,6 +22,11 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
         _currentScore += amount;
         TotalScoreChanged?.Invoke(_currentScore);
         CurrentScoreDisplay = _currentScore.ToString();
+
+        if (_currentScore > scoreRecords.highestScore)
+        {
+            scoreRecords.highestScore = _currentScore;
+        }
     } 
 
     public void ResetTotalScore()
@@ -34,6 +39,11 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
         _scorePool += amount;
         ScorePoolChanged?.Invoke(_scorePool);
         ScorePoolDisplay = (_scorePool > 0) ? string.Format("+" + _scorePool) : "";
+
+        if (_scorePool > scoreRecords.highestCombo)
+        {
+            scoreRecords.highestCombo = _scorePool;
+        }
     } 
 
     public void ResetScorePool()

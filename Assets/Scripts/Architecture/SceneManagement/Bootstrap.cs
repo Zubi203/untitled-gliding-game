@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using SaveAndLoadSystem;
 
 public class Bootstrap : MonoBehaviour
 {
@@ -8,6 +9,8 @@ public class Bootstrap : MonoBehaviour
     void Start()
     {
         pauseAction = InputSystem.actions.FindAction("Pause");
+
+        SaveSystem.Load();
 
         SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
         sceneLoader

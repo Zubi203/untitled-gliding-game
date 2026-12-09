@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using UnityEngine.SceneManagement;
+using SaveAndLoadSystem;
 
 [RequireComponent(typeof(Collider))]
 public class DestroyOnCrash : MonoBehaviour
@@ -59,6 +60,7 @@ public class DestroyOnCrash : MonoBehaviour
         
         GlobalEvents eventBus = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
         eventBus.PlayerCrashed?.Invoke();
+        SaveSystem.Save();
 
         isReloadingScene = false;
     }

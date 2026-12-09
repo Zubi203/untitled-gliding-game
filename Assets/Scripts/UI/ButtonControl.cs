@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(PanelRenderer))]
 public abstract class ButtonControl : MonoBehaviour
 {
+    private string hiddenSelectorName = "hidden";
     protected UIManager uiManager => ServiceLocator.Instance.GetService<UIManager>();
     private VisualElement root;
 
@@ -50,5 +51,27 @@ public abstract class ButtonControl : MonoBehaviour
         
         Button button = root.Q<Button>(buttonName);
         if (button != null) button.clicked -= onClickAction;
+    }
+
+    protected void HideElement(string elementName)
+    {
+        if (root == null) return;
+
+        VisualElement element = root.Q<VisualElement>(elementName);
+
+        if(element == null) return;
+
+        element.AddToClassList(hiddenSelectorName);
+    }
+
+    protected void ShowElement(string elementName)
+    {
+        if (root == null) return;
+
+        VisualElement element = root.Q<VisualElement>(elementName);
+
+        if(element == null) return;
+
+        element.RemoveFromClassList(hiddenSelectorName);
     }
 }

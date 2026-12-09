@@ -20,14 +20,14 @@
                 <ui:TextField label="Seed" placeholder-text="" name="MapSeedField" hide-placeholder-on-focus="false" class="generalText menuStringField"/>
                 <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; flex-direction: row; justify-content: center;">
                     <ui:Button text="SAVE" name="SaveSeedButton" class="menuButton"/>
-                    <ui:Button text="BACK" name="BackButton" class="menuButton"/>
+                    <ui:Button text="BACK" name="CancelSaveButton" class="menuButton"/>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="MapMenuSeedDelete" class="mapMenuContainer hidden">
                 <ui:Label text="Do you want to delete this map?" name="DeleteConfirmationLabel" class="subHeader" style="margin-bottom: 40px; margin-top: 20px;"/>
                 <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; flex-direction: row; justify-content: center;">
                     <ui:Button text="DELETE" name="ConfirmDeleteButton" class="menuButton"/>
-                    <ui:Button text="CANCEL" name="CancelButton" class="menuButton"/>
+                    <ui:Button text="CANCEL" name="CancelDeleteButton" class="menuButton"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

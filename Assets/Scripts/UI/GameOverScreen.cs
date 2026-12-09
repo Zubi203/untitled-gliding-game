@@ -36,7 +36,7 @@ public class GameOverScreen : ButtonControl
 
     private void OnRetryButtonPressed()
     {
-        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
 
         sceneLoader
             .NewTransition()
@@ -48,7 +48,7 @@ public class GameOverScreen : ButtonControl
 
     private void OnNewMapButtonPressed()
     {
-        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
 
         sceneLoader
             .NewTransition()
@@ -60,7 +60,7 @@ public class GameOverScreen : ButtonControl
 
     private void OnMainMenuButtonPressed()
     {
-        uiManager.ChangeState(UIManager.UIStates.TitleScreen);
+        uiManager.ChangeState(UIManager.UIStates.TitleScreen, 0.5f);
 
         sceneLoader
             .NewTransition()

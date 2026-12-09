@@ -1,6 +1,7 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
+using SaveAndLoadSystem;
 
 public class TitleScreen : ButtonControl
 {
@@ -8,6 +9,8 @@ public class TitleScreen : ButtonControl
     [SerializeField] private string settingsButtonName = "Settings";
     [SerializeField] private string mapButtonName = "Maps";
     [SerializeField] private string exitButtonName = "Exit";
+
+    private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
 
     protected override void RegisterButtons()
     {
@@ -29,9 +32,8 @@ public class TitleScreen : ButtonControl
 
     private void PlayButtonPressed()
     {
-        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD, 0.5f);
 
-        SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
         sceneLoader
             .NewTransition()
             .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
@@ -52,6 +54,7 @@ public class TitleScreen : ButtonControl
 
     private void ExitButtonPressed()
     {
+        SaveSystem.Save();
         Application.Quit();
     }
 }

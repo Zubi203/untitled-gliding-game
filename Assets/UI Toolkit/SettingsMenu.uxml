@@ -1,10 +1,10 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
     <ui:VisualElement name="Background" class="translucentOverlay" style="justify-content: center; align-items: center; align-self: auto; align-content: center;">
-        <ui:VisualElement name="MenuContainer" style="flex-grow: 1; margin-left: 0; margin-right: 0; margin-top: 0; margin-bottom: 0; align-self: center; justify-content: center; -unity-text-align: upper-left; align-items: center; align-content: center; flex-shrink: 1; flex-direction: column;">
-            <ui:TabView name="SettingsTabs" style="flex-direction: column; align-items: center; justify-content: center; padding-top: 10px; padding-bottom: 10px; opacity: 1; align-self: stretch; flex-grow: 0; flex-shrink: 1; align-content: center;">
-                <ui:Tab label="Video" name="VideoTab">
-                    <ui:VisualElement name="VideoSettingsContainer" class="settingsTabContentContainer settingsTab">
+        <ui:VisualElement name="MenuContainer" style="flex-grow: 1; margin-left: 0; margin-right: 0; margin-top: 0; margin-bottom: 3%; align-self: center; justify-content: space-between; -unity-text-align: upper-left; align-items: center; align-content: center; flex-shrink: 1; flex-direction: column; padding-top: 3%;">
+            <ui:VisualElement class="settingsTabContentContainer" style="flex-grow: 1; margin-bottom: 3%;">
+                <ui:TabView name="SettingsTabs" style="flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; padding-bottom: 10px; opacity: 1; align-self: stretch; flex-grow: 0; flex-shrink: 1; align-content: center; height: 70%;">
+                    <ui:Tab label="Video" name="VideoTab" class="settingsTab">
                         <ui:VisualElement name="Fullscreen" class="settingsItemContainer">
                             <ui:Label text="Fullscreen" name="FullscreenLabel" class="generalText"/>
                             <ui:Toggle label="" name="FullscreenToggle" value="true" class="settingsToggle"/>
@@ -41,10 +41,8 @@
                             <ui:Label text="Post-Processing" name="PostProcessingLabel" class="generalText"/>
                             <ui:Toggle label="" name="PostProcessingToggle" value="true" class="settingsToggle" style="justify-content: center; align-content: stretch; align-items: center; align-self: stretch;"/>
                         </ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:Tab>
-                <ui:Tab label="Audio" name="AudioTab">
-                    <ui:VisualElement name="AudioSettingsContainer" class="settingsTabContentContainer" style="flex-grow: 1;">
+                    </ui:Tab>
+                    <ui:Tab label="Audio" name="AudioTab" class="settingsTab">
                         <ui:VisualElement name="MasterVolume" class="settingsItemContainer" style="flex-grow: 1;">
                             <ui:Label text="Master Volume" name="MasterVolumeLabel" class="generalText"/>
                             <ui:SliderInt label="" value="10" high-value="10" name="MasterVolumeSlider" class="settingsSlider"/>
@@ -61,10 +59,8 @@
                             <ui:Label text="Menu and UI" name="UIVolumeLabel" class="generalText"/>
                             <ui:SliderInt label="" value="10" high-value="10" name="UIVolumeSlider" class="settingsSlider"/>
                         </ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:Tab>
-                <ui:Tab label="Gameplay" name="GameplayTab" style="opacity: 1;">
-                    <ui:VisualElement name="GameplaySettingsContainer" class="settingsTabContentContainer" style="flex-grow: 1;">
+                    </ui:Tab>
+                    <ui:Tab label="Gameplay" name="GameplayTab" class="settingsTab">
                         <ui:VisualElement name="VerticalSensitivity" class="settingsItemContainer" style="flex-grow: 1;">
                             <ui:Label text="Vertical Sensitivity" name="VerticalSensitivityLabel" class="generalText"/>
                             <ui:SliderInt label="" value="5" high-value="10" name="VerticalSensitivitySlider" class="settingsSlider"/>
@@ -85,9 +81,9 @@
                             <ui:Label text="No HUD" name="NoHUDLabel" class="generalText"/>
                             <ui:Toggle label="" name="NoHudToggle" class="settingsToggle"/>
                         </ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:Tab>
-            </ui:TabView>
+                    </ui:Tab>
+                </ui:TabView>
+            </ui:VisualElement>
             <ui:Button text="Back" name="BackButton" class="menuButton"/>
         </ui:VisualElement>
     </ui:VisualElement>

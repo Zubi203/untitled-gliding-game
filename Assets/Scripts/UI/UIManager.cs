@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.XR;
@@ -66,6 +67,7 @@ public class UIManager : Service
     private UIStates currentState = UIStates.None;
     private UIStates previousState = UIStates.None;
     private List<UIPanels> visiblePanels = new List<UIPanels>();
+    private bool isChangingState = false;
 
     private void Start()
     {
@@ -91,8 +93,31 @@ public class UIManager : Service
         }
     }
 
-    public void ChangeState(UIStates newState)
+    public void ChangeState(UIStates newState, float waitTime = 0f)
     {
+        if (isChangingState) return;
+        
+        if (waitTime == 0f)
+        {
+            previousState = currentState;
+            currentState = newState;
+            OnCurrentStateChanged();
+            return;
+        }
+
+        StartCoroutine(ChangeStateAfterDelay(newState, waitTime));
+        
+    }
+
+    private IEnumerator ChangeStateAfterDelay(UIStates newState, float waitTime)
+    {
+        if (isChangingState) yield break;
+
+        isChangingState = true;
+
+        yield return new WaitForSeconds(waitTime);
+
+        isChangingState = false;
         previousState = currentState;
         currentState = newState;
         OnCurrentStateChanged();

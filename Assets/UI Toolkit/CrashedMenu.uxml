@@ -5,7 +5,11 @@
             <ui:Label text="CRASHED!" name="CrashedLabel" class="header" style="flex-grow: 0;"/>
             <ui:VisualElement name="ScoreContainer" style="flex-grow: 0;">
                 <ui:Label text="Final Score:" name="FinalScoreLabel" class="subHeader" style="-unity-text-align: upper-center;"/>
-                <ui:Label text="235000" name="FinalScoreNumber" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText"/>
+                <ui:Label text="235000" name="FinalScoreNumber" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="CurrentScoreDisplay" binding-mode="ToTarget"/>
+                    </Bindings>
+                </ui:Label>
             </ui:VisualElement>
             <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; flex-direction: row; justify-content: space-around; align-items: center; width: 90%;">
                 <ui:Button text="Restart" name="RestartButton" class="menuButton"/>

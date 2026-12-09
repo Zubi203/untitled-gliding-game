@@ -19,6 +19,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   BaseScoreGain: 3
+  CurrentScoreDisplay: 27065
+  ScorePoolDisplay: +1447
   scoreRecords:
-    highestScore: 325000
-    highestCombo: 78000
+    highestScore: 27065
+    highestCombo: 8363

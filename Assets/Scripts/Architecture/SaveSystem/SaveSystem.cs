@@ -25,7 +25,7 @@ namespace SaveAndLoadSystem
         public static string SaveFilePath()
         {
             string fileName = "/save_data";
-            string fileExtention = ".monke";
+            string fileExtention = ".dat";
             string saveFile = Application.persistentDataPath + fileName + fileExtention;
             return saveFile;
         }
@@ -41,6 +41,8 @@ namespace SaveAndLoadSystem
 
         public static void Load()
         {
+            if (!File.Exists(SaveFilePath())) return;
+
             string encryptedContent = File.ReadAllText(SaveFilePath());
             string savedContent = EncryptionUtility.DecryptString(encryptedContent);
             saveData = JsonUtility.FromJson<SaveData>(savedContent);
