@@ -10,7 +10,7 @@ public class Bootstrap : MonoBehaviour
     {
         pauseAction = InputSystem.actions.FindAction("Pause");
 
-        SaveSystem.Load();
+        //SaveSystem.Load();
 
         SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
         sceneLoader

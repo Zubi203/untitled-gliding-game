@@ -47,7 +47,7 @@ public class PlayerInput : MonoBehaviour
 
     void Update()
     {
-        specialActionInput = specialAction.WasPressedThisFrame();
+        specialActionInput = specialAction.IsPressed();
     }
 
     void GetRotationInput()

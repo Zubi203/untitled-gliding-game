@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class GlideState : FlightState
 {
+    private PlayerData playerData;
     private float maxWingSpreadWeight = 1f;
     private float minWingSpreadWeight = 0f;
     private float wingSpreadSpeed = 5f;
@@ -15,7 +16,7 @@ public class GlideState : FlightState
     public override void EnterState()
     {
         base.EnterState();
-        
+        playerData = Resources.Load<PlayerData>(nameof(playerData));
     }
     public override void ExitState(){}
     public override void UpdateState()
@@ -32,19 +33,10 @@ public class GlideState : FlightState
     }
     public override FlightStateMachine.EFlightState GetNextState()
     {
-        if (Context.InputHandler.specialActionInput)
+        bool hasEnoughEnergy = playerData.CurrentEnergy >= playerData.minEnergyConsumed;
+        if (Context.InputHandler.specialActionInput && hasEnoughEnergy)
         {
-            if (Mathf.Abs(Context.InputHandler.inputX) > Mathf.Abs(Context.InputHandler.inputY) && Context.InputHandler.inputX != 0f)
-            {
-                return FlightStateMachine.EFlightState.Strafe;
-            }
-
-            if (Context.InputHandler.inputY > 0f)
-            {
-                return FlightStateMachine.EFlightState.Dive;
-            }
-
-            return FlightStateMachine.EFlightState.FlapStart;
+            return FlightStateMachine.EFlightState.Boost;
         }
 
         return StateKey;
@@ -61,7 +53,7 @@ public class GlideState : FlightState
 
         Vector3 baseForwardForce = Context.MinSpeed * Context.PlayerTransform.forward;
 
-        currentSpeed += accelerationVectorMultiplier * Context.GlideMaxAcceleration * Time.fixedDeltaTime;
+        currentSpeed += accelerationVectorMultiplier * Context.GlideAcceleration * Time.fixedDeltaTime;
         currentSpeed = Mathf.Clamp(currentSpeed, -Context.MaxSpeed, Context.MaxSpeed);
         Vector3 accelerationVector = Context.PlayerTransform.forward * currentSpeed;
         Vector3 forwardVelocity = baseForwardForce + accelerationVector;
@@ -77,6 +69,7 @@ public class GlideState : FlightState
         netVelocity = Vector3.ClampMagnitude(netVelocity, Context.MaxSpeed);
 
         Context.PlayerRigidbody.linearVelocity = netVelocity;
+        Context.CurrentVelocity = Context.PlayerRigidbody.linearVelocity;
     }
 
     private void GlideRotation()
@@ -113,5 +106,7 @@ public class GlideState : FlightState
         float targetWeight = (weightRange * pitchFactor) + minWingSpreadWeight;
         Context.PlayerAnimation.WingSpreadRig.weight = Mathf.Lerp(Context.PlayerAnimation.WingSpreadRig.weight, targetWeight, wingSpreadSpeed * Time.deltaTime);
     }
+
+
 
 }

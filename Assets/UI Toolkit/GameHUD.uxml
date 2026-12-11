@@ -14,7 +14,12 @@
                     <ui:DataBinding property="text" data-source-path="ScorePoolDisplay" binding-mode="ToTarget"/>
                 </Bindings>
             </ui:Label>
-            <ui:ProgressBar value="21.7" title="_boost_progress_bar" name="BoostBar" style="color: rgb(0, 0, 0); background-color: rgb(0, 0, 0); height: auto;"/>
+            <ui:ProgressBar value="21.7" title="_boost_progress_bar" name="BoostBar" data-source="project://database/Assets/Resources/PlayerData.asset?fileID=11400000&amp;guid=1dcf606b2dd2f51428075699daee6554&amp;type=2#PlayerData" style="color: rgb(0, 0, 0); background-color: rgb(0, 0, 0); height: auto;">
+                <Bindings>
+                    <ui:DataBinding property="value" data-source-path="CurrentEnergy" binding-mode="ToTarget"/>
+                    <ui:DataBinding property="highValue" data-source-path="MaxEnergy" binding-mode="ToTarget"/>
+                </Bindings>
+            </ui:ProgressBar>
         </ui:VisualElement>
         <ui:VisualElement name="ThirdColumn" class="gameHUDColumns"/>
     </ui:VisualElement>

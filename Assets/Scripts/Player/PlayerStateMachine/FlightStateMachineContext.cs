@@ -4,12 +4,6 @@ using UnityEngine.Assertions;
 public class FlightStateMachineContext: MonoBehaviour
 {
 
-    [Header("Speed Curves")]
-    [SerializeField] private AnimationCurve flapSpeedCurve;
-    [SerializeField] private AnimationCurve strafeSpeedCurve;
-    [SerializeField] private AnimationCurve strafeRotationCurve;
-    [SerializeField] private AnimationCurve diveSpeedCurve;
-
     [Header("Forces")]
     [SerializeField] private float maxTilt = 50f;
     [SerializeField] private float tiltStrength = 500f;
@@ -18,7 +12,8 @@ public class FlightStateMachineContext: MonoBehaviour
     [SerializeField] private float gravityForce = 8f;
 
     [Header("Velocities")]
-    [SerializeField] private float glideMaxAcceleration = 30f;
+    [SerializeField] private float boostAcceleration = 200f;
+    [SerializeField] private float glideAcceleration = 130f;
     [SerializeField] private float minSpeed = 30f;
     [SerializeField] private float maxSpeed = 400f;
     [SerializeField] private float velocityChangeRate = 4f;
@@ -48,11 +43,9 @@ public class FlightStateMachineContext: MonoBehaviour
         Assert.IsNotNull(playerAnimation, "Player Animation has not been assigned");
     }
 
+    [System.NonSerialized] public Vector3 CurrentVelocity;
+
     // Read-only fields
-    public AnimationCurve FlapSpeedCurve => flapSpeedCurve;
-    public AnimationCurve DiveSpeedCurve => diveSpeedCurve;
-    public AnimationCurve StrafeSpeedCurve => strafeSpeedCurve;
-    public AnimationCurve StrafeRotationCurve => strafeRotationCurve;
     public Rigidbody PlayerRigidbody => playerRigidbody;
     public PlayerInput InputHandler => inputHandler;
     public FlightJuice FlightJuiceComponent => flightJuice;
@@ -65,7 +58,9 @@ public class FlightStateMachineContext: MonoBehaviour
     public float GravityForce => gravityForce;
     public float MinSpeed => minSpeed;
     public float MaxSpeed => maxSpeed;
-    public float GlideMaxAcceleration => glideMaxAcceleration;
+    public float GlideAcceleration => glideAcceleration;
+    public float BoostAcceleration => boostAcceleration;
     public float VelocityChangeRate => velocityChangeRate;
+    
     
 }

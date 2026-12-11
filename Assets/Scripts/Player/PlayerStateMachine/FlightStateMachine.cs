@@ -7,10 +7,10 @@ public class FlightStateMachine : StateMachine<FlightStateMachine.EFlightState>
     public enum EFlightState
     {
         Glide,
-        Strafe,
-        FlapStart,
-        Flap,
-        Dive
+        Boost,
+        Perch,
+        TakeoffAnticipation,
+        Takeoff
     }
 
     [SerializeField] private FlightStateMachineContext context;
@@ -23,10 +23,10 @@ public class FlightStateMachine : StateMachine<FlightStateMachine.EFlightState>
     void InitializeStates()
     {
         States.Add(EFlightState.Glide, new GlideState(context, EFlightState.Glide));
-        States.Add(EFlightState.Strafe, new StrafeState(context, EFlightState.Strafe));
-        States.Add(EFlightState.FlapStart, new FlapStartState(context, EFlightState.FlapStart));
-        States.Add(EFlightState.Flap, new FlapState(context, EFlightState.Flap));
-        States.Add(EFlightState.Dive, new DiveState(context, EFlightState.Dive));
+        States.Add(EFlightState.Boost, new BoostState(context, EFlightState.Boost));
+        States.Add(EFlightState.Perch, new PerchState(context, EFlightState.Perch));
+        States.Add(EFlightState.TakeoffAnticipation, new TakeoffAnticipationState(context, EFlightState.TakeoffAnticipation));
+        States.Add(EFlightState.Takeoff, new TakeoffState(context, EFlightState.TakeoffAnticipation));
 
         currentState = States[EFlightState.Glide];
     }
