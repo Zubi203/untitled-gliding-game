@@ -7,6 +7,7 @@ public class GlideState : FlightState
     private float minWingSpreadWeight = 0f;
     private float wingSpreadSpeed = 5f;
     private float currentSpeed, currentTilt, tiltLerpValue;
+    private bool hasEnoughEnergy, hadEnoughEnergy;
 
     public GlideState(FlightStateMachineContext context, FlightStateMachine.EFlightState stateKey) : base(context , stateKey)
     {
@@ -25,6 +26,15 @@ public class GlideState : FlightState
         GlideRotation();
         Context.PlayerAnimation.LookAtRotationDirection();
         SpreadWings();
+
+        // emit energy charged effect when enough energy is avaiable
+        // check if energy was available previous frame so effect doesnt repeat
+        hasEnoughEnergy = playerData.CurrentEnergy >= playerData.minEnergyConsumed;
+        if (hasEnoughEnergy && !hadEnoughEnergy)
+        {
+            Context.PlayerVFX.EnergyChargedEffect();
+        }
+        hadEnoughEnergy = hasEnoughEnergy;
     }
     public override void FixedUpdateState()
     {
@@ -33,7 +43,7 @@ public class GlideState : FlightState
     }
     public override FlightStateMachine.EFlightState GetNextState()
     {
-        bool hasEnoughEnergy = playerData.CurrentEnergy >= playerData.minEnergyConsumed;
+        hasEnoughEnergy = playerData.CurrentEnergy >= playerData.minEnergyConsumed;
         if (Context.InputHandler.specialActionInput && hasEnoughEnergy)
         {
             return FlightStateMachine.EFlightState.Boost;

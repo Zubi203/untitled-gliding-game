@@ -13,7 +13,7 @@ public class PlayerData : ScriptableObject
 
     public void ResetEnergy()
     {
-        CurrentEnergy = MaxEnergy;
+        CurrentEnergy = 0f;
     }
 
     public void ConsumeEnergy()

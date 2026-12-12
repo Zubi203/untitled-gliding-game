@@ -18,6 +18,11 @@ public class BoostState : FlightState
     public override void EnterState()
     {
         base.EnterState();
+        Context.PlayerVFX.EnergyReleasedEffect();
+
+        //GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
+        //globalEvents.ShakeCamera.Invoke(3f, 0.5f);
+        
         playerData = Resources.Load<PlayerData>(nameof(PlayerData));
 
         float fps = 1f / Time.unscaledDeltaTime;
@@ -25,7 +30,10 @@ public class BoostState : FlightState
         float energyConsumedPerSecond = fps * energyConsumedPerFrame;
         minDuration = playerData.minEnergyConsumed / energyConsumedPerSecond;
     }
-    public override void ExitState(){}
+    public override void ExitState()
+    {
+        Context.PlayerVFX.EnergyExhaustedEffect();
+    }
     public override void UpdateState()
     {
         base.UpdateState(); 

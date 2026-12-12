@@ -24,6 +24,7 @@ public class FlightStateMachineContext: MonoBehaviour
     [SerializeField] private FlightJuice flightJuice;
     [SerializeField] private Transform playerTransform;
     [SerializeField] private PlayerProceduralAnimation playerAnimation;
+    [SerializeField] private PlayerVisualEffects playerVFX;
 
     void Awake()
     {
@@ -41,6 +42,7 @@ public class FlightStateMachineContext: MonoBehaviour
         Assert.IsNotNull(flightJuice, "Flight Juice has not been assigned");
         Assert.IsNotNull(playerTransform, "Player Transform has not been assigned");
         Assert.IsNotNull(playerAnimation, "Player Animation has not been assigned");
+        Assert.IsNotNull(playerVFX, "Player Visual Effects has not been assigned");
     }
 
     [System.NonSerialized] public Vector3 CurrentVelocity;
@@ -51,6 +53,7 @@ public class FlightStateMachineContext: MonoBehaviour
     public FlightJuice FlightJuiceComponent => flightJuice;
     public PlayerProceduralAnimation PlayerAnimation => playerAnimation;
     public Transform PlayerTransform => playerTransform;
+    public PlayerVisualEffects PlayerVFX => playerVFX;
     public float TiltStrength => tiltStrength;
     public float MaxTilt => maxTilt;
     public float MaxRotationChangeRate => maxRotationChangeRate;

@@ -6,4 +6,5 @@ public class GlobalEvents : ScriptableObject
 {
     public UnityEvent PlayerCrashed;
     public UnityEvent PauseGame;
+    public UnityEvent<float, float> ShakeCamera;
 }
