@@ -2,6 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
 using Unity.Mathematics;
+using Unity.Collections;
+using Unity.VisualScripting;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class MarchingCubes : MonoBehaviour
@@ -111,4 +113,53 @@ public class MarchingCubes : MonoBehaviour
     }
 
     
+}
+
+public static class ArrayUtility
+{
+    public static float[,,] UnflattenTo3DArray(NativeArray<float> inputArray, int width, int height)
+    {
+        float[,,] result = new float[width, height, width];
+        for (int z = 0; z < width; z++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int flatIndex = x + width * (y + height * z);
+                    result[x, y, z] = inputArray[flatIndex];
+                }
+            }
+        }
+        return result;
+    }
+
+    public static NativeArray<float> Flatten3DArray(float[,,] inputArray)
+    {
+        int width = inputArray.GetLength(0);
+        int height = inputArray.GetLength(1);
+        NativeArray<float> result = new NativeArray<float>(width * height * width, Allocator.TempJob);
+        for (int z = 0; z < width; z++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int flatIndex = x + width * (y + height * z);
+                    result[flatIndex] = inputArray[x, y, z];
+                }
+            }
+        }
+        return result;
+    }
+
+    public static NativeArray<float> BakeCurveToNativeArray(AnimationCurve curve, int curveResolution)
+    {
+        NativeArray<float> result = new NativeArray<float>(curveResolution, Allocator.TempJob);
+        for (int i = 0; i < curveResolution; i++)
+        {
+            result[i] = curve.Evaluate((float)i / (float)(curveResolution - 1));
+        }
+        return result;
+    }
 }

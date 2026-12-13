@@ -57,7 +57,7 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
                         heights[x, y, z] = 0f;
                         continue;
                     }
-                    float heightMapRaw = Mathf.PerlinNoise(x * baseNoiseResolution, z * baseNoiseResolution);
+                    float heightMapRaw = NoiseGenerator.PerlinNoise2D(new Vector2(x, z), baseNoiseResolution);
                     float heightPercent = (float)y / (float)(height + 1);
                     if (heightPercent < baseHeight && heightMapRaw > 0.5f)
                     {
@@ -80,7 +80,7 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
             {
                 for(int z = 0; z < width + 1; z++)
                 {
-                    float clusterMapRaw = Mathf.PerlinNoise(x * baseNoiseResolution, z * baseNoiseResolution);
+                    float clusterMapRaw = NoiseGenerator.PerlinNoise2D(new Vector2(x, z), baseNoiseResolution);
                     Vector2 towerMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), towerDensityResolution);
                     float heightPercent = (float)y / (float)(height + 1);
                     float towerMap = towerMapRaw.y * towerMapRaw.x;

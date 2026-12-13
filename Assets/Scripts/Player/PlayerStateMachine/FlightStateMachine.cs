@@ -6,7 +6,7 @@ public class FlightStateMachine : StateMachine<FlightStateMachine.EFlightState>
 {
     public enum EFlightState
     {
-        Glide,
+        Glide, 
         Boost,
         Perch,
         TakeoffAnticipation,

@@ -244,10 +244,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   width: 128
-  height: 64
+  height: 96
   noiseScale: 25
   terraceSteps: 15
-  noiseResolution: 0.06
+  noiseResolution: 0.1
   caveResolution: 0.12
   visualizeNoise: 0
   caveDensityCurveX:
@@ -515,7 +515,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f6209410c61e17a4d931af5d44cdadc6, type: 3}
   m_Name: 
@@ -524,7 +524,7 @@ MonoBehaviour:
   height: 96
   noiseScale: 25
   baseHeight: 0.1
-  baseNoiseResolution: 0.04
+  baseNoiseResolution: 0.06
   towerDensityResolution: 0.1
   towerHeightCurve:
     serializedVersion: 2
@@ -837,7 +837,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48ee451fcf583b64a9a260a11dd8f442, type: 3}
   m_Name: 

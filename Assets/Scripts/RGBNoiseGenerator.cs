@@ -7,7 +7,7 @@ public class RGBNoiseGenerator : EditorWindow
     [MenuItem("Tools/Generate RGB Noise")]
     public static void GenerateTexture()
     {
-        int size = 512;
+        int size = 64;
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGB24, true);
 
         for (int y = 0; y < size; y++)

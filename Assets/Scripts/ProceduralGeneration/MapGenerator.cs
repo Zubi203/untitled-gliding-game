@@ -98,7 +98,7 @@ public class CanyonMapGenerator : MonoBehaviour
             {
                 for (int z = 0; z < width + 1; z++)
                 {
-                    float heightNoise = Mathf.PerlinNoise(transform.position.x + x * noiseResolution, transform.position.z +  z * noiseResolution);
+                    float heightNoise = NoiseGenerator.PerlinNoise2D(new Vector2(x, z), noiseResolution);
                     float additionalHeight = height * mountainHeightCurve.Evaluate(heightNoise);
                     additionalHeight = additionalHeight * mountainDensityCurve.Evaluate((float)x / (float)width) * 0.02f;
                 

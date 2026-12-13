@@ -56,7 +56,7 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
                     currentHeight = baseTerraceCurve.Evaluate(currentHeight) * baseHeight;
                     float heightPercent = (float)y / (float)(height + 1);
                     if (heightPercent < currentHeight)
-                    {
+                    { 
                         heights[x, y, z] = 0f;
                     }
                     else

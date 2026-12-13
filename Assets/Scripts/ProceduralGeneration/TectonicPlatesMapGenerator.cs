@@ -1,4 +1,8 @@
 using UnityEngine;
+using Unity.Mathematics;
+using Unity.Jobs;
+using Unity.Burst;
+using Unity.Collections;
 
 public class TectonicPlatesMapGenerator : MonoBehaviour
 {
@@ -19,149 +23,156 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
     [SerializeField] private float debrisNoiseResolution = 0.1f;
     [SerializeField] private float debrisClusterResolution = 0.04f;
 
-    private float[,,] heights;
-    private int[,,] debrisArea;
     private MarchingCubes marchingCubes;
 
     private void Start()
     {
-        if (TryGetComponent<MarchingCubes>(out MarchingCubes cubes))
+        if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
+
+        int w = width + 1;
+        int h = height + 1;
+        int totalVoxels = w * h * w;
+
+        //flat representation of the 3d height map array
+        NativeArray<float> heights = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+
+        //bake spire height curve into native array
+        NativeArray<float> curveSamples = ArrayUtility.BakeCurveToNativeArray(spireHeightCurve, h);
+
+        GeneratePlatesMapJob terrainJob = new GeneratePlatesMapJob
         {
-            marchingCubes = cubes;
-        }
+            Height = h,
+            Width = w,
+            heightMap = heights,
+            maxHeight = maxHeightPercent,
+            plateThicknessRes = plateThicknessResolution,
+            plateWidthRes = plateWidthResolution,
+            spireRes = spireResolution,
+            spireCurveSamples = curveSamples
+        };
 
-        if (marchingCubes == null) return;
+        terrainJob.Schedule(totalVoxels, 64).Complete();
+        
+        NativeArray<float> cleanedUpHeights = new NativeArray<float>(totalVoxels, Allocator.TempJob);
 
-        heights =  new float[width + 1, height + 1, width + 1];
-        debrisArea =  new int[width + 1, height + 1, width + 1];
+        MapCleanupJob cleanupJob = new MapCleanupJob
+        {
+            Height = h,
+            Width = w,
+            inputHeights = terrainJob.heightMap,
+            outputHeights = cleanedUpHeights
+        };
 
-        CreatePlates();
-        CreateSpires();
-        //AddFloatingRocks();
-        Cleanup();
+        cleanupJob.Schedule(totalVoxels, 64).Complete();
 
+        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
 
-        marchingCubes.GenerateMesh(heights, noiseScale);
+        heights.Dispose();
+        curveSamples.Dispose();
+        cleanedUpHeights.Dispose();
+
+        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
 
-    private void CreatePlates()
+    
+}
+
+[BurstCompile]
+public struct GeneratePlatesMapJob: IJobParallelFor
+{
+    public int Height;
+    public int Width;
+    public NativeArray<float> heightMap;
+    public float maxHeight;
+    public float plateWidthRes;
+    public float plateThicknessRes;
+    public float spireRes;
+    [ReadOnly] public NativeArray<float> spireCurveSamples;
+
+    public void Execute(int index)
     {
-        for(int x = 0; x < width + 1; x++)
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        float heightPercent = (float)y / (float)(Height + 1);
+
+        if (y == 1)
         {
-            for(int y = 0; y < height + 1; y++)
-            {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    Vector3 plateCoords = new Vector3(x * plateWidthResolution, y * plateThicknessResolution, z * plateWidthResolution);
-                    float plateMap = NoiseGenerator.PerlinNoise3D(plateCoords);
-                    float heightPercent = (float)y / (float)(height + 1);
+            heightMap[index] = 0f;
+            return;
+        }
 
-                    debrisArea[x, y, z] = (plateMap > 0.1f) ? 1 : 0;
+        if (heightPercent > maxHeight)
+        {
+            heightMap[index] = 1f;
+            return;
+        }
 
-                    heights[x, y, z] = (plateMap > 0.4f) ? 0f : 1f;
+        //Create Plates
+        float3 plateCoords = new float3(x * plateWidthRes, y * plateThicknessRes, z * plateWidthRes);
+        float plateMap = noise.cnoise(plateCoords);
 
-                    if (y == 0)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
+        heightMap[index] = (plateMap > 0.4f) ? 0f : 1f;
 
-                    if (heightPercent > maxHeightPercent)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
 
-                }
-            }
+        //Create Spires
+        float2 spireMapRaw = noise.cellular(new Vector3(x, 0f, z) * spireRes);
+        float spireMap = spireMapRaw.y - spireMapRaw.x;
+
+        int curveIndex = (int)math.clamp(heightPercent * spireCurveSamples.Length - 1, 0, spireCurveSamples.Length - 1);
+
+        spireMap *= spireCurveSamples[curveIndex];
+
+        if (spireMap > 0.4f)
+        {
+            heightMap[index] = 0f;
+        }
+    }
+    
+}
+
+[BurstCompile]
+public struct MapCleanupJob: IJobParallelFor
+{
+    public int Width;
+    public int Height;
+    [ReadOnly] public NativeArray<float> inputHeights;
+    [WriteOnly] public NativeArray<float> outputHeights;
+
+    public void Execute(int index)
+    {
+        float currentVal = inputHeights[index];
+        outputHeights[index] = currentVal;
+
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        if (inputHeights[index] == 1f) return;
+        if (x <= 1 || x >= Width - 1) return;
+        if (y <= 1 || y >= Height - 1) return;
+        if (z <= 1 || z >= Width - 1) return;
+
+        int numEmptySides = 0;
+
+
+        if(inputHeights[ConvertToFlatIndex(x + 1, y, z)] == 1f) numEmptySides++;
+        if(inputHeights[ConvertToFlatIndex(x - 1, y, z)] == 1f) numEmptySides++;
+        if(inputHeights[ConvertToFlatIndex(x, y + 1, z)] == 1f) numEmptySides++;
+        if(inputHeights[ConvertToFlatIndex(x, y - 1, z)] == 1f) numEmptySides++;
+        if(inputHeights[ConvertToFlatIndex(x, y, z + 1)] == 1f) numEmptySides++;
+        if(inputHeights[ConvertToFlatIndex(x, y, z - 1)] == 1f) numEmptySides++;
+
+        if (numEmptySides > 5)
+        {
+            outputHeights[index] = 1f;
         }
     }
 
-    private void CreateSpires()
+    private int ConvertToFlatIndex(int x, int y, int z)
     {
-        for(int x = 0; x < width + 1; x++)
-        {
-            for(int y = 0; y < height + 1; y++)
-            {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    Vector2 spireMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), spireResolution);
-                    float spireMap = spireMapRaw.y - spireMapRaw.x;
-                    float heightPercent = (float)y / (float)(height + 1);
-                    spireMap *= spireHeightCurve.Evaluate(heightPercent);
-
-                    if (spireMap > 0.4f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                    if (spireMap > 0.1f)
-                    {
-                        debrisArea[x, y, z] = 1;
-                    }
-
-                    
-
-                }
-            }
-        }
-    }
-
-    private void AddFloatingRocks()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    if (debrisArea[x, y, z] == 0) continue;
-                    float clusterMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), debrisClusterResolution);
-                    clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-                    float debrisMap = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), debrisNoiseResolution);
-                    debrisMap *= clusterMap;
-                    if (debrisMap > 0.6f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent > maxHeightPercent)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-                }
-            }
-        }
-    }
-
-    private void Cleanup()
-    {
-        for (int x = 1; x < width; x++)
-        {
-            for (int y = 1; y < height; y++)
-            {
-                for (int z = 1; z < width; z++)
-                {
-                    if (heights[x, y, z] == 1f) continue;
-
-                    int numEmptySides = 0;
-
-                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
-                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
-
-                    if (numEmptySides > 5)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-
-                }
-            }
-        }
+        return x + Width * (y + Height * z);
     }
 }
