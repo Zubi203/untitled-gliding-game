@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 71067526}
   - component: {fileID: 71067525}
   - component: {fileID: 71067527}
+  - component: {fileID: 71067528}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Wall
@@ -632,7 +633,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0846e9c7ba0d0504d9d24a7c67599e43, type: 3}
   m_Name: 
@@ -783,7 +784,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8f5f394e1126d540ab1fdeef157b6f8, type: 3}
   m_Name: 
@@ -852,6 +853,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ac2507af7297c974aa65d8edac6686c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+--- !u!114 &71067528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71067515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c57fd26fb1c6e0d4686f541441589ac4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
 --- !u!1 &410087039
@@ -1296,7 +1309,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 298.23
+      value: 3440
       objectReference: {fileID: 0}
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalPosition.y

@@ -65,13 +65,9 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
 
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
 
-        heights.Dispose();
         curveSamples.Dispose();
-        cleanedUpHeights.Dispose();
-
-        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
 

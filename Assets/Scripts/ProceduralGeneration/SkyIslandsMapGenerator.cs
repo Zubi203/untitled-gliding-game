@@ -84,14 +84,11 @@ public class SkyIslandsMapGenerator : MonoBehaviour
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
 
         heightMapRaw.Dispose();
-        heightMapCleaned.Dispose();
         heightMapDetailed.Dispose();
         heightMapTerraced.Dispose();
-
-        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
 }
