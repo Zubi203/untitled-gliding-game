@@ -1,3 +1,8 @@
+using System.Runtime.InteropServices;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
 using UnityEngine;
 
 public class PlanetoidsMapGenerator : MonoBehaviour
@@ -17,152 +22,148 @@ public class PlanetoidsMapGenerator : MonoBehaviour
     [Header("Debris")]
     [SerializeField] private float debrisNoiseResolution = 0.1f;
     [SerializeField] private float debrisClusterResolution = 0.04f;
-
-    private float[,,] heights;
-    private float[,,] planetInsides;
     private MarchingCubes marchingCubes;
 
     private void Start()
     {
-        if (TryGetComponent<MarchingCubes>(out MarchingCubes cubes))
+        if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
+
+        int w = width + 1;
+        int h = height + 1;
+        int totalVoxels = w * h * w;
+
+        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> insidesMap = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+
+        GeneratePlanetsJob planetsJob = new GeneratePlanetsJob
         {
-            marchingCubes = cubes;
-        }
+            Height = h,
+            Width = w,
+            planetRes = planetResolution,
+            breakageRes = planetBreakageResolution,
+            breakageThreshold = planetBreakageThreshold,
+            planetInsidesMap = insidesMap,
+            heightMap = heightMapRaw
+        };
+        planetsJob.Schedule(totalVoxels, 64).Complete();
 
-        if (marchingCubes == null) return;
+        DetailPlanetsJob detailJob = new DetailPlanetsJob
+        {
+            Height = h,
+            Width = w,
+            planetInnerRes = planetInnerResolution,
+            debrisClusterRes = debrisClusterResolution,
+            debrisNoiseRes = debrisNoiseResolution,
+            planetInsidesMap = planetsJob.planetInsidesMap,
+            outputMap = planetsJob.heightMap
+        };
+        detailJob.Schedule(totalVoxels, 64).Complete();
 
-        heights =  new float[width + 1, height + 1, width + 1];
+        MapCleanupJob cleanupJob = new MapCleanupJob
+        {
+            Height = h,
+            Width = w,
+            inputHeights = detailJob.outputMap,
+            outputHeights = heightMapCleaned
+        };
+        cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        CreatePlanetShells();
-        BreakPlanetShells();
-        AddPlanetInsides();
-        AddFloatingDebris();
-        Cleanup();
+        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
 
+        heightMapRaw.Dispose();
+        heightMapCleaned.Dispose();
+        insidesMap.Dispose();
 
-        marchingCubes.GenerateMesh(heights, noiseScale);
+        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
+}
 
-    private void CreatePlanetShells()
+[BurstCompile]
+public struct GeneratePlanetsJob: IJobParallelFor
+{
+    public int Height;
+    public int Width;
+    public float planetRes;
+    public float breakageRes;
+    public float breakageThreshold;
+    [WriteOnly] public NativeArray<float> planetInsidesMap;
+    public NativeArray<float> heightMap;
+    public void Execute(int index)
     {
-        planetInsides = new float[width + 1, height + 1, width + 1];
-        for(int x = 0; x < width + 1; x++)
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        // Create Planet Shells
+        float2 planetOuterMapRaw = noise.cellular(new float3(x, y ,z) * planetRes);
+        float planetOuterMap = planetOuterMapRaw.x;
+        float outerThreshold = 0.35f;
+        float innerThreshold = 0.3f;
+
+        if (planetOuterMap < outerThreshold && planetOuterMap > innerThreshold)
         {
-            for(int y = 0; y < height + 1; y++)
-            {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    Vector2 planetOuterMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, y ,z), planetResolution);
-                    float planetOuterMap = planetOuterMapRaw.x;
-                    float outerThreshold = 0.35f;
-                    float innerThreshold = 0.3f;
+            heightMap[index] = 0f;
+        }
+        else
+        {
+            heightMap[index] = 1f;
+        }
 
-                    if (planetOuterMap < outerThreshold && planetOuterMap > innerThreshold)
-                    {
-                        heights[x, y ,z] = 0f;
-                    }
-                    else
-                    {
-                        heights[x, y ,z] = 1f;
-                    }
+        planetInsidesMap[index] = (planetOuterMap < innerThreshold) ? 1f : 0f;
 
-                    planetInsides[x, y, z] = (planetOuterMap < innerThreshold) ? 1f : 0f;
 
-                }
-            }
+        // Break Planet Shells
+        float shellBreakageMap = noise.cnoise(new float3(x, y, z) * breakageRes);
+        if (shellBreakageMap > breakageThreshold && heightMap[index] == 0f)
+        {
+            heightMap[index] = 1f;
         }
     }
+}
 
-    private void BreakPlanetShells()
+[BurstCompile]
+public struct DetailPlanetsJob: IJobParallelFor
+{
+    public int Height;
+    public int Width;
+    public float planetInnerRes;
+    public float debrisClusterRes;
+    public float debrisNoiseRes;
+    [ReadOnly] public NativeArray<float> planetInsidesMap;
+    [WriteOnly] public NativeArray<float> outputMap;
+    
+    public void Execute(int index)
     {
-        for(int x = 0; x < width + 1; x++)
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        // Add rock formations inside Planets
+        if (planetInsidesMap[index] != 0f)
         {
-            for(int y = 0; y < height + 1; y++)
+            float2 planetInnerMapRaw = noise.cellular(new float3(x, y ,z) * planetInnerRes);
+            float planetInnerMap = planetInnerMapRaw.y * planetInnerMapRaw.x;
+            if (planetInnerMap > 0.4f)
             {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    float shellBreakageMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), planetBreakageResolution);
-                    if (shellBreakageMap > planetBreakageThreshold && heights[x, y, z] == 0f)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-                }
+                outputMap[index] = 0f;
             }
         }
-    }
+        
 
-    private void AddPlanetInsides()
-    {
-        for(int x = 0; x < width + 1; x++)
+        // Add floating debris
+        if (planetInsidesMap[index] != 1f)
         {
-            for(int y = 0; y < height + 1; y++)
+            float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes);
+            clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
+            float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseRes);
+            debrisMap *= clusterMap;
+            if (debrisMap > 0.6f)
             {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    if (planetInsides[x, y, z] == 0f) continue;
-                    Vector2 planetInnerMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, y ,z), planetInnerResolution);
-                    float planetInnerMap = planetInnerMapRaw.y * planetInnerMapRaw.x;
-                    if (planetInnerMap > 0.4f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                }
+                outputMap[index] = 0f;
             }
         }
-    }
-
-    private void AddFloatingDebris()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    if (planetInsides[x, y, z] == 1f) continue;
-                    float clusterMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), debrisClusterResolution);
-                    clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-                    float debrisMap = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), debrisNoiseResolution);
-                    debrisMap *= clusterMap;
-                    if (debrisMap > 0.6f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                }
-            }
-        }
-    }
-
-    private void Cleanup()
-    {
-        for (int x = 1; x < width; x++)
-        {
-            for (int y = 1; y < height; y++)
-            {
-                for (int z = 1; z < width; z++)
-                {
-                    if (heights[x, y, z] == 1f) continue;
-
-                    int numEmptySides = 0;
-
-                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
-                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
-
-                    if (numEmptySides > 5)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-
-                }
-            }
-        }
+        
     }
 }

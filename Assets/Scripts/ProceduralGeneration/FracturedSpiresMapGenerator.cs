@@ -1,3 +1,8 @@
+//using System.ComponentModel;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
 using UnityEngine;
 
 public class FracturedSpiresMapGenerator : MonoBehaviour
@@ -19,165 +24,156 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
     [SerializeField] private float spireBreakageResolution = 0.1f;
     [SerializeField] private float spireWitherResolution = 0.1f;
     [SerializeField] private float spireWitherThreshold = 0.5f;
-
-    private float[,,] heights;
     private MarchingCubes marchingCubes;
 
     private void Start()
     {
-        if (TryGetComponent<MarchingCubes>(out MarchingCubes cubes))
+        if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
+
+        int w = width + 1;
+        int h = height + 1;
+        int totalVoxels = w * h * w;
+        int curveResolution = h;
+
+        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> witherCurveBaked = ArrayUtility.BakeCurveToNativeArray(spireWitherCurve, curveResolution);
+        NativeArray<float> terraceCurveBaked = ArrayUtility.BakeCurveToNativeArray(baseTerraceCurve, curveResolution);
+        NativeArray<float> breakageCurveBaked = ArrayUtility.BakeCurveToNativeArray(spireBreakageCurve, curveResolution);
+
+        GenerateBaseSpireMapJob baseMapJob = new GenerateBaseSpireMapJob
         {
-            marchingCubes = cubes;
-        }
+            Height = h,
+            Width = w,
+            noiseRes = noiseResolution,
+            spireAvgRadius = largeSpireAvgRadius,
+            spireNoiseRes = largeSpireNoiseResolution,
+            baseMaxHeight = baseHeight,
+            baseTerraceCurveSamples = terraceCurveBaked,
+            heightMap = heightMapRaw
+        };
+        baseMapJob.Schedule(totalVoxels, 64).Complete();
 
-        if (marchingCubes == null) return;
+        DetailSpireMapJob detailJob = new DetailSpireMapJob
+        {
+            Height = h,
+            Width = w,
+            witherCurveSamples = witherCurveBaked,
+            breakageCurveSamples = breakageCurveBaked,
+            witherRes = spireWitherResolution,
+            witherThreshold = spireWitherThreshold,
+            breakageRes = spireBreakageResolution,
+            heightMap = baseMapJob.heightMap
+        };
+        detailJob.Schedule(totalVoxels, 64).Complete();
 
-        heights =  new float[width + 1, height + 1, width + 1];
+        MapCleanupJob cleanupJob = new MapCleanupJob
+        {
+            Height = h,
+            Width = w,
+            inputHeights = detailJob.heightMap,
+            outputHeights = heightMapCleaned
+        };
+        cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        CreateBase();
-        CreateLargeSpires();
-        WitherSpires();
-        BreakSpireTops();
-        Cleanup();
+        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
 
-        marchingCubes.GenerateMesh(heights, noiseScale);
+        heightMapRaw.Dispose();
+        heightMapCleaned.Dispose();
+        witherCurveBaked.Dispose();
+        terraceCurveBaked.Dispose();
+        breakageCurveBaked.Dispose();
+
+        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
+}
 
-    private void CreateBase()
+[BurstCompile]
+public struct GenerateBaseSpireMapJob: IJobParallelFor
+{
+    public int Height;
+    public int Width;
+    public float noiseRes;
+    public float baseMaxHeight;
+    public float spireNoiseRes;
+    public float spireAvgRadius;
+    [ReadOnly] public NativeArray<float> baseTerraceCurveSamples;
+    public NativeArray<float> heightMap;
+    public void Execute(int index)
     {
-        for (int x = 0; x < width + 1; x++)
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        //Create Map Base
+        float currentHeight = noise.cnoise(new float2(x, z) * noiseRes);
+
+        int curveIndex = (int)math.clamp(currentHeight * baseTerraceCurveSamples.Length - 1, 0, baseTerraceCurveSamples.Length - 1);
+        currentHeight = baseTerraceCurveSamples[curveIndex] * baseMaxHeight;
+
+        float heightPercent = (float)y / (float)(Height);
+        if (heightPercent < currentHeight)
+        { 
+            heightMap[index] = 0f;
+        }
+        else
         {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float currentHeight = Mathf.PerlinNoise(x * noiseResolution, z * noiseResolution);
-                    currentHeight = baseTerraceCurve.Evaluate(currentHeight) * baseHeight;
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent < currentHeight)
-                    { 
-                        heights[x, y, z] = 0f;
-                    }
-                    else
-                    {
-                        heights[x, y, z] = 1f;
-                    }
+            heightMap[index] = 1f;
+        }
 
-
-                }
-            }
+        //Create Spires
+        float spireDistribution = noise.cnoise(new float2(x, z) * spireNoiseRes);
+        float spirePointThreshold = 1f - spireAvgRadius;
+        spireDistribution = (spireDistribution > spirePointThreshold) ? 1f : 0f;
+        if (spireDistribution == 1f)
+        {
+            heightMap[index] = 0f;
         }
     }
+}
 
-    private void CreateLargeSpires()
+[BurstCompile]
+public struct DetailSpireMapJob: IJobParallelFor
+{
+    public int Height;
+    public int Width;
+    public float witherRes;
+    public float witherThreshold;
+    public float breakageRes;
+    [ReadOnly] public NativeArray<float> witherCurveSamples;
+    [ReadOnly] public NativeArray<float> breakageCurveSamples;
+    public NativeArray<float> heightMap;
+
+    public void Execute(int index)
     {
-        float[,] spireBasePoints = new float[width + 1, width + 1];
-        for (int x = 0; x < width + 1; x++)
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        float heightPercent = (float)y / (float)(Height);
+
+        //Wither spires
+        float currentHeight = noise.snoise(new float3(x, y, z) * witherRes);
+
+        int witherCurveIndex = (int)math.clamp(heightPercent * witherCurveSamples.Length - 1, 0, witherCurveSamples.Length - 1);
+        currentHeight *= witherCurveSamples[witherCurveIndex];
+
+        if (heightMap[index] == 0f && currentHeight >= witherThreshold)
         {
-            for (int y = 0; y < height; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float spireDistribution = Mathf.PerlinNoise(x * largeSpireNoiseResolution, z * largeSpireNoiseResolution);
-                    float spirePointThreshold = 1f - largeSpireAvgRadius;
-                    spireDistribution = (spireDistribution > spirePointThreshold) ? 1f : 0f;
-                    if (heights[x, y, z] == 0f && heights[x, y + 1, z] == 1f)
-                    {
-                        spireBasePoints[x, z] = (spireDistribution >= 1f) ? 1f : 0f;
-                    }
-                }
-            }
+            heightMap[index] = 1f;
         }
 
-        for (int x = 0; x < width + 1; x++)
+        //Break spire tops
+        float2 rawCellularNoise = noise.cellular(new float3(x, y, z) * breakageRes);
+        float breakageMap = rawCellularNoise.y - rawCellularNoise.x;
+
+        int breakageCurveIndex = (int)math.clamp(heightPercent * breakageCurveSamples.Length - 1, 0, breakageCurveSamples.Length - 1);
+        float breakageThreshold = breakageCurveSamples[breakageCurveIndex];
+
+        if (breakageMap < breakageThreshold && heightMap[index] == 0f)
         {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    if (spireBasePoints[x, z] == 0f) continue;
-
-                    int spireMaxHeight = height - y;
-                    for(int i = y; i < spireMaxHeight; i++)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                }
-            }
-        }
-    }
-
-    private void WitherSpires()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float currentHeight = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), spireWitherResolution);
-                    float heightPercent = (float)y / (float)(height + 1);
-                    currentHeight *= spireWitherCurve.Evaluate(heightPercent);
-                    if (heights[x, y ,z] == 0f && currentHeight >= spireWitherThreshold)
-                    {
-                        heights[x, y ,z] = 1f;
-                    }
-
-                }
-            }
-        }
-    }
-
-    private void BreakSpireTops()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    Vector2 rawCellularNoise = NoiseGenerator.CellularNoise3D(new Vector3(x, y, z), spireBreakageResolution);
-                    float breakageMap = rawCellularNoise.y - rawCellularNoise.x;
-                    float heightPercent = (float)y / (float)(height + 1);
-                    float breakageThreshold = spireBreakageCurve.Evaluate(heightPercent);
-                    if (breakageMap < breakageThreshold && heights[x, y, z] == 0f)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-                }
-            }
-        }
-    }
-
-    private void Cleanup()
-    {
-        for (int x = 1; x < width; x++)
-        {
-            for (int y = 1; y < height; y++)
-            {
-                for (int z = 1; z < width; z++)
-                {
-                    if (heights[x, y, z] == 1f) continue;
-
-                    int numEmptySides = 0;
-
-                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
-                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
-
-                    if (numEmptySides > 5)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-
-                }
-            }
+            heightMap[index] = 1f;
         }
     }
 }

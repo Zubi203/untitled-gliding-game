@@ -1,3 +1,7 @@
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
 using UnityEngine;
 
 public class CanyonMapGenerator : MonoBehaviour
@@ -8,7 +12,6 @@ public class CanyonMapGenerator : MonoBehaviour
     [SerializeField] private int terraceSteps = 15;
     [SerializeField] private float noiseResolution = 0.05f;
     [SerializeField] private float caveResolution = 0.1f;
-    [SerializeField] private bool visualizeNoise;
     [SerializeField] private AnimationCurve caveDensityCurveX;
     [SerializeField] private AnimationCurve caveDensityCurveY;
     [SerializeField] private AnimationCurve mountainDensityCurve;
@@ -18,209 +21,136 @@ public class CanyonMapGenerator : MonoBehaviour
 
     private void Start()
     {
-        if (TryGetComponent<MarchingCubes>(out MarchingCubes cubes))
+        if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
+
+        int w = width + 1;
+        int h = height + 1;
+        int totalVoxels = w * h * w;
+        int totalColumns = w * w;
+        int curveResolution = 256;
+
+        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapTerraced = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> mountainHeightCurveBaked = ArrayUtility.BakeCurveToNativeArray(mountainHeightCurve, curveResolution);
+        NativeArray<float> mountainDensityCurveBaked = ArrayUtility.BakeCurveToNativeArray(mountainDensityCurve, curveResolution);
+        NativeArray<float> caveDensityCurveXBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveX, curveResolution);
+        NativeArray<float> caveDensityCurveYBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveY, curveResolution);
+
+        GenerateCanyonJob terrainJob = new GenerateCanyonJob
         {
-            marchingCubes = cubes;
-        }
+            Height = h,
+            Width = w,
+            totalTerraceSteps = terraceSteps,
+            noiseRes = noiseResolution,
+            caveRes = caveResolution,
+            mountainHeightCurveSamples = mountainHeightCurveBaked,
+            mountainDensityCurveSamples = mountainDensityCurveBaked,
+            caveDensityCurveXSamples = caveDensityCurveXBaked,
+            caveDensityCurveYSamples = caveDensityCurveYBaked,
+            heightMap = heightMapRaw
+        };
+        terrainJob.Schedule(totalVoxels, 64).Complete();
 
-        if (marchingCubes == null) return;
+        TerraceTerrainJob terraceJob = new TerraceTerrainJob
+        {
+            Width = w,
+            Height = h,
+            totalSteps = terraceSteps,
+            inputMap = terrainJob.heightMap,
+            outputMap = heightMapTerraced
+        };
+        terraceJob.Schedule(totalColumns, 64).Complete();
 
-        SetCanyonBase();
-        SetMountains();
-        CreateTunnels();
-        TerraceTerrain();
-        FlattenTops();
-        Cleanup();
-        marchingCubes.GenerateMesh(heights, noiseScale);
+        MapCleanupJob cleanupJob = new MapCleanupJob
+        {
+            Width = w,
+            Height = h,
+            inputHeights = terraceJob.outputMap,
+            outputHeights = heightMapCleaned
+        };
+        cleanupJob.Schedule(totalVoxels, 64).Complete();
+
+        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
+
+        heightMapRaw.Dispose();
+        heightMapTerraced.Dispose();
+        heightMapCleaned.Dispose();
+        mountainDensityCurveBaked.Dispose();
+        mountainHeightCurveBaked.Dispose();
+        caveDensityCurveXBaked.Dispose();
+        caveDensityCurveYBaked.Dispose();
+
+        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
+}
 
-    private void SetCanyonBase()
+[BurstCompile]
+public struct GenerateCanyonJob: IJobParallelFor
+{
+    public int Height;
+    public int Width;
+    public float noiseRes;
+    public int totalTerraceSteps;
+    public float caveRes;
+    [ReadOnly] public NativeArray<float> mountainHeightCurveSamples;
+    [ReadOnly] public NativeArray<float> mountainDensityCurveSamples;
+    [ReadOnly] public NativeArray<float> caveDensityCurveXSamples;
+    [ReadOnly] public NativeArray<float> caveDensityCurveYSamples;
+    public NativeArray<float> heightMap;
+    public void Execute(int index)
     {
-        heights = new float[width + 1, height + 1, width + 1];
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
 
-        for (int x = 0; x < width + 1; x++)
+        float heightPercent = (float)y / (float)(Height);
+
+        // Create Base
+        if(heightPercent < 0.1f)
         {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float newHeight = 1f;
-
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent < 0.7f)
-                    {
-                        newHeight = 0f;
-                    }
-
-                    Vector3Int currentPoint = new Vector3Int(x, y, z);
-                    Vector3Int middlePoint = new Vector3Int(width / 2, height / 2, z);
-                    float radius = width * 0.4f;
-                    if (Vector3Int.Distance(middlePoint, currentPoint) < radius)
-                    {
-                        newHeight = 1f;
-                    }
-
-                    if (heightPercent < 0.2f)
-                    {
-                        newHeight = 0f;
-                    }
-                
-
-                    heights[x, y, z] = newHeight;
-                }
-            }
+            heightMap[index] = 0f;
+            return;
         }
+
+        // Create Mountains
+        float mountainDistribution = noise.cnoise(new float2(x, z) * noiseRes);
+        float mountainHeight = Height * SampleNativeArrayCurve(mountainHeightCurveSamples, mountainDistribution);
+        mountainHeight = mountainHeight * SampleNativeArrayCurve(mountainDensityCurveSamples, (float)x / (float)(Width - 1)) * 0.02f;
+        if (heightPercent < mountainHeight)
+        {
+            heightMap[index] = 0f;
+        }
+        else
+        {
+            heightMap[index] = 1f;
+        }
+
+
+        // Create Tunnels
+        float currentHeight = Height * noise.snoise(new float3(x, y ,z) * caveRes);
+        currentHeight = currentHeight - ((y % totalTerraceSteps) / totalTerraceSteps) * (Height / totalTerraceSteps);
+        currentHeight = (currentHeight > 0) ? 1 : 0;
+        currentHeight *= SampleNativeArrayCurve(caveDensityCurveXSamples, (float)x / (float)(Width - 1));
+        currentHeight *= SampleNativeArrayCurve(caveDensityCurveYSamples, (float)y / (float)(Height - 1));
+        currentHeight = (int)math.round(currentHeight);
+        if (heightMap[index] <= 0f)
+        {
+            heightMap[index] = currentHeight;
+        }
+
+        // Flatten Top of Map
+        if(heightPercent > 0.8f)
+        {
+            heightMap[index] = 1f;
+        }
+
     }
 
-    private void SetMountains()
+    public float SampleNativeArrayCurve(NativeArray<float> curveSamples, float sampleVal)
     {
-        float[,] heightsY = new float[width + 1, width + 1];
-
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int z = 0; z < width + 1; z++)
-            {
-                for (int y = 0; y < height + 1; y++)
-                {
-                    if (y == height) continue;
-                    if (heights[x, y + 1, z] == 1f)
-                    {
-                        heightsY[x, z] = (float)y / (float)(height + 1);
-                    }
-                }
-            }
-        }
-
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float heightNoise = NoiseGenerator.PerlinNoise2D(new Vector2(x, z), noiseResolution);
-                    float additionalHeight = height * mountainHeightCurve.Evaluate(heightNoise);
-                    additionalHeight = additionalHeight * mountainDensityCurve.Evaluate((float)x / (float)width) * 0.02f;
-                
-
-                    heightsY[x, z] = additionalHeight;
-                }
-            }
-        }
-
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent < heightsY[x, z])
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-                }
-            }
-        }
+        int curveIndex = (int)math.clamp(sampleVal * curveSamples.Length - 1, 0, curveSamples.Length - 1);
+        return curveSamples[curveIndex];
     }
-
-    private void FlattenTops()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent > 0.7f)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-                }
-            }
-        }
-    }
-
-    private void CreateTunnels()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float currentHeight = height * NoiseGenerator.SimplexNoise3D(new Vector3(x, y ,z), caveResolution);
-                    currentHeight = currentHeight - ((y % terraceSteps) / terraceSteps) * (height / terraceSteps);
-                    currentHeight = (currentHeight > 0) ? 1 : 0;
-                    currentHeight *= caveDensityCurveX.Evaluate((float)x / (float)(width + 1));
-                    currentHeight *= caveDensityCurveY.Evaluate((float)y / (float)(height + 1));
-                    currentHeight = Mathf.RoundToInt(currentHeight);
-                    if (heights[x, y, z] <= 0f)
-                    {
-                        heights[x, y, z] = currentHeight;
-                    }
-
-
-                }
-            }
-        }
-    }
-
-    private void TerraceTerrain()
-    {
-        int stepHeight = height / terraceSteps;
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    if (heights[x, y, z] == 0f && heights[x, y + 1, z] == 1f)
-                    {
-                        int targetY = (y / stepHeight) * stepHeight;
-
-                        for (int carveY = y; carveY > targetY; carveY--)
-                        {
-                            if (heights[x, carveY, z] == 1f) break;
-                            heights[x, carveY, z] = 1f;
-                        }
-                    }
-                    
-                }
-            }
-        }
-    }
-
-    private void Cleanup()
-    {
-        for (int x = 1; x < width; x++)
-        {
-            for (int y = 1; y < height; y++)
-            {
-                for (int z = 1; z < width; z++)
-                {
-                    if (heights[x, y, z] == 1f) continue;
-
-                    int numEmptySides = 0;
-
-                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
-                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
-
-                    if (numEmptySides > 5)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-
-                }
-            }
-        }
-    }
-
-
 }

@@ -4,6 +4,8 @@ using System.Collections;
 using Unity.Mathematics;
 using Unity.Collections;
 using Unity.VisualScripting;
+using Unity.Burst;
+using Unity.Jobs;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class MarchingCubes : MonoBehaviour
@@ -113,6 +115,15 @@ public class MarchingCubes : MonoBehaviour
     }
 
     
+}
+
+[BurstCompile]
+public struct MarchingCubesJob: IJobParallelFor
+{
+    public void Execute(int index)
+    {
+        
+    }
 }
 
 public static class ArrayUtility

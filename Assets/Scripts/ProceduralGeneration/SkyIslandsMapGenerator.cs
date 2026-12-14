@@ -1,5 +1,9 @@
 using NUnit.Framework;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Burst;
 using UnityEngine;
+using Unity.Mathematics;
 
 public class SkyIslandsMapGenerator : MonoBehaviour
 {
@@ -19,179 +23,230 @@ public class SkyIslandsMapGenerator : MonoBehaviour
     [SerializeField] private float debrisNoiseResolution = 0.2f;
     [SerializeField] private float debrisClusterResolution = 0.05f;
 
-    private float[,,] heights;
-    private int[,] islandBasesMap;
     private MarchingCubes marchingCubes;
 
     private void Start()
     {
-        if (TryGetComponent<MarchingCubes>(out MarchingCubes cubes))
+        if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
+
+        int h = height + 1;
+        int w = width + 1;
+        int totalVoxels = w * h * w;
+        int totalColumns = w * w;
+
+        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapTerraced = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapDetailed = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+
+
+        GenerateIslandBasesJob islandBasesJob = new GenerateIslandBasesJob
         {
-            marchingCubes = cubes;
-        }
+            Height = h,
+            Width = w,
+            islandNoiseRes = islandNoiseResolution,
+            islandDensityRes = islandDensityResolution,
+            outputMap = heightMapRaw  
+        };
+        islandBasesJob.Schedule(totalVoxels, 64).Complete();
 
-        if (marchingCubes == null) return;
 
-        heights =  new float[width + 1, height + 1, width + 1];
+        TerraceTerrainJob terraceJob = new TerraceTerrainJob
+        {
+            Height = h,
+            Width = w,
+            inputMap = islandBasesJob.outputMap,
+            outputMap = heightMapTerraced,
+            totalSteps = terraceSteps
+        };
+        terraceJob.Schedule(totalColumns, 64).Complete();
 
-        CreateIslandBases();
-        AddIslandBottoms();
-        AddIslandTops();
-        AddFloatingDebris();
-        Cleanup();
 
-        marchingCubes.GenerateMesh(heights, noiseScale);
+        DetailIslandsJob detailJob = new DetailIslandsJob
+        {
+            Height = h,
+            Width = w,
+            islandBottomRes = islandBottomResolution,
+            debrisClusterRes = debrisClusterResolution,
+            debrisNoiseRes = debrisNoiseResolution,
+            inputMap = terraceJob.outputMap,
+            outputMap = heightMapDetailed
+        };
+        detailJob.Schedule(totalVoxels, 64).Complete();
+
+
+        MapCleanupJob cleanupJob = new MapCleanupJob
+        {
+            Width = w,
+            Height = h,
+            inputHeights = detailJob.outputMap,
+            outputHeights = heightMapCleaned
+        };
+        cleanupJob.Schedule(totalVoxels, 64).Complete();
+
+        float[,,] finalHeights = ArrayUtility.UnflattenTo3DArray(cleanupJob.outputHeights, w, h);
+
+        heightMapRaw.Dispose();
+        heightMapCleaned.Dispose();
+        heightMapDetailed.Dispose();
+        heightMapTerraced.Dispose();
+
+        marchingCubes.GenerateMesh(finalHeights, noiseScale);
 
     }
+}
 
-    private void CreateIslandBases()
+[BurstCompile]
+public struct GenerateIslandBasesJob: IJobParallelFor
+{
+    public int Width;
+    public int Height;
+    public float islandDensityRes;
+    public float islandNoiseRes;
+    public NativeArray<float> outputMap;
+    public void Execute(int index)
     {
-        islandBasesMap = new int[width + 1, width + 1];
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
 
-        for (int x = 0; x < width + 1; x++)
+        if (y >= Height - 1 || y <= 1)
         {
-            for (int y = 0; y < height + 1; y++)
+            outputMap[index] = 1f;
+        }
+
+        float islandDensityMap = noise.cnoise(new float3(x, y ,z) * islandDensityRes);
+        islandDensityMap = (islandDensityMap > 0.3f) ? 1f : 0f;
+        float2 islandMapRaw = noise.cellular(new float3(x, 0f, z) * islandNoiseRes);
+        float islandMap = islandMapRaw.y - islandMapRaw.x;
+        islandMap *= islandDensityMap;
+        if (islandMap > 0.2f)
+        {
+            outputMap[index] = 0f;
+        }
+        else
+        {
+            outputMap[index] = 1f;
+        }
+    }
+}
+
+[BurstCompile]
+public struct DetailIslandsJob: IJobParallelFor
+{
+    public int Width;
+    public int Height;
+    public float debrisClusterRes;
+    public float debrisNoiseRes;
+    public float islandBottomRes;
+    [ReadOnly] public NativeArray<float> inputMap;
+    [WriteOnly] public NativeArray<float> outputMap;
+
+    public void Execute(int index)
+    {
+        outputMap[index] = inputMap[index];
+
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        if (y == 0)
+        {
+            outputMap[index] = 1f;
+            return;
+        }
+
+        // Add pointy rocks to island bottoms
+
+        float maxHeightPercent;
+        if (inputMap[ConvertToFlatIndex(x, y, z)] == 0f && inputMap[ConvertToFlatIndex(x, y - 1, z)] == 1f)
+        {
+            maxHeightPercent = (float)y / (float)(Height + 1);
+        }
+        else
+        {
+            maxHeightPercent = 0;
+        }
+
+        if (maxHeightPercent != 0)
+        {
+            float2 islandBottomMap = noise.cellular(new float3(x, 0f, z) * islandBottomRes);
+            float islandBottoms = islandBottomMap.y - islandBottomMap.x;
+
+            if (islandBottoms > 0.1f)
             {
-                for (int z = 0; z < width + 1; z++)
+                float minHeightPercent = math.clamp(maxHeightPercent - (islandBottoms * 0.5f), 0f, 1f);
+                float heightPercent = (float)y / (float)(Height + 1);
+                if (heightPercent > minHeightPercent && heightPercent < maxHeightPercent)
                 {
-                    float islandDensityMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y ,z), islandDensityResolution);
-                    islandDensityMap = (islandDensityMap > 0.3f) ? 1f : 0f;
-                    Vector2 islandMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), islandNoiseResolution);
-                    float islandMap = islandMapRaw.y - islandMapRaw.x;
-                    islandMap *= islandDensityMap;
-                    if (islandMap > 0.2f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-                    else
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-                    if (y == height || y == 0)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-                    if(y == 0) continue;
-
-                    if (heights[x, y ,z] == 0f && heights[x, y - 1, z] == 1f)
-                    {
-                        islandBasesMap[x, z] = y;
-                    }
-                    else
-                    {
-                        islandBasesMap[x, z] = 0;
-                    }
+                    outputMap[index] = 0f;
                 }
             }
         }
-    }
+        
 
-    private void AddIslandBottoms()
-    {
-        for (int x = 0; x < width + 1; x++)
+        // Add floating debris
+
+        float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes);
+        clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
+        float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseRes);
+        debrisMap *= clusterMap;
+        if (debrisMap > 0.5f)
         {
-            for (int y = 0; y < height + 1; y++)
+            outputMap[index] = 0f;
+        }
+    }
+    private int ConvertToFlatIndex(int x, int y, int z)
+    {
+        return x + Width * (y + Height * z);
+    }
+}
+
+[BurstCompile]
+public struct TerraceTerrainJob: IJobParallelFor
+{
+    public int Width;
+    public int Height;
+    public int totalSteps;
+
+    [NativeDisableParallelForRestriction]
+    [ReadOnly] public NativeArray<float> inputMap;
+
+    [NativeDisableParallelForRestriction]
+    [WriteOnly] public NativeArray<float> outputMap;
+    public void Execute(int index)
+    {
+        int x = index % Width;
+        int z = index / Width;
+
+        int stepHeight = Height / totalSteps;
+
+        for (int y = 0; y < Height; y++)
+        {
+            int flatIdx = ConvertToFlatIndex(x, y, z);
+            outputMap[flatIdx] = inputMap[flatIdx];
+        }
+
+        for (int y = 0; y < Height - 1; y++)
+        {
+            if (inputMap[ConvertToFlatIndex(x, y, z)] == 0f && inputMap[ConvertToFlatIndex(x, y + 1, z)] == 1f)
             {
-                for (int z = 0; z < width + 1; z++)
+                int targetY = (y / stepHeight) * stepHeight;
+
+                for (int carveY = y; carveY > targetY; carveY--)
                 {
-                    if (islandBasesMap[x, z] == 0) continue;
-                    Vector2 islandBottomMap = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), islandBottomResolution);
-                    float islandBottoms = islandBottomMap.y - islandBottomMap.x;
-
-                    if (islandBottoms < 0.1f) continue;
-
-                    float maxHeightPercent = (float)islandBasesMap[x, z] / (float)(height + 1);
-                    float minHeightPercent = Mathf.Clamp01(maxHeightPercent - (islandBottoms * 0.5f));
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent > minHeightPercent && heightPercent < maxHeightPercent)
-                    {
-                        heights[x, y ,z] = 0f;
-                    }
-
-
-
-
+                    int carveIdx = ConvertToFlatIndex(x, carveY, z);
+                    if (inputMap[carveIdx] == 1f) break;
+                    outputMap[carveIdx] = 1f;
                 }
             }
         }
+
+        
     }
 
-    private void AddIslandTops()
+    private int ConvertToFlatIndex(int x, int y, int z)
     {
-        int stepHeight = height / terraceSteps;
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    if (heights[x, y, z] == 0f && heights[x, y + 1, z] == 1f)
-                    {
-                        int targetY = (y / stepHeight) * stepHeight;
-
-                        for (int carveY = y; carveY > targetY; carveY--)
-                        {
-                            if (heights[x, carveY, z] == 1f) break;
-                            heights[x, carveY, z] = 1f;
-                        }
-                    }
-                    
-                }
-            }
-        }
-    }
-
-    private void AddFloatingDebris()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float clusterMap = NoiseGenerator.PerlinNoise3D(new Vector3(x, y, z), debrisClusterResolution);
-                    clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-                    float debrisMap = NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), debrisNoiseResolution);
-                    debrisMap *= clusterMap;
-                    if (debrisMap > 0.5f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                }
-            }
-        }
-    }
-
-    private void Cleanup()
-    {
-        for (int x = 1; x < width; x++)
-        {
-            for (int y = 1; y < height; y++)
-            {
-                for (int z = 1; z < width; z++)
-                {
-                    if (heights[x, y, z] == 1f) continue;
-
-                    int numEmptySides = 0;
-
-                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
-                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
-
-                    if (numEmptySides > 5)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-
-                }
-            }
-        }
+        return x + Width * (y + Height * z);
     }
 }

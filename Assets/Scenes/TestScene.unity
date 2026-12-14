@@ -243,13 +243,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55117e479887e734b887880bbf86a05f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 256
   height: 96
   noiseScale: 25
-  terraceSteps: 15
-  noiseResolution: 0.1
+  terraceSteps: 25
+  noiseResolution: 0.06
   caveResolution: 0.12
-  visualizeNoise: 0
   caveDensityCurveX:
     serializedVersion: 2
     m_Curve:
@@ -263,8 +262,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.34761047
-      value: 0.9986975
+      time: 0.16976929
+      value: 0.80126786
       inSlope: 0.0038510535
       outSlope: 0.0038510535
       tangentMode: 0
@@ -272,8 +271,8 @@ MonoBehaviour:
       inWeight: 0.783296
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.6490325
-      value: 1.0052927
+      time: 0.88056934
+      value: 0.8021257
       inSlope: 0.0014253895
       outSlope: 0.0014253895
       tangentMode: 0
@@ -298,15 +297,15 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0.0009422302
-      inSlope: -0.0020284182
-      outSlope: -0.0020284182
+      inSlope: 0.011088536
+      outSlope: 0.011088536
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.20666666
-      value: 0.0005230238
+      time: 0.13282938
+      value: 0.0024151136
       inSlope: 0.021397553
       outSlope: 0.021397553
       tangentMode: 0
@@ -314,8 +313,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 1
     - serializedVersion: 3
-      time: 0.2822647
-      value: 1.002126
+      time: 0.17150879
+      value: 0.9983113
       inSlope: -0.00949502
       outSlope: -0.00949502
       tangentMode: 0
@@ -323,13 +322,13 @@ MonoBehaviour:
       inWeight: 1
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.70090806
+      time: 0.8250841
       value: 0.00495331
-      inSlope: -3.3279326
-      outSlope: -3.3279326
+      inSlope: -2.3777816
+      outSlope: -2.3777816
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.33333334
+      inWeight: 0.07619159
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 1.0068665
@@ -373,8 +372,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 0
-      outSlope: 0
+      inSlope: 2
+      outSlope: 2
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -382,8 +381,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 2
-      outSlope: 2
+      inSlope: 0
+      outSlope: 0
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -403,36 +402,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde37009a7817bf4dab096d4e626718e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 256
   height: 96
   noiseScale: 25
-  noiseResolution: 0.05
+  noiseResolution: 0.1
+  mountainResolution: 0.05
+  mountainHeightMultiplier: 1
   caveResolution: 0.15
-  mountainMapOffset: 10
-  mountainHeightCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 2.5031128
-      outSlope: 2.5031128
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.043333292
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
   caveDensityCurveX:
     serializedVersion: 2
     m_Curve:
@@ -463,15 +439,15 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0.0099983215
       value: -0.0066604614
-      inSlope: 0.04958107
-      outSlope: 0.04958107
+      inSlope: 0.13343303
+      outSlope: 0.13343303
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.1934088
-      value: 0.0024332264
+      time: 0.10673888
+      value: 0.0062479237
       inSlope: 0.036333688
       outSlope: 0.036333688
       tangentMode: 0
@@ -479,8 +455,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 1
     - serializedVersion: 3
-      time: 0.20339002
-      value: 0.9943572
+      time: 0.13005628
+      value: 0.9981681
       inSlope: 0.007990634
       outSlope: 0.007990634
       tangentMode: 0
@@ -488,8 +464,8 @@ MonoBehaviour:
       inWeight: 1
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.45673794
-      value: -0.0009998928
+      time: 0.7367399
+      value: -0.0010146955
       inSlope: -0.017571677
       outSlope: -0.017571677
       tangentMode: 0
@@ -499,8 +475,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1.0100186
       value: 0.004764557
-      inSlope: 0.010418672
-      outSlope: 0.010418672
+      inSlope: 0.021147832
+      outSlope: 0.021147832
       tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
@@ -520,11 +496,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6209410c61e17a4d931af5d44cdadc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 256
   height: 96
   noiseScale: 25
-  baseHeight: 0.1
-  baseNoiseResolution: 0.06
+  baseHeight: 0.3
+  baseNoiseResolution: 0.05
   towerDensityResolution: 0.1
   towerHeightCurve:
     serializedVersion: 2
@@ -577,8 +553,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  tunnelResolution: 0.15
-  tunnelClusterResolution: 0.05
+  tunnelResolution: 0.1
+  tunnelClusterResolution: 0.1
   tunnelDensityCurveY:
     serializedVersion: 2
     m_Curve:
@@ -601,8 +577,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 0
     - serializedVersion: 3
-      time: 0.30697662
-      value: 0.6947346
+      time: 0.41397768
+      value: 0.79576117
       inSlope: -1.1087202
       outSlope: -1.1087202
       tangentMode: 0
@@ -610,8 +586,8 @@ MonoBehaviour:
       inWeight: 1
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.47315288
-      value: 0.6930592
+      time: 0.7039407
+      value: 0.79408765
       inSlope: -Infinity
       outSlope: -Infinity
       tangentMode: 0
@@ -619,8 +595,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 0
     - serializedVersion: 3
-      time: 0.6553167
-      value: 0.3790004
+      time: 0.9228825
+      value: 0.5410628
       inSlope: -Infinity
       outSlope: -Infinity
       tangentMode: 0
@@ -628,23 +604,23 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.67036575
-      value: 0.0074642487
+      time: 1.0033348
+      value: 0.0066452026
+      inSlope: -4.338057
+      outSlope: -4.338057
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1.004808
+      value: 0.0036495514
       inSlope: 0.022421423
       outSlope: 0.022421423
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.6409199
-    - serializedVersion: 3
-      time: 1.0033348
-      value: 0.0066452026
-      inSlope: -0.0024598266
-      outSlope: -0.0024598266
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
@@ -656,16 +632,16 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0846e9c7ba0d0504d9d24a7c67599e43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 256
   height: 96
   noiseScale: 25
-  noiseResolution: 0.05
-  baseHeight: 0.15
+  noiseResolution: 0.1
+  baseHeight: 0.25
   baseTerraceCurve:
     serializedVersion: 2
     m_Curve:
@@ -717,8 +693,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  largeSpireAvgRadius: 0.3
-  largeSpireNoiseResolution: 0.14
+  largeSpireAvgRadius: 0.5
+  largeSpireNoiseResolution: 0.12
   spireWitherCurve:
     serializedVersion: 2
     m_Curve:
@@ -765,22 +741,13 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.120917946
-      value: 0.0024511106
-      inSlope: 0.027432112
-      outSlope: 0.027432112
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.28671134
-    - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 0
-      outSlope: 0
+      inSlope: 2.8105135
+      outSlope: 2.8105135
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.043333292
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
@@ -800,8 +767,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fea8e03f451d4b14bb438e2ca2834228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
-  height: 64
+  width: 256
+  height: 96
   noiseScale: 25
   islandNoiseResolution: 0.15
   islandDensityResolution: 0.04
@@ -821,7 +788,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8f5f394e1126d540ab1fdeef157b6f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 256
   height: 96
   noiseScale: 25
   planetResolution: 0.02
@@ -837,12 +804,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48ee451fcf583b64a9a260a11dd8f442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 256
   height: 96
   noiseScale: 25
   plateWidthResolution: 0.035
