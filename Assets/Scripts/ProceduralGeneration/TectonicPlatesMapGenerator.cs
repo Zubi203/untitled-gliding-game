@@ -4,7 +4,7 @@ using Unity.Jobs;
 using Unity.Burst;
 using Unity.Collections;
 
-public class TectonicPlatesMapGenerator : MonoBehaviour
+public class TectonicPlatesMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 128;
     [SerializeField] private int height = 96;
@@ -19,13 +19,9 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
     [SerializeField] private float spireResolution = 0.05f;
     [SerializeField] private AnimationCurve spireHeightCurve;
 
-    [Header("Debris")]
-    [SerializeField] private float debrisNoiseResolution = 0.1f;
-    [SerializeField] private float debrisClusterResolution = 0.04f;
-
     private MarchingCubes marchingCubes;
 
-    private void Start()
+    public override void GenerateMap(uint seed)
     {
         if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
 
@@ -41,13 +37,14 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
 
         GeneratePlatesMapJob terrainJob = new GeneratePlatesMapJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
             heightMap = heights,
-            maxHeight = maxHeightPercent,
-            plateThicknessRes = plateThicknessResolution,
-            plateWidthRes = plateWidthResolution,
-            spireRes = spireResolution,
+            maxHeight = RandomizerUtillity.RandomizeFloat(maxHeightPercent, 0.1f, seed),
+            plateThicknessRes = RandomizerUtillity.RandomizeFloat(plateThicknessResolution, 0.1f, seed),
+            plateWidthRes = RandomizerUtillity.RandomizeFloat(plateWidthResolution, 0.01f, seed),
+            spireRes = RandomizerUtillity.RandomizeFloat(spireResolution, 0.02f, seed),
             spireCurveSamples = curveSamples
         };
 
@@ -68,6 +65,7 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
 
         curveSamples.Dispose();
+        heights.Dispose();
 
     }
 
@@ -77,6 +75,7 @@ public class TectonicPlatesMapGenerator : MonoBehaviour
 [BurstCompile]
 public struct GeneratePlatesMapJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Height;
     public int Width;
     public NativeArray<float> heightMap;
@@ -108,13 +107,13 @@ public struct GeneratePlatesMapJob: IJobParallelFor
 
         //Create Plates
         float3 plateCoords = new float3(x * plateWidthRes, y * plateThicknessRes, z * plateWidthRes);
-        float plateMap = noise.cnoise(plateCoords);
+        float plateMap = noise.cnoise(plateCoords + RandomizerUtillity.GetRandomOffset3D(randomSeed));
 
         heightMap[index] = (plateMap > 0.4f) ? 0f : 1f;
 
 
         //Create Spires
-        float2 spireMapRaw = noise.cellular(new Vector3(x, 0f, z) * spireRes);
+        float2 spireMapRaw = noise.cellular(new float3(x, 0f, z) * spireRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         float spireMap = spireMapRaw.y - spireMapRaw.x;
 
         int curveIndex = (int)math.clamp(heightPercent * spireCurveSamples.Length - 1, 0, spireCurveSamples.Length - 1);

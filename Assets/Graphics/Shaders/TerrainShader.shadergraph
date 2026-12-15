@@ -1234,8 +1234,8 @@
     "m_ObjectId": "0b7c7fe4069242b3b9677a208caffe4a",
     "m_Title": "Check Normals",
     "m_Position": {
-        "x": -3940.0,
-        "y": -668.7999267578125
+        "x": 0.0,
+        "y": -17.5999755859375
     }
 }
 
@@ -1976,8 +1976,8 @@
     "m_ObjectId": "24d80a2e89ee40828f925a2f739bfc36",
     "m_Title": "Base Texture",
     "m_Position": {
-        "x": -2752.7998046875,
-        "y": -2479.2001953125
+        "x": 0.0,
+        "y": -17.599853515625
     }
 }
 
@@ -4682,8 +4682,8 @@
     "m_ObjectId": "aeeefb9004b54a649d262f91a6ec6bfb",
     "m_Title": "Key Color Blending",
     "m_Position": {
-        "x": -305.599853515625,
-        "y": -1160.7999267578125
+        "x": 0.0,
+        "y": -17.60009765625
     }
 }
 

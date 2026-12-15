@@ -48,6 +48,8 @@ public class GameOverScreen : ButtonControl
 
     private void OnNewMapButtonPressed()
     {
+        Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
+
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
 
         sceneLoader
@@ -60,6 +62,8 @@ public class GameOverScreen : ButtonControl
 
     private void OnMainMenuButtonPressed()
     {
+        Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
+        
         uiManager.ChangeState(UIManager.UIStates.TitleScreen, 0.5f);
 
         sceneLoader

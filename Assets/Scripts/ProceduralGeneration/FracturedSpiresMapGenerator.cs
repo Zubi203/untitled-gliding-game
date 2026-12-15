@@ -5,7 +5,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class FracturedSpiresMapGenerator : MonoBehaviour
+public class FracturedSpiresMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 128;
     [SerializeField] private int height = 96;
@@ -17,7 +17,7 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
     [SerializeField] private AnimationCurve baseTerraceCurve;
 
     [Header("Spires")]
-    [SerializeField] private float largeSpireAvgRadius = 0.05f;
+    [SerializeField] private float largeSpireAvgRadius = 0.5f;
     [SerializeField] private float largeSpireNoiseResolution = 0.03f;
     [SerializeField] private AnimationCurve spireWitherCurve;
     [SerializeField] private AnimationCurve spireBreakageCurve;
@@ -26,7 +26,7 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
     [SerializeField] private float spireWitherThreshold = 0.5f;
     private MarchingCubes marchingCubes;
 
-    private void Start()
+    public override void GenerateMap(uint seed)
     {
         if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
 
@@ -43,12 +43,13 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
 
         GenerateBaseSpireMapJob baseMapJob = new GenerateBaseSpireMapJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            noiseRes = noiseResolution,
-            spireAvgRadius = largeSpireAvgRadius,
-            spireNoiseRes = largeSpireNoiseResolution,
-            baseMaxHeight = baseHeight,
+            noiseRes = RandomizerUtillity.RandomizeFloat(noiseResolution, 0.01f, seed),
+            spireAvgRadius = RandomizerUtillity.RandomizeFloat(largeSpireAvgRadius, 0.1f, seed),
+            spireNoiseRes = RandomizerUtillity.RandomizeFloat(largeSpireNoiseResolution, 0.01f, seed),
+            baseMaxHeight = RandomizerUtillity.RandomizeFloat(baseHeight, 0.02f, seed),
             baseTerraceCurveSamples = terraceCurveBaked,
             heightMap = heightMapRaw
         };
@@ -56,13 +57,14 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
 
         DetailSpireMapJob detailJob = new DetailSpireMapJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
             witherCurveSamples = witherCurveBaked,
             breakageCurveSamples = breakageCurveBaked,
-            witherRes = spireWitherResolution,
-            witherThreshold = spireWitherThreshold,
-            breakageRes = spireBreakageResolution,
+            witherRes = RandomizerUtillity.RandomizeFloat(spireWitherResolution, 0.01f, seed),
+            witherThreshold = RandomizerUtillity.RandomizeFloat(spireWitherThreshold, 0.05f, seed),
+            breakageRes = RandomizerUtillity.RandomizeFloat(spireBreakageResolution, 0.01f, seed),
             heightMap = baseMapJob.heightMap
         };
         detailJob.Schedule(totalVoxels, 64).Complete();
@@ -88,6 +90,7 @@ public class FracturedSpiresMapGenerator : MonoBehaviour
 [BurstCompile]
 public struct GenerateBaseSpireMapJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Height;
     public int Width;
     public float noiseRes;
@@ -103,7 +106,7 @@ public struct GenerateBaseSpireMapJob: IJobParallelFor
         int z = index / (Width * Height);
 
         //Create Map Base
-        float currentHeight = noise.cnoise(new float2(x, z) * noiseRes);
+        float currentHeight = noise.cnoise(new float2(x, z) * noiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
 
         int curveIndex = (int)math.clamp(currentHeight * baseTerraceCurveSamples.Length - 1, 0, baseTerraceCurveSamples.Length - 1);
         currentHeight = baseTerraceCurveSamples[curveIndex] * baseMaxHeight;
@@ -119,7 +122,7 @@ public struct GenerateBaseSpireMapJob: IJobParallelFor
         }
 
         //Create Spires
-        float spireDistribution = noise.cnoise(new float2(x, z) * spireNoiseRes);
+        float spireDistribution = noise.cnoise(new float2(x, z) * spireNoiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
         float spirePointThreshold = 1f - spireAvgRadius;
         spireDistribution = (spireDistribution > spirePointThreshold) ? 1f : 0f;
         if (spireDistribution == 1f)
@@ -132,6 +135,7 @@ public struct GenerateBaseSpireMapJob: IJobParallelFor
 [BurstCompile]
 public struct DetailSpireMapJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Height;
     public int Width;
     public float witherRes;
@@ -150,7 +154,7 @@ public struct DetailSpireMapJob: IJobParallelFor
         float heightPercent = (float)y / (float)(Height);
 
         //Wither spires
-        float currentHeight = noise.snoise(new float3(x, y, z) * witherRes);
+        float currentHeight = noise.snoise(new float3(x, y, z) * witherRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
 
         int witherCurveIndex = (int)math.clamp(heightPercent * witherCurveSamples.Length - 1, 0, witherCurveSamples.Length - 1);
         currentHeight *= witherCurveSamples[witherCurveIndex];
@@ -161,7 +165,7 @@ public struct DetailSpireMapJob: IJobParallelFor
         }
 
         //Break spire tops
-        float2 rawCellularNoise = noise.cellular(new float3(x, y, z) * breakageRes);
+        float2 rawCellularNoise = noise.cellular(new float3(x, y, z) * breakageRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         float breakageMap = rawCellularNoise.y - rawCellularNoise.x;
 
         int breakageCurveIndex = (int)math.clamp(heightPercent * breakageCurveSamples.Length - 1, 0, breakageCurveSamples.Length - 1);

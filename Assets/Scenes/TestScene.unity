@@ -138,8 +138,8 @@ GameObject:
   - component: {fileID: 71067522}
   - component: {fileID: 71067526}
   - component: {fileID: 71067525}
-  - component: {fileID: 71067527}
   - component: {fileID: 71067528}
+  - component: {fileID: 71067529}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Wall
@@ -239,7 +239,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 55117e479887e734b887880bbf86a05f, type: 3}
   m_Name: 
@@ -398,7 +398,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bde37009a7817bf4dab096d4e626718e, type: 3}
   m_Name: 
@@ -492,7 +492,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f6209410c61e17a4d931af5d44cdadc6, type: 3}
   m_Name: 
@@ -503,57 +503,6 @@ MonoBehaviour:
   baseHeight: 0.3
   baseNoiseResolution: 0.05
   towerDensityResolution: 0.1
-  towerHeightCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 1.568454
-      outSlope: 1.568454
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.19334763
-      value: 0.30325687
-      inSlope: Infinity
-      outSlope: Infinity
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.3998093
-      value: 0.55252576
-      inSlope: Infinity
-      outSlope: Infinity
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.6204701
-      value: 0.77710885
-      inSlope: Infinity
-      outSlope: Infinity
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1.0100098
-      value: 0.7744713
-      inSlope: -0.0067709796
-      outSlope: -0.0067709796
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
   tunnelResolution: 0.1
   tunnelClusterResolution: 0.1
   tunnelDensityCurveY:
@@ -633,7 +582,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0846e9c7ba0d0504d9d24a7c67599e43, type: 3}
   m_Name: 
@@ -763,7 +712,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fea8e03f451d4b14bb438e2ca2834228, type: 3}
   m_Name: 
@@ -805,7 +754,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 71067515}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48ee451fcf583b64a9a260a11dd8f442, type: 3}
   m_Name: 
@@ -841,20 +790,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  debrisNoiseResolution: 0.07
-  debrisClusterResolution: 0.08
---- !u!114 &71067527
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 71067515}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac2507af7297c974aa65d8edac6686c7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
 --- !u!114 &71067528
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -866,7 +801,38 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c57fd26fb1c6e0d4686f541441589ac4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
+  m_EditorClassIdentifier: Assembly-CSharp::MapManager
+  mapGenerators:
+  - {fileID: 71067525}
+  - {fileID: 71067526}
+  - {fileID: 71067522}
+  - {fileID: 71067523}
+  - {fileID: 71067524}
+  - {fileID: 71067521}
+  - {fileID: 71067520}
+  terrainMaterial: {fileID: 2100000, guid: cab9422f168284344ba6c89da855458f, type: 2}
+--- !u!64 &71067529
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71067515}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1313,7 +1279,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1842.63
+      value: 1600
       objectReference: {fileID: 0}
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1346,6 +1312,14 @@ PrefabInstance:
     - target: {fileID: 346869865981123788, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5177438427304244949, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
+      propertyPath: boostAcceleration
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: 5177438427304244949, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
+      propertyPath: glideAcceleration
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: 6781636746879240176, guid: bedcc45b45cac804b84c94562e1e33e4, type: 3}
       propertyPath: m_Name

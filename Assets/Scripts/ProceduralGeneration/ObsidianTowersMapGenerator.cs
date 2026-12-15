@@ -4,7 +4,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class ObsidianTowersMapGenerator : MonoBehaviour
+public class ObsidianTowersMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 128;
     [SerializeField] private int height = 96;
@@ -16,18 +16,15 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
 
     [Header("Towers")]
     [SerializeField] private float towerDensityResolution = 0.05f;
-    [SerializeField] private AnimationCurve towerHeightCurve;
 
     [Header("Tunnels")]
     [SerializeField] private float tunnelResolution = 0.1f;
     [SerializeField] private float tunnelClusterResolution = 0.05f;
     [SerializeField] private AnimationCurve tunnelDensityCurveY;
-    [SerializeField] private int terraceSteps;
-
-    private float[,,] heights;
+    [SerializeField] private int terraceSteps = 20;
     private MarchingCubes marchingCubes;
 
-    private void Start()
+    public override void GenerateMap(uint seed)
     {
         if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
 
@@ -42,14 +39,15 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
 
         GenerateTowersJob terrainJob = new GenerateTowersJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            baseMaxHeight = baseHeight,
-            totalTerraceSteps = terraceSteps,
-            tunnelRes = tunnelResolution,
-            baseNoiseRes = baseNoiseResolution,
-            towerDensityRes = towerDensityResolution,
-            tunnelClusterRes = tunnelClusterResolution,
+            baseMaxHeight = RandomizerUtillity.RandomizeFloat(baseHeight, 0.05f, seed),
+            totalTerraceSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 3, seed),
+            tunnelRes = RandomizerUtillity.RandomizeFloat(tunnelResolution, 0.02f, seed),
+            baseNoiseRes = RandomizerUtillity.RandomizeFloat(baseNoiseResolution, 0.01f, seed),
+            towerDensityRes = RandomizerUtillity.RandomizeFloat(towerDensityResolution, 0.02f, seed),
+            tunnelClusterRes = RandomizerUtillity.RandomizeFloat(tunnelClusterResolution, 0.02f, seed),
             tunnelDensityCurveSamples = tunnelDensityCurveBaked,
             heightMap = heightMapRaw
         };
@@ -71,126 +69,12 @@ public class ObsidianTowersMapGenerator : MonoBehaviour
 
     }
 
-    private void CreateBasePlatforms()
-    {
-        for(int x = 0; x < width + 1; x++)
-        {
-            for(int y = 0; y < height + 1; y++)
-            {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    if (y == 0)
-                    {
-                        heights[x, y, z] = 0f;
-                        continue;
-                    }
-                    float heightMapRaw = NoiseGenerator.PerlinNoise2D(new Vector2(x, z), baseNoiseResolution);
-                    float heightPercent = (float)y / (float)(height + 1);
-                    if (heightPercent < baseHeight && heightMapRaw > 0.5f)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-                    else
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-                }
-            }
-        }
-    }
-
-    private void CreateTowers()
-    {
-        for(int x = 0; x < width + 1; x++)
-        {
-            for(int y = 0; y < height + 1; y++)
-            {
-                for(int z = 0; z < width + 1; z++)
-                {
-                    float clusterMapRaw = NoiseGenerator.PerlinNoise2D(new Vector2(x, z), baseNoiseResolution);
-                    Vector2 towerMapRaw = NoiseGenerator.CellularNoise3D(new Vector3(x, 0f, z), towerDensityResolution);
-                    float heightPercent = (float)y / (float)(height + 1);
-                    float towerMap = towerMapRaw.y * towerMapRaw.x;
-                    float towerGapMap = towerMapRaw.y - towerMapRaw.x;
-                    towerGapMap = (clusterMapRaw < 0.55f) ? 0f : towerGapMap;
-                    towerGapMap = (towerGapMap > 0.2f) ? 1f : 0f;
-                    towerMap *= towerGapMap;
-                    if (towerMap > 0f && heightPercent < towerMap)
-                    {
-                        heights[x, y, z] = 0f;
-                    }
-
-                }
-            }
-        }
-    }
-
-    private void CreateArches()
-    {
-        
-    }
-
-    private void CreateTunnels()
-    {
-        for (int x = 0; x < width + 1; x++)
-        {
-            for (int y = 0; y < height + 1; y++)
-            {
-                for (int z = 0; z < width + 1; z++)
-                {
-                    float tunnelMap = height * -NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), tunnelResolution);
-                    tunnelMap = tunnelMap - ((y % terraceSteps) / terraceSteps) * (height / terraceSteps);
-                    tunnelMap = (tunnelMap > 0) ? 1 : 0;
-                    tunnelMap *= tunnelDensityCurveY.Evaluate((float)y / (float)(height + 1));
-                    tunnelMap = Mathf.Round(tunnelMap);
-
-                    float tunnelClusterMap = -NoiseGenerator.SimplexNoise3D(new Vector3(x, y, z), tunnelClusterResolution);
-                    tunnelClusterMap = (tunnelClusterMap > 0.3f) ? 1f : 0f;
-                    tunnelMap *= tunnelClusterMap;
-
-                    if (heights[x, y, z] <= 0f)
-                    {
-                        heights[x, y, z] = tunnelMap;
-                    }
-                }
-            }
-        }
-    }
-
-    private void Cleanup()
-    {
-        for (int x = 1; x < width; x++)
-        {
-            for (int y = 1; y < height; y++)
-            {
-                for (int z = 1; z < width; z++)
-                {
-                    if (heights[x, y, z] == 1f) continue;
-
-                    int numEmptySides = 0;
-
-                    if(heights[x + 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x - 1, y, z] == 1f) numEmptySides++;
-                    if(heights[x, y + 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y - 1, z] == 1f) numEmptySides++;
-                    if(heights[x, y, z + 1] == 1f) numEmptySides++;
-                    if(heights[x, y, z - 1] == 1f) numEmptySides++;
-
-                    if (numEmptySides > 5)
-                    {
-                        heights[x, y, z] = 1f;
-                    }
-
-
-                }
-            }
-        }
-    }
 }
 
 [BurstCompile]
 public struct GenerateTowersJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Width;
     public int Height;
     public float baseNoiseRes;
@@ -215,7 +99,7 @@ public struct GenerateTowersJob: IJobParallelFor
             heightMap[index] = 1f;
             return;
         }
-        float heightMapRaw = noise.cnoise(new float2(x, z) * baseNoiseRes);
+        float heightMapRaw = noise.cnoise(new float2(x, z) * baseNoiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
         if (heightPercent < baseMaxHeight && heightMapRaw > 0.1f)
         {
             heightMap[index] = 0f;
@@ -226,7 +110,7 @@ public struct GenerateTowersJob: IJobParallelFor
         }
 
         //Create Towers
-        float2 towerMapRaw = noise.cellular(new float3(x, 0f, z) * towerDensityRes);
+        float2 towerMapRaw = noise.cellular(new float3(x, 0f, z) * towerDensityRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         float towerMap = towerMapRaw.y * towerMapRaw.x;
         float towerGapMap = towerMapRaw.y - towerMapRaw.x;
         towerGapMap = (heightMapRaw < 0.4f) ? 0f : towerGapMap;
@@ -238,7 +122,7 @@ public struct GenerateTowersJob: IJobParallelFor
         }
 
         //Create Tunnels
-        float tunnelMap = Height * -noise.snoise(new float3(x, y, z) * tunnelRes);
+        float tunnelMap = Height * -noise.snoise(new float3(x, y, z) * tunnelRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         tunnelMap = tunnelMap - ((y % totalTerraceSteps) / totalTerraceSteps) * (Height / totalTerraceSteps);
         tunnelMap = (tunnelMap > 0) ? 1 : 0;
 
@@ -247,7 +131,7 @@ public struct GenerateTowersJob: IJobParallelFor
 
         tunnelMap = (int)math.round(tunnelMap);
 
-        float tunnelClusterMap = -noise.snoise(new float3(x, y, z) * tunnelClusterRes);
+        float tunnelClusterMap = -noise.snoise(new float3(x, y, z) * tunnelClusterRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         tunnelClusterMap = (tunnelClusterMap > 0.2f) ? 1f : 0f;
         tunnelMap *= tunnelClusterMap;
 

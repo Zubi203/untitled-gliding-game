@@ -68,7 +68,8 @@ public class BoostState : FlightState
 
     private void BoostedMovement()
     {
-        Context.CurrentVelocity += Context.BoostAcceleration * Time.fixedDeltaTime * Context.PlayerTransform.forward;
+        float currentSpeed = Context.CurrentVelocity.magnitude + Context.BoostAcceleration * Time.fixedDeltaTime;
+        Context.CurrentVelocity = currentSpeed * Context.PlayerTransform.forward;
         Context.PlayerRigidbody.linearVelocity = Vector3.ClampMagnitude(Context.CurrentVelocity, Context.MaxSpeed);
     }
 

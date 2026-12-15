@@ -5,8 +5,13 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SeedData", menuName = "Scriptable Objects/SeedData")]
 public class SeedData : ScriptableObject, ISaveable<SeedSaveData>
 {
+    public uint CurrentSeed;
     private SeedSaveData seedData;
-
+    
+    public void RerollSeed()
+    {
+        CurrentSeed = (uint)Random.Range(int.MinValue, int.MaxValue);
+    }
     public void SaveSeed(string seed)
     {
         if (seedData.savedSeeds.Contains(seed)) return;

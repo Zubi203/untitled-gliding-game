@@ -77,6 +77,8 @@ public class MapSelectScreen : ButtonControl
     {
         uiManager.ChangeState(UIManager.UIStates.InGameHUD);
 
+        Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
+
         sceneLoader
             .NewTransition()
             .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)

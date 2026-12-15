@@ -10,6 +10,8 @@ public class Bootstrap : MonoBehaviour
     {
         pauseAction = InputSystem.actions.FindAction("Pause");
 
+        Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
+
         //SaveSystem.Load();
 
         SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();

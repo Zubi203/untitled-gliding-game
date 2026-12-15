@@ -5,7 +5,7 @@ using Unity.Burst;
 using UnityEngine;
 using Unity.Mathematics;
 
-public class SkyIslandsMapGenerator : MonoBehaviour
+public class SkyIslandsMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 128;
     [SerializeField] private int height = 96;
@@ -25,7 +25,7 @@ public class SkyIslandsMapGenerator : MonoBehaviour
 
     private MarchingCubes marchingCubes;
 
-    private void Start()
+    public override void GenerateMap(uint seed)
     {
         if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
 
@@ -42,10 +42,11 @@ public class SkyIslandsMapGenerator : MonoBehaviour
 
         GenerateIslandBasesJob islandBasesJob = new GenerateIslandBasesJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            islandNoiseRes = islandNoiseResolution,
-            islandDensityRes = islandDensityResolution,
+            islandNoiseRes = RandomizerUtillity.RandomizeFloat(islandNoiseResolution, 0.02f, seed),
+            islandDensityRes = RandomizerUtillity.RandomizeFloat(islandDensityResolution, 0.01f, seed),
             outputMap = heightMapRaw  
         };
         islandBasesJob.Schedule(totalVoxels, 64).Complete();
@@ -57,18 +58,19 @@ public class SkyIslandsMapGenerator : MonoBehaviour
             Width = w,
             inputMap = islandBasesJob.outputMap,
             outputMap = heightMapTerraced,
-            totalSteps = terraceSteps
+            totalSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 3, seed)
         };
         terraceJob.Schedule(totalColumns, 64).Complete();
 
 
         DetailIslandsJob detailJob = new DetailIslandsJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            islandBottomRes = islandBottomResolution,
-            debrisClusterRes = debrisClusterResolution,
-            debrisNoiseRes = debrisNoiseResolution,
+            islandBottomRes = RandomizerUtillity.RandomizeFloat(islandBottomResolution, 0.05f, seed),
+            debrisClusterRes = RandomizerUtillity.RandomizeFloat(debrisClusterResolution, 0.01f, seed),
+            debrisNoiseRes = RandomizerUtillity.RandomizeFloat(debrisNoiseResolution, 0.02f, seed),
             inputMap = terraceJob.outputMap,
             outputMap = heightMapDetailed
         };
@@ -96,6 +98,7 @@ public class SkyIslandsMapGenerator : MonoBehaviour
 [BurstCompile]
 public struct GenerateIslandBasesJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Width;
     public int Height;
     public float islandDensityRes;
@@ -112,9 +115,9 @@ public struct GenerateIslandBasesJob: IJobParallelFor
             outputMap[index] = 1f;
         }
 
-        float islandDensityMap = noise.cnoise(new float3(x, y ,z) * islandDensityRes);
+        float islandDensityMap = noise.cnoise(new float3(x, y ,z) * islandDensityRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         islandDensityMap = (islandDensityMap > 0.3f) ? 1f : 0f;
-        float2 islandMapRaw = noise.cellular(new float3(x, 0f, z) * islandNoiseRes);
+        float2 islandMapRaw = noise.cellular(new float3(x, 0f, z) * islandNoiseRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         float islandMap = islandMapRaw.y - islandMapRaw.x;
         islandMap *= islandDensityMap;
         if (islandMap > 0.2f)
@@ -131,6 +134,7 @@ public struct GenerateIslandBasesJob: IJobParallelFor
 [BurstCompile]
 public struct DetailIslandsJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Width;
     public int Height;
     public float debrisClusterRes;
@@ -167,7 +171,7 @@ public struct DetailIslandsJob: IJobParallelFor
 
         if (maxHeightPercent != 0)
         {
-            float2 islandBottomMap = noise.cellular(new float3(x, 0f, z) * islandBottomRes);
+            float2 islandBottomMap = noise.cellular(new float3(x, 0f, z) * islandBottomRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
             float islandBottoms = islandBottomMap.y - islandBottomMap.x;
 
             if (islandBottoms > 0.1f)
@@ -184,9 +188,9 @@ public struct DetailIslandsJob: IJobParallelFor
 
         // Add floating debris
 
-        float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes);
+        float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-        float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseRes);
+        float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         debrisMap *= clusterMap;
         if (debrisMap > 0.5f)
         {

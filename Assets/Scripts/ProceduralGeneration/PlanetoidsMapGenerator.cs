@@ -5,7 +5,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class PlanetoidsMapGenerator : MonoBehaviour
+public class PlanetoidsMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 128;
     [SerializeField] private int height = 96;
@@ -24,7 +24,7 @@ public class PlanetoidsMapGenerator : MonoBehaviour
     [SerializeField] private float debrisClusterResolution = 0.04f;
     private MarchingCubes marchingCubes;
 
-    private void Start()
+    public override void GenerateMap(uint seed)
     {
         if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
 
@@ -38,11 +38,12 @@ public class PlanetoidsMapGenerator : MonoBehaviour
 
         GeneratePlanetsJob planetsJob = new GeneratePlanetsJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            planetRes = planetResolution,
-            breakageRes = planetBreakageResolution,
-            breakageThreshold = planetBreakageThreshold,
+            planetRes = RandomizerUtillity.RandomizeFloat(planetResolution, 0.005f, seed),
+            breakageRes = RandomizerUtillity.RandomizeFloat(planetBreakageResolution, 0.02f, seed),
+            breakageThreshold = RandomizerUtillity.RandomizeFloat(planetBreakageThreshold, 0.02f, seed),
             planetInsidesMap = insidesMap,
             heightMap = heightMapRaw
         };
@@ -50,11 +51,12 @@ public class PlanetoidsMapGenerator : MonoBehaviour
 
         DetailPlanetsJob detailJob = new DetailPlanetsJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            planetInnerRes = planetInnerResolution,
-            debrisClusterRes = debrisClusterResolution,
-            debrisNoiseRes = debrisNoiseResolution,
+            planetInnerRes = RandomizerUtillity.RandomizeFloat(planetInnerResolution, 0.02f, seed),
+            debrisClusterRes = RandomizerUtillity.RandomizeFloat(debrisClusterResolution, 0.01f, seed),
+            debrisNoiseRes = RandomizerUtillity.RandomizeFloat(debrisNoiseResolution, 0.01f, seed),
             planetInsidesMap = planetsJob.planetInsidesMap,
             outputMap = planetsJob.heightMap
         };
@@ -80,6 +82,7 @@ public class PlanetoidsMapGenerator : MonoBehaviour
 [BurstCompile]
 public struct GeneratePlanetsJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Height;
     public int Width;
     public float planetRes;
@@ -94,7 +97,7 @@ public struct GeneratePlanetsJob: IJobParallelFor
         int z = index / (Width * Height);
 
         // Create Planet Shells
-        float2 planetOuterMapRaw = noise.cellular(new float3(x, y ,z) * planetRes);
+        float2 planetOuterMapRaw = noise.cellular(new float3(x, y ,z) * planetRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         float planetOuterMap = planetOuterMapRaw.x;
         float outerThreshold = 0.35f;
         float innerThreshold = 0.3f;
@@ -112,7 +115,7 @@ public struct GeneratePlanetsJob: IJobParallelFor
 
 
         // Break Planet Shells
-        float shellBreakageMap = noise.cnoise(new float3(x, y, z) * breakageRes);
+        float shellBreakageMap = noise.cnoise(new float3(x, y, z) * breakageRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         if (shellBreakageMap > breakageThreshold && heightMap[index] == 0f)
         {
             heightMap[index] = 1f;
@@ -123,6 +126,7 @@ public struct GeneratePlanetsJob: IJobParallelFor
 [BurstCompile]
 public struct DetailPlanetsJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Height;
     public int Width;
     public float planetInnerRes;
@@ -140,7 +144,7 @@ public struct DetailPlanetsJob: IJobParallelFor
         // Add rock formations inside Planets
         if (planetInsidesMap[index] != 0f)
         {
-            float2 planetInnerMapRaw = noise.cellular(new float3(x, y ,z) * planetInnerRes);
+            float2 planetInnerMapRaw = noise.cellular(new float3(x, y ,z) * planetInnerRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
             float planetInnerMap = planetInnerMapRaw.y * planetInnerMapRaw.x;
             if (planetInnerMap > 0.4f)
             {
@@ -152,9 +156,9 @@ public struct DetailPlanetsJob: IJobParallelFor
         // Add floating debris
         if (planetInsidesMap[index] != 1f)
         {
-            float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes);
+            float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
             clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
-            float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseRes);
+            float debrisMap = noise.snoise(new float3(x, y, z) * debrisNoiseRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
             debrisMap *= clusterMap;
             if (debrisMap > 0.6f)
             {

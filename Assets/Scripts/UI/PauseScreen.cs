@@ -46,6 +46,7 @@ public class PauseScreen : ButtonControl
     private void MainMenuButtonPressed()
     {
         uiManager.ChangeState(UIManager.UIStates.TitleScreen);
+        Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 
         sceneLoader
             .NewTransition()

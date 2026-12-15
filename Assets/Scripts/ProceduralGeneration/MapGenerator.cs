@@ -4,7 +4,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class CanyonMapGenerator : MonoBehaviour
+public class CanyonMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 100;
     [SerializeField] private int height = 100;
@@ -16,10 +16,9 @@ public class CanyonMapGenerator : MonoBehaviour
     [SerializeField] private AnimationCurve caveDensityCurveY;
     [SerializeField] private AnimationCurve mountainDensityCurve;
     [SerializeField] private AnimationCurve mountainHeightCurve;
-    private float[,,] heights;
     private MarchingCubes marchingCubes;
 
-    private void Start()
+    public override void GenerateMap(uint seed)
     {
         if (!TryGetComponent(out MarchingCubes marchingCubes)) return;
 
@@ -39,11 +38,12 @@ public class CanyonMapGenerator : MonoBehaviour
 
         GenerateCanyonJob terrainJob = new GenerateCanyonJob
         {
+            randomSeed = seed,
             Height = h,
             Width = w,
-            totalTerraceSteps = terraceSteps,
-            noiseRes = noiseResolution,
-            caveRes = caveResolution,
+            totalTerraceSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 3, seed),
+            noiseRes = RandomizerUtillity.RandomizeFloat(noiseResolution, 0.01f, seed),
+            caveRes = RandomizerUtillity.RandomizeFloat(caveResolution, 0.01f, seed),
             mountainHeightCurveSamples = mountainHeightCurveBaked,
             mountainDensityCurveSamples = mountainDensityCurveBaked,
             caveDensityCurveXSamples = caveDensityCurveXBaked,
@@ -86,6 +86,7 @@ public class CanyonMapGenerator : MonoBehaviour
 [BurstCompile]
 public struct GenerateCanyonJob: IJobParallelFor
 {
+    public uint randomSeed;
     public int Height;
     public int Width;
     public float noiseRes;
@@ -112,7 +113,7 @@ public struct GenerateCanyonJob: IJobParallelFor
         }
 
         // Create Mountains
-        float mountainDistribution = noise.cnoise(new float2(x, z) * noiseRes);
+        float mountainDistribution = noise.cnoise(new float2(x, z) * noiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
         float mountainHeight = Height * SampleNativeArrayCurve(mountainHeightCurveSamples, mountainDistribution);
         mountainHeight = mountainHeight * SampleNativeArrayCurve(mountainDensityCurveSamples, (float)x / (float)(Width - 1)) * 0.02f;
         if (heightPercent < mountainHeight)
@@ -126,7 +127,7 @@ public struct GenerateCanyonJob: IJobParallelFor
 
 
         // Create Tunnels
-        float currentHeight = Height * noise.snoise(new float3(x, y ,z) * caveRes);
+        float currentHeight = Height * noise.snoise(new float3(x, y ,z) * caveRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         currentHeight = currentHeight - ((y % totalTerraceSteps) / totalTerraceSteps) * (Height / totalTerraceSteps);
         currentHeight = (currentHeight > 0) ? 1 : 0;
         currentHeight *= SampleNativeArrayCurve(caveDensityCurveXSamples, (float)x / (float)(Width - 1));

@@ -12,10 +12,20 @@ public class MarchingCubes : MonoBehaviour
     private List<Vector3> vertices = new List<Vector3>();
     private List<int> triangles = new List<int>();
     private MeshFilter meshFilter;
+    private Mesh mesh;
+    private MeshCollider meshCollider;
 
     private void Awake()
     {
         meshFilter = GetComponent<MeshFilter>();
+        meshCollider = GetComponent<MeshCollider>();
+
+        mesh = new Mesh();
+        mesh.MarkDynamic();
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        
+        meshFilter.sharedMesh = mesh;
+        if (meshCollider != null) meshCollider.sharedMesh = mesh;
     }
 
 
@@ -25,7 +35,7 @@ public class MarchingCubes : MonoBehaviour
         int h = height;
         int d = depth;
         int totalVoxels = w * h * d;
-        int maxVertices = totalVoxels * 15;
+        int maxVertices = totalVoxels * 2;
 
         NativeArray<Vector3Int> cornerTable = new NativeArray<Vector3Int>(MarchingTable.Corners, Allocator.TempJob);
         NativeArray<int3> cornerTableFlat = cornerTable.Reinterpret<int3>();
@@ -88,20 +98,20 @@ public class MarchingCubes : MonoBehaviour
 
     private void SetMesh()
     {
-        Mesh mesh = new Mesh();
-        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        mesh.Clear();
 
-        mesh.vertices = vertices.ToArray();
-        mesh.triangles = triangles.ToArray();
+        mesh.SetVertices(vertices);
+        mesh.SetTriangles(triangles, 0);
 
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
 
-        meshFilter.mesh = mesh;
-
-        MeshCollider meshCollider = gameObject.AddComponent<MeshCollider>();
-        meshCollider.sharedMesh = mesh;
-
+        //reset meshCollider
+        if (meshCollider != null)
+        {
+            meshCollider.sharedMesh = null;
+            meshCollider.sharedMesh = mesh;
+        }
     }
 }
 
