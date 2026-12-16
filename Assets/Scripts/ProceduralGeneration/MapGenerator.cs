@@ -6,8 +6,8 @@ using UnityEngine;
 
 public class CanyonMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 100;
-    [SerializeField] private int height = 100;
+    [SerializeField] private int width = 256;
+    [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private int terraceSteps = 15;
     [SerializeField] private float noiseResolution = 0.05f;
@@ -28,9 +28,9 @@ public class CanyonMapGenerator : MapGenerator
         int totalColumns = w * w;
         int curveResolution = 256;
 
-        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapTerraced = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapTerraced = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<float> mountainHeightCurveBaked = ArrayUtility.BakeCurveToNativeArray(mountainHeightCurve, curveResolution);
         NativeArray<float> mountainDensityCurveBaked = ArrayUtility.BakeCurveToNativeArray(mountainDensityCurve, curveResolution);
         NativeArray<float> caveDensityCurveXBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveX, curveResolution);
@@ -96,7 +96,7 @@ public struct GenerateCanyonJob: IJobParallelFor
     [ReadOnly] public NativeArray<float> mountainDensityCurveSamples;
     [ReadOnly] public NativeArray<float> caveDensityCurveXSamples;
     [ReadOnly] public NativeArray<float> caveDensityCurveYSamples;
-    public NativeArray<float> heightMap;
+    public NativeArray<bool> heightMap;
     public void Execute(int index)
     {
         int x = index % Width;
@@ -108,7 +108,7 @@ public struct GenerateCanyonJob: IJobParallelFor
         // Create Base
         if(heightPercent < 0.1f)
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
             return;
         }
 
@@ -116,14 +116,9 @@ public struct GenerateCanyonJob: IJobParallelFor
         float mountainDistribution = noise.cnoise(new float2(x, z) * noiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
         float mountainHeight = Height * SampleNativeArrayCurve(mountainHeightCurveSamples, mountainDistribution);
         mountainHeight = mountainHeight * SampleNativeArrayCurve(mountainDensityCurveSamples, (float)x / (float)(Width - 1)) * 0.02f;
-        if (heightPercent < mountainHeight)
-        {
-            heightMap[index] = 0f;
-        }
-        else
-        {
-            heightMap[index] = 1f;
-        }
+
+        heightMap[index] = (heightPercent < mountainHeight);
+  
 
 
         // Create Tunnels
@@ -133,15 +128,15 @@ public struct GenerateCanyonJob: IJobParallelFor
         currentHeight *= SampleNativeArrayCurve(caveDensityCurveXSamples, (float)x / (float)(Width - 1));
         currentHeight *= SampleNativeArrayCurve(caveDensityCurveYSamples, (float)y / (float)(Height - 1));
         currentHeight = (int)math.round(currentHeight);
-        if (heightMap[index] <= 0f)
+        if (heightMap[index] && currentHeight > 0.5f)
         {
-            heightMap[index] = currentHeight;
+            heightMap[index] = false;
         }
 
         // Flatten Top of Map
         if(heightPercent > 0.8f)
         {
-            heightMap[index] = 1f;
+            heightMap[index] = false;
         }
 
     }

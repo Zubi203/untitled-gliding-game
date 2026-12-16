@@ -8,7 +8,6 @@ using Unity.Jobs;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class MarchingCubes : MonoBehaviour
 {
-    [SerializeField] private float heightThreshold = 0.5f;
     private List<Vector3> vertices = new List<Vector3>();
     private List<int> triangles = new List<int>();
     private MeshFilter meshFilter;
@@ -29,13 +28,13 @@ public class MarchingCubes : MonoBehaviour
     }
 
 
-    public void GenerateMesh(NativeArray<float> heightMapFlat, int width, int height, int depth, int noiseScale = 10)
+    public void GenerateMesh(NativeArray<bool> heightMapFlat, int width, int height, int depth, int noiseScale = 10)
     { 
         int w = width;
         int h = height;
         int d = depth;
         int totalVoxels = w * h * d;
-        int maxVertices = totalVoxels * 2;
+        int maxVertices = totalVoxels;
 
         NativeArray<Vector3Int> cornerTable = new NativeArray<Vector3Int>(MarchingTable.Corners, Allocator.TempJob);
         NativeArray<int3> cornerTableFlat = cornerTable.Reinterpret<int3>();
@@ -55,7 +54,6 @@ public class MarchingCubes : MonoBehaviour
             scale = noiseScale,
             triTableWidth = MarchingTable.Triangles.GetLength(0),
             edgeTableWidth = MarchingTable.Edges.GetLength(0),
-            threshold = heightThreshold,
             triTable = triTableFlat,
             edgeTable = edgeTableFlat,
             cornerTable = cornerTableFlat,
@@ -113,6 +111,20 @@ public class MarchingCubes : MonoBehaviour
             meshCollider.sharedMesh = mesh;
         }
     }
+
+    //Clean up mesh memory alloc when exiting the scene
+    private void OnDestroy()
+    {
+        if (meshCollider != null)
+        {
+            meshCollider.sharedMesh = null;
+        }
+        
+        if (mesh != null)
+        {
+            Destroy(mesh);
+        }
+    }
 }
 
 public struct Triangle
@@ -126,7 +138,6 @@ public struct Triangle
 public struct MarchingCubesJob: IJobParallelFor
 {
     public int scale;
-    public float threshold;
     public int Width;
     public int Height;
     public int Depth;
@@ -136,7 +147,7 @@ public struct MarchingCubesJob: IJobParallelFor
     [ReadOnly] public NativeArray<int3> cornerTable;
     [ReadOnly] public NativeArray<float3> edgeTable;
     [ReadOnly] public NativeArray<int> triTable;
-    [ReadOnly] public NativeArray<float> heights;
+    [ReadOnly] public NativeArray<bool> heights;
 
     [WriteOnly] public NativeList<Triangle>.ParallelWriter trianglesOutput;
     public void Execute(int index)
@@ -145,17 +156,18 @@ public struct MarchingCubesJob: IJobParallelFor
 
         if (heightMapCoords.x >= Width - 1 || heightMapCoords.y >= Height - 1 || heightMapCoords.z >= Depth - 1) return;
 
-        NativeArray<float> cubeCorners = new NativeArray<float>(8, Allocator.Temp);
-
+        //Get configuration index
+        int configIndex = 0;
         for (int i = 0; i < 8; i++)
         {
-            int3 corner = new int3(heightMapCoords.x, heightMapCoords.y, heightMapCoords.z) + cornerTable[i];
-            cubeCorners[i] = heights[Convert3DToFlatIndex(corner.x, corner.y, corner.z, Width, Height)];
+            int3 corner = heightMapCoords + cornerTable[i];
+            if (!heights[Convert3DToFlatIndex(corner.x, corner.y, corner.z, Width, Height)])
+            {
+                configIndex |= 1 << i;
+            }
         }
 
-        MarchCube(new float3(heightMapCoords.x, heightMapCoords.y, heightMapCoords.z) * scale, GetConfigurationIndex(cubeCorners), scale);
-
-        cubeCorners.Dispose();
+        MarchCube(new float3(heightMapCoords.x, heightMapCoords.y, heightMapCoords.z) * scale, configIndex, scale);
     }
 
     private void MarchCube(float3 position, int configIndex, int noiseScale)
@@ -189,22 +201,6 @@ public struct MarchingCubesJob: IJobParallelFor
         float3 edgeStart = position + (edgeTable[Convert2DToFlatIndex(edgeIndex, 0, edgeTableWidth)] * noiseScale);
         float3 edgeEnd = position + (edgeTable[Convert2DToFlatIndex(edgeIndex, 1, edgeTableWidth)] * noiseScale);
         return (edgeStart + edgeEnd) * 0.5f;
-    }
-
-    private int GetConfigurationIndex(NativeArray<float> cubeCorners)
-    {
-        int configIndex = 0;
-
-        for (int i = 0; i < 8; i++)
-        {
-            if (cubeCorners[i] > threshold)
-            {
-                configIndex |= 1 << i;
-            }
-           
-        }
-
-        return configIndex;
     }
 
     private int Convert2DToFlatIndex(int x, int y, int width)

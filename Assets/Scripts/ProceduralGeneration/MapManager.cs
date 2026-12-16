@@ -42,14 +42,14 @@ public abstract class MapGenerator: MonoBehaviour
 
 public static class RandomizerUtillity
 {
-    public static float RandomizeFloat(float inputFloat, float variation, uint seed, float intensity = 1f)
+    public static float RandomizeFloat(float inputFloat, float variation, uint seed, float intensity = 2f)
     {
         if (seed == 0) seed = 1u;
         Unity.Mathematics.Random prng = new Unity.Mathematics.Random(seed);
         return inputFloat + prng.NextFloat(-variation * intensity, variation * intensity);
     }
 
-    public static int RandomizeInt(int inputInt, int variation, uint seed, int intensity = 1)
+    public static int RandomizeInt(int inputInt, int variation, uint seed, int intensity = 2)
     {
         if (seed == 0) seed = 1u;
         Unity.Mathematics.Random prng = new Unity.Mathematics.Random(seed);

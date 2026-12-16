@@ -7,7 +7,7 @@ using Unity.Mathematics;
 
 public class SkyIslandsMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 128;
+    [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private float islandNoiseResolution = 0.05f;
@@ -34,10 +34,10 @@ public class SkyIslandsMapGenerator : MapGenerator
         int totalVoxels = w * h * w;
         int totalColumns = w * w;
 
-        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapTerraced = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapDetailed = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapTerraced = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapDetailed = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
 
 
         GenerateIslandBasesJob islandBasesJob = new GenerateIslandBasesJob
@@ -103,7 +103,7 @@ public struct GenerateIslandBasesJob: IJobParallelFor
     public int Height;
     public float islandDensityRes;
     public float islandNoiseRes;
-    public NativeArray<float> outputMap;
+    public NativeArray<bool> outputMap;
     public void Execute(int index)
     {
         int x = index % Width;
@@ -112,7 +112,7 @@ public struct GenerateIslandBasesJob: IJobParallelFor
 
         if (y >= Height - 1 || y <= 1)
         {
-            outputMap[index] = 1f;
+            outputMap[index] = false;
         }
 
         float islandDensityMap = noise.cnoise(new float3(x, y ,z) * islandDensityRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
@@ -120,14 +120,8 @@ public struct GenerateIslandBasesJob: IJobParallelFor
         float2 islandMapRaw = noise.cellular(new float3(x, 0f, z) * islandNoiseRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
         float islandMap = islandMapRaw.y - islandMapRaw.x;
         islandMap *= islandDensityMap;
-        if (islandMap > 0.2f)
-        {
-            outputMap[index] = 0f;
-        }
-        else
-        {
-            outputMap[index] = 1f;
-        }
+
+        outputMap[index] = (islandMap > 0.2f);
     }
 }
 
@@ -140,8 +134,8 @@ public struct DetailIslandsJob: IJobParallelFor
     public float debrisClusterRes;
     public float debrisNoiseRes;
     public float islandBottomRes;
-    [ReadOnly] public NativeArray<float> inputMap;
-    [WriteOnly] public NativeArray<float> outputMap;
+    [ReadOnly] public NativeArray<bool> inputMap;
+    [WriteOnly] public NativeArray<bool> outputMap;
 
     public void Execute(int index)
     {
@@ -153,14 +147,14 @@ public struct DetailIslandsJob: IJobParallelFor
 
         if (y == 0)
         {
-            outputMap[index] = 1f;
+            outputMap[index] = false;
             return;
         }
 
         // Add pointy rocks to island bottoms
 
         float maxHeightPercent;
-        if (inputMap[ConvertToFlatIndex(x, y, z)] == 0f && inputMap[ConvertToFlatIndex(x, y - 1, z)] == 1f)
+        if (inputMap[ConvertToFlatIndex(x, y, z)] && !inputMap[ConvertToFlatIndex(x, y - 1, z)])
         {
             maxHeightPercent = (float)y / (float)(Height + 1);
         }
@@ -180,7 +174,7 @@ public struct DetailIslandsJob: IJobParallelFor
                 float heightPercent = (float)y / (float)(Height + 1);
                 if (heightPercent > minHeightPercent && heightPercent < maxHeightPercent)
                 {
-                    outputMap[index] = 0f;
+                    outputMap[index] = true;
                 }
             }
         }
@@ -194,7 +188,7 @@ public struct DetailIslandsJob: IJobParallelFor
         debrisMap *= clusterMap;
         if (debrisMap > 0.5f)
         {
-            outputMap[index] = 0f;
+            outputMap[index] = true;
         }
     }
     private int ConvertToFlatIndex(int x, int y, int z)
@@ -211,10 +205,10 @@ public struct TerraceTerrainJob: IJobParallelFor
     public int totalSteps;
 
     [NativeDisableParallelForRestriction]
-    [ReadOnly] public NativeArray<float> inputMap;
+    [ReadOnly] public NativeArray<bool> inputMap;
 
     [NativeDisableParallelForRestriction]
-    [WriteOnly] public NativeArray<float> outputMap;
+    [WriteOnly] public NativeArray<bool> outputMap;
     public void Execute(int index)
     {
         int x = index % Width;
@@ -230,15 +224,15 @@ public struct TerraceTerrainJob: IJobParallelFor
 
         for (int y = 0; y < Height - 1; y++)
         {
-            if (inputMap[ConvertToFlatIndex(x, y, z)] == 0f && inputMap[ConvertToFlatIndex(x, y + 1, z)] == 1f)
+            if (inputMap[ConvertToFlatIndex(x, y, z)] && !inputMap[ConvertToFlatIndex(x, y + 1, z)])
             {
                 int targetY = (y / stepHeight) * stepHeight;
 
                 for (int carveY = y; carveY > targetY; carveY--)
                 {
                     int carveIdx = ConvertToFlatIndex(x, carveY, z);
-                    if (inputMap[carveIdx] == 1f) break;
-                    outputMap[carveIdx] = 1f;
+                    if (!inputMap[carveIdx]) break;
+                    outputMap[carveIdx] = false;
                 }
             }
         }

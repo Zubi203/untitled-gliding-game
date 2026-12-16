@@ -2,9 +2,8 @@ using UnityEngine;
 
 public class BoostState : FlightState
 {
-    private PlayerData playerData;
     private float minDuration;
-    private float flapDuration = 0.4f;
+    private float flapDuration = 0.3f;
     private float wingFlapWeight = 1f;
     private float wingSpreadSpeed = 5f;
     private float currentTilt, tiltLerpValue;
@@ -22,8 +21,6 @@ public class BoostState : FlightState
 
         //GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
         //globalEvents.ShakeCamera.Invoke(3f, 0.5f);
-        
-        playerData = Resources.Load<PlayerData>(nameof(PlayerData));
 
         float fps = 1f / Time.unscaledDeltaTime;
         float energyConsumedPerFrame = playerData.EnergyConsumptionRate * Time.unscaledDeltaTime;
@@ -99,7 +96,7 @@ public class BoostState : FlightState
 
     private void FlapWings()
     {
-        float flapStartPercent = 0.3f;
+        float flapStartPercent = 0.7f;
         float flapEndPercent = 0.9f;
 
         float flapTimeElapsed = localTime % flapDuration;

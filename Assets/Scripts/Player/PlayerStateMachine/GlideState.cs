@@ -1,23 +1,24 @@
+using Unity.GraphToolkit.Editor.GraphVisualization;
 using UnityEngine;
 
 public class GlideState : FlightState
 {
-    private PlayerData playerData;
     private float maxWingSpreadWeight = 1f;
     private float minWingSpreadWeight = 0f;
     private float wingSpreadSpeed = 5f;
-    private float currentSpeed, currentTilt, tiltLerpValue;
+    private float currentSpeed, roll, tiltLerpValue;
     private bool hasEnoughEnergy, hadEnoughEnergy;
 
     public GlideState(FlightStateMachineContext context, FlightStateMachine.EFlightState stateKey) : base(context , stateKey)
     {
         Context = context;
+
+        Context.CurrentVelocity = Context.PlayerTransform.forward * Context.MinSpeed * 2;
     }
 
     public override void EnterState()
     {
         base.EnterState();
-        playerData = Resources.Load<PlayerData>(nameof(playerData));
     }
     public override void ExitState(){}
     public override void UpdateState()
@@ -57,40 +58,36 @@ public class GlideState : FlightState
 
     private void GlideMovement()
     {
-        float pitchInRadians = Context.InputHandler.rotationInput.x * Mathf.Deg2Rad;
-        float accelerationVectorMultiplier = Vector3.Dot(Context.PlayerTransform.forward, Vector3.down);
-        float horizontalForceMultiplier = 1f - Mathf.Abs(accelerationVectorMultiplier);
-
-        Vector3 baseForwardForce = Context.MinSpeed * Context.PlayerTransform.forward;
-
-        currentSpeed += accelerationVectorMultiplier * Context.GlideAcceleration * Time.fixedDeltaTime;
-        currentSpeed = Mathf.Clamp(currentSpeed, -Context.MaxSpeed, Context.MaxSpeed);
-        Vector3 accelerationVector = Context.PlayerTransform.forward * currentSpeed;
-        Vector3 forwardVelocity = baseForwardForce + accelerationVector;
-
-        Vector3 horizontalComponent = new Vector3(forwardVelocity.x, 0f, forwardVelocity.z);
-        Vector3 absoluteHorizontalVelocity = new Vector3(Context.PlayerTransform.forward.x, 0f, Context.PlayerTransform.forward.z) * Mathf.Abs(horizontalComponent.magnitude);
-        forwardVelocity = new Vector3(absoluteHorizontalVelocity.x, forwardVelocity.y, absoluteHorizontalVelocity.z);
+        // Forward acceleration
+        Vector3 thrustComponent = Vector3.Project(Context.CurrentVelocity, Context.PlayerTransform.forward);
+        float thrustFactor = Vector3.Dot(Context.PlayerTransform.forward, Vector3.down);
+        float thrustMagnitude = thrustFactor * Context.GlideAcceleration * Time.fixedDeltaTime;
+        thrustComponent += thrustMagnitude * Context.PlayerTransform.forward;
+        //thrustComponent = Vector3.Max(thrustComponent, Vector3.zero);
         
-        Vector3 netVelocity = Vector3.Lerp(Context.PlayerRigidbody.linearVelocity, forwardVelocity, Context.VelocityChangeRate * Time.fixedDeltaTime);
 
-        netVelocity += Vector3.down * Context.GravityForce * Time.fixedDeltaTime;
+        // Gravitational acceleration
+        Vector3 gravityComponent = Vector3.Project(Context.CurrentVelocity, Vector3.down);
+        float gravityFactor = Mathf.Abs( Vector3.Dot(Context.PlayerTransform.forward, Vector3.down) );
+        float gravityMagnitude = gravityFactor * Context.GravityAcceleration * Time.fixedDeltaTime;
+        gravityComponent += gravityMagnitude * Vector3.down;
 
-        netVelocity = Vector3.ClampMagnitude(netVelocity, Context.MaxSpeed);
-
-        Context.PlayerRigidbody.linearVelocity = netVelocity;
-        Context.CurrentVelocity = Context.PlayerRigidbody.linearVelocity;
+        // Net velocity
+        Vector3 netVelocity = thrustComponent + gravityComponent;
+        Context.CurrentVelocity = netVelocity;
+        Context.CurrentVelocity = Vector3.ClampMagnitude(Context.CurrentVelocity, Context.MaxSpeed);
+        Context.PlayerRigidbody.linearVelocity = Context.CurrentVelocity;
     }
 
     private void GlideRotation()
     {
         float inputX = Context.InputHandler.inputX;
-        currentTilt += inputX * Context.TiltStrength;
-        currentTilt = Mathf.Clamp(currentTilt, -Context.MaxTilt, Context.MaxTilt);
+        roll += inputX * Context.TiltStrength;
+        roll = Mathf.Clamp(roll, -Context.MaxTilt, Context.MaxTilt);
 
         if (inputX == 0f)
         {
-            currentTilt = Mathf.Lerp(currentTilt, 0f, tiltLerpValue);
+            roll = Mathf.Lerp(roll, 0f, tiltLerpValue);
             tiltLerpValue += Time.deltaTime;
         }
         else
@@ -98,7 +95,18 @@ public class GlideState : FlightState
             tiltLerpValue = 0f;
         }
 
-        Quaternion targetRotation = Quaternion.Euler(Context.InputHandler.rotationInput.x, Context.InputHandler.rotationInput.y, -currentTilt);
+        // pitch follows velocity direction at low speeds
+        float pitch;
+        if (Context.CurrentVelocity.magnitude < Context.MinSpeed)
+        {
+            Quaternion velocityRotationDir = Quaternion.LookRotation(Context.CurrentVelocity);
+            Context.InputHandler.rotationInput.x = velocityRotationDir.eulerAngles.x;
+        }
+        pitch = Context.InputHandler.rotationInput.x;
+
+        float yaw = Context.InputHandler.rotationInput.y;
+
+        Quaternion targetRotation = Quaternion.Euler(pitch, yaw, -roll);
 
         float speedPercent = 1f - (Context.PlayerRigidbody.linearVelocity.magnitude / Context.MaxSpeed);
         float rotateSpeed = Context.MaxRotationChangeRate * speedPercent;

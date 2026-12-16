@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
   MaxEnergy: 500
-  EnergyConsumptionRate: 100
+  EnergyConsumptionRate: 170
   numCellDivisons: 5
-  energyGainRate: 50
-  CurrentEnergy: 2.394524
+  energyGainRate: 70
+  CurrentEnergy: 149.11806

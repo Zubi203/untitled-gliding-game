@@ -4,11 +4,13 @@ public abstract class FlightState : BaseState<FlightStateMachine.EFlightState>
 {
     protected float localTime = 0f;
     protected float fixedLocalTime = 0f;
+    protected PlayerData playerData;
 
     protected FlightStateMachineContext Context;
     public FlightState(FlightStateMachineContext context, FlightStateMachine.EFlightState stateKey) : base(stateKey)
     {
         Context = context;
+        playerData = Resources.Load<PlayerData>(nameof(PlayerData));
     }
 
     public override void EnterState()
@@ -20,6 +22,7 @@ public abstract class FlightState : BaseState<FlightStateMachine.EFlightState>
     public override void UpdateState()
     {
         localTime += Time.deltaTime;
+        playerData.UpdateSpeed((int)Context.CurrentVelocity.magnitude);
     }
 
     public override void FixedUpdateState()

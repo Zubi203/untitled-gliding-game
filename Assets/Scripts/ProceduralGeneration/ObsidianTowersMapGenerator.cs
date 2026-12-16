@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class ObsidianTowersMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 128;
+    [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
 
@@ -33,8 +33,8 @@ public class ObsidianTowersMapGenerator : MapGenerator
         int totalVoxels = w * h * w;
         int curveResolution = h;
 
-        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<float> tunnelDensityCurveBaked = ArrayUtility.BakeCurveToNativeArray(tunnelDensityCurveY, curveResolution);
 
         GenerateTowersJob terrainJob = new GenerateTowersJob
@@ -83,7 +83,7 @@ public struct GenerateTowersJob: IJobParallelFor
     public float tunnelClusterRes;
     public int totalTerraceSteps;
     public float baseMaxHeight;
-    public NativeArray<float> heightMap;
+    public NativeArray<bool> heightMap;
     [ReadOnly] public NativeArray<float> tunnelDensityCurveSamples;
     public void Execute(int index)
     {
@@ -94,20 +94,15 @@ public struct GenerateTowersJob: IJobParallelFor
         float heightPercent = (float)y / (float)(Height);
 
         //Create Base
-        if (y == 0)
+        if (y == 0 || y >= Height - 1)
         {
-            heightMap[index] = 1f;
+            heightMap[index] = false;
             return;
         }
         float heightMapRaw = noise.cnoise(new float2(x, z) * baseNoiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
-        if (heightPercent < baseMaxHeight && heightMapRaw > 0.1f)
-        {
-            heightMap[index] = 0f;
-        }
-        else
-        {
-            heightMap[index] = 1f;
-        }
+
+        heightMap[index] = (heightPercent < baseMaxHeight && heightMapRaw > 0.1f);
+
 
         //Create Towers
         float2 towerMapRaw = noise.cellular(new float3(x, 0f, z) * towerDensityRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
@@ -118,7 +113,7 @@ public struct GenerateTowersJob: IJobParallelFor
         towerMap *= towerGapMap;
         if (towerMap > 0f)
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
         }
 
         //Create Tunnels
@@ -135,9 +130,9 @@ public struct GenerateTowersJob: IJobParallelFor
         tunnelClusterMap = (tunnelClusterMap > 0.2f) ? 1f : 0f;
         tunnelMap *= tunnelClusterMap;
 
-        if (heightMap[index] <= 0f)
+        if (heightMap[index] && tunnelMap > 0.5f)
         {
-            heightMap[index] = tunnelMap;
+            heightMap[index] = false;
         }
     }
 }

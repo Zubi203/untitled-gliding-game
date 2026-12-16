@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class PlanetoidsMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 128;
+    [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
 
@@ -32,9 +32,9 @@ public class PlanetoidsMapGenerator : MapGenerator
         int h = height + 1;
         int totalVoxels = w * h * w;
 
-        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> insidesMap = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> insidesMap = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
 
         GeneratePlanetsJob planetsJob = new GeneratePlanetsJob
         {
@@ -88,8 +88,8 @@ public struct GeneratePlanetsJob: IJobParallelFor
     public float planetRes;
     public float breakageRes;
     public float breakageThreshold;
-    [WriteOnly] public NativeArray<float> planetInsidesMap;
-    public NativeArray<float> heightMap;
+    [WriteOnly] public NativeArray<bool> planetInsidesMap;
+    public NativeArray<bool> heightMap;
     public void Execute(int index)
     {
         int x = index % Width;
@@ -102,23 +102,17 @@ public struct GeneratePlanetsJob: IJobParallelFor
         float outerThreshold = 0.35f;
         float innerThreshold = 0.3f;
 
-        if (planetOuterMap < outerThreshold && planetOuterMap > innerThreshold)
-        {
-            heightMap[index] = 0f;
-        }
-        else
-        {
-            heightMap[index] = 1f;
-        }
+        heightMap[index] = (planetOuterMap < outerThreshold && planetOuterMap > innerThreshold);
+   
 
-        planetInsidesMap[index] = (planetOuterMap < innerThreshold) ? 1f : 0f;
+        planetInsidesMap[index] = (planetOuterMap < innerThreshold);
 
 
         // Break Planet Shells
         float shellBreakageMap = noise.cnoise(new float3(x, y, z) * breakageRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
-        if (shellBreakageMap > breakageThreshold && heightMap[index] == 0f)
+        if (shellBreakageMap > breakageThreshold && heightMap[index])
         {
-            heightMap[index] = 1f;
+            heightMap[index] = false;
         }
     }
 }
@@ -132,8 +126,8 @@ public struct DetailPlanetsJob: IJobParallelFor
     public float planetInnerRes;
     public float debrisClusterRes;
     public float debrisNoiseRes;
-    [ReadOnly] public NativeArray<float> planetInsidesMap;
-    [WriteOnly] public NativeArray<float> outputMap;
+    [ReadOnly] public NativeArray<bool> planetInsidesMap;
+    [WriteOnly] public NativeArray<bool> outputMap;
     
     public void Execute(int index)
     {
@@ -142,19 +136,19 @@ public struct DetailPlanetsJob: IJobParallelFor
         int z = index / (Width * Height);
 
         // Add rock formations inside Planets
-        if (planetInsidesMap[index] != 0f)
+        if (planetInsidesMap[index])
         {
             float2 planetInnerMapRaw = noise.cellular(new float3(x, y ,z) * planetInnerRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
             float planetInnerMap = planetInnerMapRaw.y * planetInnerMapRaw.x;
             if (planetInnerMap > 0.4f)
             {
-                outputMap[index] = 0f;
+                outputMap[index] = true;
             }
         }
         
 
         // Add floating debris
-        if (planetInsidesMap[index] != 1f)
+        if (!planetInsidesMap[index])
         {
             float clusterMap = noise.cnoise(new float3(x, y, z) * debrisClusterRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
             clusterMap = (clusterMap > 0.3f) ? 1f : 0f;
@@ -162,7 +156,7 @@ public struct DetailPlanetsJob: IJobParallelFor
             debrisMap *= clusterMap;
             if (debrisMap > 0.6f)
             {
-                outputMap[index] = 0f;
+                outputMap[index] = true;
             }
         }
         

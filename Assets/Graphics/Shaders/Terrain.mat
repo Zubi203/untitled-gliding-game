@@ -69,9 +69,9 @@ Material:
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _KeyColor1: {r: 0.9494386, g: 0.97361577, b: 0.55940294, a: 1}
-    - _KeyColor2: {r: 0.9494386, g: 0.97361577, b: 0.55940294, a: 1}
-    - _KeyColor3: {r: 0.9494386, g: 0.97361577, b: 0.55940294, a: 1}
-    - _KeyColor4: {r: 0.9494386, g: 0.97361577, b: 0.55940294, a: 1}
+    - _KeyColor1: {r: 0.29689455, g: 0.7518598, b: 0.4734391, a: 1}
+    - _KeyColor2: {r: 0.29689455, g: 0.7518598, b: 0.4734391, a: 1}
+    - _KeyColor3: {r: 0.29689455, g: 0.7518598, b: 0.4734391, a: 1}
+    - _KeyColor4: {r: 0.29689455, g: 0.7518598, b: 0.4734391, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

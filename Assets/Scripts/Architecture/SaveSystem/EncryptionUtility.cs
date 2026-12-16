@@ -50,7 +50,7 @@ public static class EncryptionUtility
             aesAlgorithm.IV = iv;
             ICryptoTransform decryptor = aesAlgorithm.CreateDecryptor(aesAlgorithm.Key, aesAlgorithm.IV);
 
-            using (var msDecrypt = new MemoryStream())
+            using (var msDecrypt = new MemoryStream(cipher))
             {
                 using (var csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
                 {

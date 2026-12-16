@@ -6,7 +6,7 @@ using Unity.Collections;
 
 public class TectonicPlatesMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 128;
+    [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
 
@@ -30,7 +30,7 @@ public class TectonicPlatesMapGenerator : MapGenerator
         int totalVoxels = w * h * w;
 
         //flat representation of the 3d height map array
-        NativeArray<float> heights = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heights = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
 
         //bake spire height curve into native array
         NativeArray<float> curveSamples = ArrayUtility.BakeCurveToNativeArray(spireHeightCurve, h);
@@ -50,7 +50,7 @@ public class TectonicPlatesMapGenerator : MapGenerator
 
         terrainJob.Schedule(totalVoxels, 64).Complete();
         
-        NativeArray<float> cleanedUpHeights = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> cleanedUpHeights = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
 
         MapCleanupJob cleanupJob = new MapCleanupJob
         {
@@ -78,7 +78,7 @@ public struct GeneratePlatesMapJob: IJobParallelFor
     public uint randomSeed;
     public int Height;
     public int Width;
-    public NativeArray<float> heightMap;
+    public NativeArray<bool> heightMap;
     public float maxHeight;
     public float plateWidthRes;
     public float plateThicknessRes;
@@ -95,13 +95,13 @@ public struct GeneratePlatesMapJob: IJobParallelFor
 
         if (y == 1)
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
             return;
         }
 
         if (heightPercent > maxHeight)
         {
-            heightMap[index] = 1f;
+            heightMap[index] = false;
             return;
         }
 
@@ -109,7 +109,7 @@ public struct GeneratePlatesMapJob: IJobParallelFor
         float3 plateCoords = new float3(x * plateWidthRes, y * plateThicknessRes, z * plateWidthRes);
         float plateMap = noise.cnoise(plateCoords + RandomizerUtillity.GetRandomOffset3D(randomSeed));
 
-        heightMap[index] = (plateMap > 0.4f) ? 0f : 1f;
+        heightMap[index] = (plateMap > 0.4f);
 
 
         //Create Spires
@@ -122,7 +122,7 @@ public struct GeneratePlatesMapJob: IJobParallelFor
 
         if (spireMap > 0.4f)
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
         }
     }
     
@@ -133,19 +133,19 @@ public struct MapCleanupJob: IJobParallelFor
 {
     public int Width;
     public int Height;
-    [ReadOnly] public NativeArray<float> inputHeights;
-    [WriteOnly] public NativeArray<float> outputHeights;
+    [ReadOnly] public NativeArray<bool> inputHeights;
+    [WriteOnly] public NativeArray<bool> outputHeights;
 
     public void Execute(int index)
     {
-        float currentVal = inputHeights[index];
+        bool currentVal = inputHeights[index];
         outputHeights[index] = currentVal;
 
         int x = index % Width;
         int y = (index / Width) % Height;
         int z = index / (Width * Height);
 
-        if (inputHeights[index] == 1f) return;
+        if (!inputHeights[index]) return;
         if (x <= 1 || x >= Width - 1) return;
         if (y <= 1 || y >= Height - 1) return;
         if (z <= 1 || z >= Width - 1) return;
@@ -153,16 +153,16 @@ public struct MapCleanupJob: IJobParallelFor
         int numEmptySides = 0;
 
 
-        if(inputHeights[ConvertToFlatIndex(x + 1, y, z)] == 1f) numEmptySides++;
-        if(inputHeights[ConvertToFlatIndex(x - 1, y, z)] == 1f) numEmptySides++;
-        if(inputHeights[ConvertToFlatIndex(x, y + 1, z)] == 1f) numEmptySides++;
-        if(inputHeights[ConvertToFlatIndex(x, y - 1, z)] == 1f) numEmptySides++;
-        if(inputHeights[ConvertToFlatIndex(x, y, z + 1)] == 1f) numEmptySides++;
-        if(inputHeights[ConvertToFlatIndex(x, y, z - 1)] == 1f) numEmptySides++;
+        if(!inputHeights[ConvertToFlatIndex(x + 1, y, z)]) numEmptySides++;
+        if(!inputHeights[ConvertToFlatIndex(x - 1, y, z)]) numEmptySides++;
+        if(!inputHeights[ConvertToFlatIndex(x, y + 1, z)]) numEmptySides++;
+        if(!inputHeights[ConvertToFlatIndex(x, y - 1, z)]) numEmptySides++;
+        if(!inputHeights[ConvertToFlatIndex(x, y, z + 1)]) numEmptySides++;
+        if(!inputHeights[ConvertToFlatIndex(x, y, z - 1)]) numEmptySides++;
 
         if (numEmptySides > 5)
         {
-            outputHeights[index] = 1f;
+            outputHeights[index] = false;
         }
     }
 

@@ -3,6 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerData", menuName = "Scriptable Objects/PlayerData")]
 public class PlayerData : ScriptableObject
 {
+    public string CurrentPlayerSpeed;
     public int MaxEnergy = 500;
     public float EnergyConsumptionRate = 40f;
     [SerializeField] private int numCellDivisons = 5;
@@ -14,6 +15,11 @@ public class PlayerData : ScriptableObject
     public void ResetEnergy()
     {
         CurrentEnergy = 0f;
+    }
+
+    public void UpdateSpeed(int speed)
+    {
+        CurrentPlayerSpeed = speed.ToString() + " m/s";
     }
 
     public void ConsumeEnergy()

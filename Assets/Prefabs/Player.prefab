@@ -480,13 +480,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 738668273397569573}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.42261827, w: 0.9063079}
+  m_LocalRotation: {x: 0, y: 0, z: 0.17364816, w: 0.9848078}
   m_LocalPosition: {x: 2, y: 4, z: 0.6}
   m_LocalScale: {x: 0.10000001, y: 0.10000001, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7464708946398804552}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 50}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 20}
 --- !u!1 &968754373421497344
 GameObject:
   m_ObjectHideFlags: 0
@@ -16462,13 +16462,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6109036628099013992}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 2, y: -4, z: 0.6}
+  m_LocalRotation: {x: 0, y: 0, z: -0.5735764, w: 0.8191521}
+  m_LocalPosition: {x: 2, y: -5, z: 0.6}
   m_LocalScale: {x: 0.10000001, y: 0.10000001, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7464708946398804552}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -70}
 --- !u!1 &6164666145253810155
 GameObject:
   m_ObjectHideFlags: 0
@@ -20221,13 +20221,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7485881648282566949}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.42261827, w: 0.9063079}
+  m_LocalRotation: {x: 0, y: 0, z: -0.17364825, w: 0.9848078}
   m_LocalPosition: {x: -2, y: 4, z: 0.5999985}
   m_LocalScale: {x: 0.10000001, y: 0.10000001, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7464708946398804552}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -50}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -20}
 --- !u!1 &7492590993908566119
 GameObject:
   m_ObjectHideFlags: 0
@@ -20648,13 +20648,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8271800996108076214}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: -2, y: -4, z: 0.6}
+  m_LocalRotation: {x: 0, y: 0, z: 0.5735764, w: 0.8191521}
+  m_LocalPosition: {x: -2, y: -5, z: 0.6}
   m_LocalScale: {x: 0.10000001, y: 0.10000001, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7464708946398804552}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 70}
 --- !u!1 &8277162472502348648
 GameObject:
   m_ObjectHideFlags: 0
@@ -20747,8 +20747,8 @@ MonoBehaviour:
   legMaxDampDistance: 5
   maxHeadTargetExtendDistance: 4
   minHeadTargetExtendDistance: 3
-  wingRotateSpeed: 700
-  wingLerpSpeed: 1000
+  wingRotateSpeed: 10000
+  wingLerpSpeed: 10000
   leftWingIKConstraint: {fileID: 8152268736621255017}
   rightWingIKConstraint: {fileID: 4486043192718129580}
   headIKConstraint: {fileID: 3516262966884645902}
@@ -21595,12 +21595,13 @@ MonoBehaviour:
   tiltStrength: 2
   maxRotationChangeRate: 10
   minRotationChangeRate: 4
-  gravityForce: 100
   boostAcceleration: 200
   glideAcceleration: 130
   minSpeed: 20
   maxSpeed: 300
   velocityChangeRate: 8
+  gravityAcceleration: 20
+  maxGravityAcceleration: 20
   playerRigidbody: {fileID: 4990389074266035065}
   inputHandler: {fileID: 5960091817370624451}
   flightJuice: {fileID: 8680621266058039951}

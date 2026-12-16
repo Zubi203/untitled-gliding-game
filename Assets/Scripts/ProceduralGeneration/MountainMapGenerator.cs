@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class MountainMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 128;
+    [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private float noiseResolution = 0.1f;
@@ -26,8 +26,8 @@ public class MountainMapGenerator : MapGenerator
         int totalVoxels = w * h * w;
         int curveResolution = 256;
 
-        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<float> caveDensityCurveXBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveX, curveResolution);
         NativeArray<float> caveDensityCurveYBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveY, curveResolution);
 
@@ -77,7 +77,7 @@ public struct GenerateMountainsJob: IJobParallelFor
     public float caveRes;
     [ReadOnly] public NativeArray<float> caveDensityCurveXSamples;
     [ReadOnly] public NativeArray<float> caveDensityCurveYSamples;
-    public NativeArray<float> heightMap;
+    public NativeArray<bool> heightMap;
 
     public void Execute(int index)
     {
@@ -93,18 +93,12 @@ public struct GenerateMountainsJob: IJobParallelFor
         float rawHeight = noise.cnoise(new float2(x, z) * noiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
         float currentHeight = rawHeight * maxBaseHeight;
         
-        if (heightPercent < currentHeight)
-        {
-            heightMap[index] = 0f;
-        }
-        else
-        {
-            heightMap[index] = 1f;
-        }
+        heightMap[index] = (heightPercent < currentHeight);
 
-        if (heightPercent < minBaseHeight && heightMap[index] != 0f)
+
+        if (heightPercent < minBaseHeight && !heightMap[index])
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
         }
 
         // Create Mountains
@@ -113,7 +107,7 @@ public struct GenerateMountainsJob: IJobParallelFor
         currentMountainHeight *= mountainHeightFactor;
         if (heightPercent < currentMountainHeight)
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
         }
 
         // Create Caves
@@ -121,9 +115,9 @@ public struct GenerateMountainsJob: IJobParallelFor
         currentCaveHeight *= SampleNativeArrayCurve(caveDensityCurveXSamples, (float)x / (float)(Width - 1));
         currentCaveHeight *= SampleNativeArrayCurve(caveDensityCurveYSamples, (float)y / (float)(Height - 1));
         currentCaveHeight = (int)math.round(currentCaveHeight);
-        if (heightMap[index] <= 0f && currentCaveHeight > 0.1f)
+        if (heightMap[index] && currentCaveHeight > 0.5f)
         {
-            heightMap[index] = currentCaveHeight;
+            heightMap[index] = false;
         }
     }
     public float SampleNativeArrayCurve(NativeArray<float> curveSamples, float sampleVal)

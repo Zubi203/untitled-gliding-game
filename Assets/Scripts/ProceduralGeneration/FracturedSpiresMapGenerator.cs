@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class FracturedSpiresMapGenerator : MapGenerator
 {
-    [SerializeField] private int width = 128;
+    [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private float noiseResolution = 0.05f;
@@ -35,8 +35,8 @@ public class FracturedSpiresMapGenerator : MapGenerator
         int totalVoxels = w * h * w;
         int curveResolution = h;
 
-        NativeArray<float> heightMapRaw = new NativeArray<float>(totalVoxels, Allocator.TempJob);
-        NativeArray<float> heightMapCleaned = new NativeArray<float>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<float> witherCurveBaked = ArrayUtility.BakeCurveToNativeArray(spireWitherCurve, curveResolution);
         NativeArray<float> terraceCurveBaked = ArrayUtility.BakeCurveToNativeArray(baseTerraceCurve, curveResolution);
         NativeArray<float> breakageCurveBaked = ArrayUtility.BakeCurveToNativeArray(spireBreakageCurve, curveResolution);
@@ -98,7 +98,7 @@ public struct GenerateBaseSpireMapJob: IJobParallelFor
     public float spireNoiseRes;
     public float spireAvgRadius;
     [ReadOnly] public NativeArray<float> baseTerraceCurveSamples;
-    public NativeArray<float> heightMap;
+    public NativeArray<bool> heightMap;
     public void Execute(int index)
     {
         int x = index % Width;
@@ -112,23 +112,20 @@ public struct GenerateBaseSpireMapJob: IJobParallelFor
         currentHeight = baseTerraceCurveSamples[curveIndex] * baseMaxHeight;
 
         float heightPercent = (float)y / (float)(Height);
-        if (heightPercent < currentHeight)
-        { 
-            heightMap[index] = 0f;
-        }
-        else
-        {
-            heightMap[index] = 1f;
-        }
+
+        heightMap[index] = (heightPercent < currentHeight);
+
 
         //Create Spires
         float spireDistribution = noise.cnoise(new float2(x, z) * spireNoiseRes + RandomizerUtillity.GetRandomOffset2D(randomSeed));
         float spirePointThreshold = 1f - spireAvgRadius;
         spireDistribution = (spireDistribution > spirePointThreshold) ? 1f : 0f;
+
         if (spireDistribution == 1f)
         {
-            heightMap[index] = 0f;
+            heightMap[index] = true;
         }
+        
     }
 }
 
@@ -143,7 +140,7 @@ public struct DetailSpireMapJob: IJobParallelFor
     public float breakageRes;
     [ReadOnly] public NativeArray<float> witherCurveSamples;
     [ReadOnly] public NativeArray<float> breakageCurveSamples;
-    public NativeArray<float> heightMap;
+    public NativeArray<bool> heightMap;
 
     public void Execute(int index)
     {
@@ -159,9 +156,9 @@ public struct DetailSpireMapJob: IJobParallelFor
         int witherCurveIndex = (int)math.clamp(heightPercent * witherCurveSamples.Length - 1, 0, witherCurveSamples.Length - 1);
         currentHeight *= witherCurveSamples[witherCurveIndex];
 
-        if (heightMap[index] == 0f && currentHeight >= witherThreshold)
+        if (heightMap[index] && currentHeight >= witherThreshold)
         {
-            heightMap[index] = 1f;
+            heightMap[index] = false;
         }
 
         //Break spire tops
@@ -171,9 +168,9 @@ public struct DetailSpireMapJob: IJobParallelFor
         int breakageCurveIndex = (int)math.clamp(heightPercent * breakageCurveSamples.Length - 1, 0, breakageCurveSamples.Length - 1);
         float breakageThreshold = breakageCurveSamples[breakageCurveIndex];
 
-        if (breakageMap < breakageThreshold && heightMap[index] == 0f)
+        if (breakageMap < breakageThreshold && heightMap[index])
         {
-            heightMap[index] = 1f;
+            heightMap[index] = false;
         }
     }
 }

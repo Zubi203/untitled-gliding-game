@@ -7,6 +7,11 @@
                     <ui:DataBinding property="text" data-source-path="CurrentScoreDisplay" binding-mode="ToTarget"/>
                 </Bindings>
             </ui:Label>
+            <ui:Label text="100 m/s" name="SpeedLabel" data-source="project://database/Assets/Resources/PlayerData.asset?fileID=11400000&amp;guid=1dcf606b2dd2f51428075699daee6554&amp;type=2#PlayerData" class="generalText">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="CurrentPlayerSpeed" binding-mode="ToTarget"/>
+                </Bindings>
+            </ui:Label>
         </ui:VisualElement>
         <ui:VisualElement name="SecondColumn" class="gameHUDColumns" style="justify-content: space-between; width: 34%; align-items: stretch;">
             <ui:Label text="Label" name="ScorePoolLabel" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText">
@@ -21,6 +26,8 @@
                 </Bindings>
             </ui:ProgressBar>
         </ui:VisualElement>
-        <ui:VisualElement name="ThirdColumn" class="gameHUDColumns"/>
+        <ui:VisualElement name="ThirdColumn" class="gameHUDColumns" style="justify-content: flex-end; align-items: flex-end;">
+            <ui:Label text="R - Reroll map seed&#10;B - Fill boost meter&#10;M - Restart current map" name="HotkeyLabel" class="generalText" style="color: rgba(255, 255, 255, 0.667);"/>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -12,7 +12,7 @@ public class Bootstrap : MonoBehaviour
 
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 
-        //SaveSystem.Load();
+        SaveSystem.Load();
 
         SceneLoader sceneLoader = ServiceLocator.Instance.GetService<SceneLoader>();
         sceneLoader
@@ -31,6 +31,11 @@ public class Bootstrap : MonoBehaviour
             GlobalEvents eventBus = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
             eventBus.PauseGame?.Invoke();
         }
+
     }
+
+
+
+
 
 }
