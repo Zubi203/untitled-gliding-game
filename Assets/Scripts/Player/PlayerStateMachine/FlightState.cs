@@ -22,7 +22,7 @@ public abstract class FlightState : BaseState<FlightStateMachine.EFlightState>
     public override void UpdateState()
     {
         localTime += Time.deltaTime;
-        playerData.UpdateSpeed((int)Context.CurrentVelocity.magnitude);
+        playerData.UpdateSpeed((int)Context.PlayerRigidbody.linearVelocity.magnitude);
     }
 
     public override void FixedUpdateState()

@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4df6698c9d0389c41a6842c64c59e456, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
+  CurrentPlayerSpeed: 0 m/s
   MaxEnergy: 500
-  EnergyConsumptionRate: 170
+  EnergyConsumptionRate: 220
   numCellDivisons: 5
-  energyGainRate: 70
-  CurrentEnergy: 149.11806
+  energyGainRate: 100
+  CurrentEnergy: 245.21405

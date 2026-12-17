@@ -15,6 +15,7 @@ public class PlayerInput : MonoBehaviour
     [System.NonSerialized] public bool specialActionInput;
     private InputAction moveAction, specialAction;
     private float rotationInputX, rotationInputY;
+    [System.NonSerialized] public bool overrideRotationX = false;
 
     void Awake()
     {
@@ -41,7 +42,9 @@ public class PlayerInput : MonoBehaviour
 
     void FixedUpdate()
     {
-        GetRotationInput();
+        GetRotationInputX();
+        GetRotationInputY();
+        rotationInput = new Vector3(rotationInputX, rotationInputY, transform.eulerAngles.z);
         //AlignRotationInputToVelocity();
     }
 
@@ -50,16 +53,32 @@ public class PlayerInput : MonoBehaviour
         specialActionInput = specialAction.IsPressed();
     }
 
-    void GetRotationInput()
+    void GetRotationInputX()
+    {
+        
+        Vector2 input = moveAction.ReadValue<Vector2>();
+        inputY = input.y;
+        
+        if (overrideRotationX) 
+        {
+            rotationInputX = rotationInput.x;
+            return;
+        }
+
+        if (inputY == 0) return;
+
+        rotationInputX += inputY * sensitivity;
+        rotationInputX = Mathf.Clamp(rotationInputX, -maxPitchRange, maxPitchRange);
+    }
+
+    void GetRotationInputY()
     {
         Vector2 input = moveAction.ReadValue<Vector2>();
         inputX = input.x;
-        inputY = input.y;
 
-        rotationInputX += inputY * sensitivity;
+        if (inputX == 0) return;
+
         rotationInputY += inputX * sensitivity;
-        rotationInputX = Mathf.Clamp(rotationInputX, -maxPitchRange, maxPitchRange);
-        rotationInput = new Vector3(rotationInputX, rotationInputY, transform.eulerAngles.z);
     }
 
     void AlignRotationInputToVelocity()

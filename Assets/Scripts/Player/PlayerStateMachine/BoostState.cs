@@ -19,7 +19,7 @@ public class BoostState : FlightState
         base.EnterState();
         Context.PlayerVFX.EnergyReleasedEffect();
 
-        //GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
+        //GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents)); 
         //globalEvents.ShakeCamera.Invoke(3f, 0.5f);
 
         float fps = 1f / Time.unscaledDeltaTime;
@@ -52,7 +52,7 @@ public class BoostState : FlightState
             return FlightStateMachine.EFlightState.Glide;
         }
 
-        if (!Context.InputHandler.specialActionInput && localTime > minDuration)
+        if (!Context.InputHandler.specialActionInput && localTime > flapDuration)
         {
             return FlightStateMachine.EFlightState.Glide;
         }
@@ -65,9 +65,15 @@ public class BoostState : FlightState
 
     private void BoostedMovement()
     {
-        float currentSpeed = Context.CurrentVelocity.magnitude + Context.BoostAcceleration * Time.fixedDeltaTime;
+        float currentSpeed = Context.CurrentVelocity.magnitude;
+        float boostAccelerationMultiplier = (currentSpeed < Context.CurrentSpeedCap) ? 1.0f : 0.05f;
+        currentSpeed += Context.BoostAcceleration * boostAccelerationMultiplier * Time.fixedDeltaTime;
+        if (currentSpeed > Context.CurrentSpeedCap) Context.CurrentSpeedCap = currentSpeed;
+
+
+        currentSpeed = Mathf.Clamp(currentSpeed, 1f, Context.CurrentSpeedCap);
         Context.CurrentVelocity = currentSpeed * Context.PlayerTransform.forward;
-        Context.PlayerRigidbody.linearVelocity = Vector3.ClampMagnitude(Context.CurrentVelocity, Context.MaxSpeed);
+        Context.PlayerRigidbody.linearVelocity = Context.CurrentVelocity;
     }
 
     private void GlideRotation()
@@ -88,8 +94,8 @@ public class BoostState : FlightState
 
         Quaternion targetRotation = Quaternion.Euler(Context.InputHandler.rotationInput.x, Context.InputHandler.rotationInput.y, -currentTilt);
 
-        float speedPercent = 1f - (Context.PlayerRigidbody.linearVelocity.magnitude / Context.MaxSpeed);
-        float rotateSpeed = Context.MaxRotationChangeRate * speedPercent;
+        float speedPercent = Context.PlayerRigidbody.linearVelocity.magnitude / Context.MaxSpeed;
+        float rotateSpeed = Context.MaxRotationChangeRate * Context.RotationChangeRateCurve.Evaluate(speedPercent);
         rotateSpeed = Mathf.Clamp(rotateSpeed, Context.MinRotationChangeRate, Context.MaxRotationChangeRate);
         Context.PlayerTransform.rotation = Quaternion.Slerp(Context.PlayerTransform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
     }

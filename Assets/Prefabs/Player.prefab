@@ -21025,8 +21025,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraTracking
   target: {fileID: 2229713125018047543}
-  smoothing: 0.05
-  rotationSpeed: 3
+  smoothing: 0.06
+  rotationSpeed: 2
   maxCameraSmoothingRange: 60
   offset: {x: 0, y: 0, z: 0}
   maxVerticalRotation: 50
@@ -21578,7 +21578,7 @@ MonoBehaviour:
   minChromaticAbberationIntensity: 0
   maxChromaticAbberationIntensity: 0.5
   minDepthOfFieldAperture: 8
-  maxDepthOfFieldAperture: 32
+  maxDepthOfFieldAperture: 16
 --- !u!114 &5177438427304244949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21593,15 +21593,48 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightStateMachineContext
   maxTilt: 50
   tiltStrength: 2
-  maxRotationChangeRate: 10
-  minRotationChangeRate: 4
+  maxRotationChangeRate: 12
+  minRotationChangeRate: 2
+  rotationChangeRateCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: -0.0032615662
+      value: 0.011379242
+      inSlope: 4.3694243
+      outSlope: 4.3694243
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.22262868
+      value: 0.9983896
+      inSlope: -0.7341566
+      outSlope: -0.7341566
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.13190271
+    - serializedVersion: 3
+      time: 1.0066528
+      value: -0.0009498596
+      inSlope: -1.2746285
+      outSlope: -1.2746285
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   boostAcceleration: 200
-  glideAcceleration: 130
-  minSpeed: 20
+  glideAcceleration: 30
+  minSpeed: 50
   maxSpeed: 300
   velocityChangeRate: 8
-  gravityAcceleration: 20
-  maxGravityAcceleration: 20
+  gravityAcceleration: 30
+  maxGravityAcceleration: 30
   playerRigidbody: {fileID: 4990389074266035065}
   inputHandler: {fileID: 5960091817370624451}
   flightJuice: {fileID: 8680621266058039951}

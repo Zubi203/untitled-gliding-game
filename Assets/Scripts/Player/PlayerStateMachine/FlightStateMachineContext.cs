@@ -9,6 +9,7 @@ public class FlightStateMachineContext: MonoBehaviour
     [SerializeField] private float tiltStrength = 500f;
     [SerializeField] private float maxRotationChangeRate = 8f;
     [SerializeField] private float minRotationChangeRate = 2f;
+    [SerializeField] private AnimationCurve rotationChangeRateCurve;
 
     [Header("Velocities")]
     [SerializeField] private float boostAcceleration = 200f;
@@ -34,6 +35,8 @@ public class FlightStateMachineContext: MonoBehaviour
         flightJuice.maxPlayerSpeed = maxSpeed;
         playerRigidbody.useGravity = false;
         playerRigidbody.linearDamping = 0;
+
+        CurrentSpeedCap = maxSpeed;
     }
 
     void AssertReferences()
@@ -47,6 +50,7 @@ public class FlightStateMachineContext: MonoBehaviour
     }
 
     [System.NonSerialized] public Vector3 CurrentVelocity;
+    [System.NonSerialized] public float CurrentSpeedCap;
 
     // Read-only fields
     public Rigidbody PlayerRigidbody => playerRigidbody;
@@ -66,6 +70,7 @@ public class FlightStateMachineContext: MonoBehaviour
     public float GlideAcceleration => glideAcceleration;
     public float BoostAcceleration => boostAcceleration;
     public float VelocityChangeRate => velocityChangeRate;
+    public AnimationCurve RotationChangeRateCurve => rotationChangeRateCurve;
     
     
 }
