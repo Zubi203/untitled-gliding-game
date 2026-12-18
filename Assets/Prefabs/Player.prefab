@@ -616,7 +616,7 @@ GameObject:
   - component: {fileID: 3814770319029423271}
   - component: {fileID: 6283408249505887677}
   - component: {fileID: 2308065540893705010}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: DistortionEffect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9045,55 +9045,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!1 &2200157848938956110
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2107421142390869706}
-  - component: {fileID: 5960091817370624451}
-  m_Layer: 0
-  m_Name: PlayerController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2107421142390869706
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2200157848938956110}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 346869865981123788}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5960091817370624451
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2200157848938956110}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c8e9bba7d1aa6841a71c25da42c82bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  sensitivity: 3
-  maxPitchRange: 90
-  rotationSpeed: 600
-  playerRigidbody: {fileID: 4990389074266035065}
 --- !u!1 &2262006819885184945
 GameObject:
   m_ObjectHideFlags: 0
@@ -15128,7 +15079,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 10000
+  far clip plane: 15000
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -19589,6 +19540,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 346869865981123788}
+  - component: {fileID: 7343187318014395313}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -19609,13 +19561,29 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2107421142390869706}
   - {fileID: 5159939276143943911}
   - {fileID: 2229713125018047543}
   - {fileID: 4138428006342381836}
   - {fileID: 1765705213011900477}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7343187318014395313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6781636746879240176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c8e9bba7d1aa6841a71c25da42c82bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  sensitivity: 3
+  maxPitchRange: 90
+  rotationSpeed: 600
+  playerRigidbody: {fileID: 4990389074266035065}
 --- !u!1 &6825778393188526007
 GameObject:
   m_ObjectHideFlags: 0
@@ -20743,7 +20711,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b796035ba49ac648b5a202a10597628, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  inputHandler: {fileID: 5960091817370624451}
+  inputHandler: {fileID: 0}
   legMaxDampDistance: 5
   maxHeadTargetExtendDistance: 4
   minHeadTargetExtendDistance: 3
@@ -21601,14 +21569,14 @@ MonoBehaviour:
     - serializedVersion: 3
       time: -0.0032615662
       value: 0.011379242
-      inSlope: 4.3694243
-      outSlope: 4.3694243
+      inSlope: 4.7211866
+      outSlope: 4.7211866
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 0.22262868
+      time: 0.20579824
       value: 0.9983896
       inSlope: -0.7341566
       outSlope: -0.7341566
@@ -21619,8 +21587,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1.0066528
       value: -0.0009498596
-      inSlope: -1.2746285
-      outSlope: -1.2746285
+      inSlope: -1.2478414
+      outSlope: -1.2478414
       tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
@@ -21628,15 +21596,13 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  boostAcceleration: 200
-  glideAcceleration: 30
+  boostAcceleration: 250
+  glideAcceleration: 170
   minSpeed: 50
   maxSpeed: 300
-  velocityChangeRate: 8
-  gravityAcceleration: 30
-  maxGravityAcceleration: 30
+  gravityAcceleration: 10
   playerRigidbody: {fileID: 4990389074266035065}
-  inputHandler: {fileID: 5960091817370624451}
+  inputHandler: {fileID: 7343187318014395313}
   flightJuice: {fileID: 8680621266058039951}
   playerTransform: {fileID: 2229713125018047543}
   playerAnimation: {fileID: 8815864766590656039}

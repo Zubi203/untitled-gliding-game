@@ -53,8 +53,8 @@ public class ScoreGainSystem : MonoBehaviour
     private void Awake()
     {
         scoreData = Resources.Load<ScoreData>(nameof(ScoreData));
-        scoreData.ResetScorePool();
         scoreData.ResetTotalScore();
+        scoreData.ResetScorePool();
         CreateWallDetectionArea();
 
         if (TryGetComponent<Rigidbody>(out Rigidbody rb))
@@ -228,6 +228,7 @@ public class ScoreGainSystem : MonoBehaviour
         List<Vector3> closestPoints = new List<Vector3>();
         foreach (Collider wall in overlappingWalls)
         {
+            if (wall == null) continue;
             Vector3 point = wall.ClosestPoint(transform.position);
             closestPoints.Add(point);
         }

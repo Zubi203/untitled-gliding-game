@@ -9,6 +9,7 @@ public class SkyIslandsMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
+    [SerializeField] private int depth = 128;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private float islandNoiseResolution = 0.05f;
     [SerializeField] private float islandDensityResolution = 0.02f;
@@ -31,8 +32,9 @@ public class SkyIslandsMapGenerator : MapGenerator
 
         int h = height + 1;
         int w = width + 1;
-        int totalVoxels = w * h * w;
-        int totalColumns = w * w;
+        int d = depth + 1;
+        int totalVoxels = w * h * d;
+        int totalColumns = w * d;
 
         NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<bool> heightMapTerraced = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
@@ -81,12 +83,13 @@ public class SkyIslandsMapGenerator : MapGenerator
         {
             Width = w,
             Height = h,
+            Depth = d,
             inputHeights = detailJob.outputMap,
             outputHeights = heightMapCleaned
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
 
         heightMapRaw.Dispose();
         heightMapDetailed.Dispose();

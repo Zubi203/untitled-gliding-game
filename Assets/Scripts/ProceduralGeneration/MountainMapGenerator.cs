@@ -8,6 +8,7 @@ public class MountainMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
+    [SerializeField] private int depth = 128;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private float noiseResolution = 0.1f;
     [SerializeField] private float mountainResolution = 0.07f;
@@ -23,7 +24,8 @@ public class MountainMapGenerator : MapGenerator
 
         int w = width + 1;
         int h = height + 1;
-        int totalVoxels = w * h * w;
+        int d = depth + 1;
+        int totalVoxels = w * h * d;
         int curveResolution = 256;
 
         NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
@@ -50,12 +52,13 @@ public class MountainMapGenerator : MapGenerator
         {
             Height = h,
             Width = w,
+            Depth = d,
             inputHeights = terrainJob.heightMap,
             outputHeights = heightMapCleaned
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
 
         heightMapRaw.Dispose();
         caveDensityCurveXBaked.Dispose();

@@ -20,8 +20,6 @@ public class PlayerInput : MonoBehaviour
     void Awake()
     {
         Assert.IsNotNull(inputActions, "Input Actions Asset has not been assigned");
-
-        rotationInput = transform.rotation.eulerAngles;
     }
 
     void OnEnable()
@@ -38,6 +36,7 @@ public class PlayerInput : MonoBehaviour
     {
         moveAction = InputSystem.actions.FindAction("Move");
         specialAction = InputSystem.actions.FindAction("Special");
+        rotationInput = transform.rotation.eulerAngles;
     }
 
     void FixedUpdate()

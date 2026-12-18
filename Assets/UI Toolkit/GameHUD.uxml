@@ -27,7 +27,7 @@
             </ui:ProgressBar>
         </ui:VisualElement>
         <ui:VisualElement name="ThirdColumn" class="gameHUDColumns" style="justify-content: flex-end; align-items: flex-end;">
-            <ui:Label text="R - Reroll map seed&#10;B - Fill boost meter&#10;M - Restart current map" name="HotkeyLabel" class="generalText" style="color: rgba(255, 255, 255, 0.667);"/>
+            <ui:Label text="R - Reroll map seed&#10;B - Fill boost meter&#10;M - Restart current map" name="HotkeyLabel" class="generalText" style="color: rgba(255, 255, 255, 0.667); display: none;"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

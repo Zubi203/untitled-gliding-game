@@ -37,6 +37,8 @@ public class SceneLoader : Service
         }
         isBusy = true;
 
+        if (Time.timeScale != 1) Time.timeScale = 1;
+
         return StartCoroutine(ChangeSceneRoutine(plan));
     }
 

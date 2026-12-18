@@ -3,11 +3,13 @@ using Unity.Mathematics;
 using Unity.Jobs;
 using Unity.Burst;
 using Unity.Collections;
+using System.Runtime.InteropServices;
 
 public class TectonicPlatesMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
+    [SerializeField] private int depth = 128;
     [SerializeField] private int noiseScale = 25;
 
     [Header("Plates")]
@@ -27,7 +29,8 @@ public class TectonicPlatesMapGenerator : MapGenerator
 
         int w = width + 1;
         int h = height + 1;
-        int totalVoxels = w * h * w;
+        int d = depth + 1;
+        int totalVoxels = w * h * d;
 
         //flat representation of the 3d height map array
         NativeArray<bool> heights = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
@@ -56,13 +59,14 @@ public class TectonicPlatesMapGenerator : MapGenerator
         {
             Height = h,
             Width = w,
+            Depth = d,
             inputHeights = terrainJob.heightMap,
             outputHeights = cleanedUpHeights
         };
 
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
 
         curveSamples.Dispose();
         heights.Dispose();
@@ -133,6 +137,7 @@ public struct MapCleanupJob: IJobParallelFor
 {
     public int Width;
     public int Height;
+    public int Depth;
     [ReadOnly] public NativeArray<bool> inputHeights;
     [WriteOnly] public NativeArray<bool> outputHeights;
 
@@ -145,10 +150,26 @@ public struct MapCleanupJob: IJobParallelFor
         int y = (index / Width) % Height;
         int z = index / (Width * Height);
 
+
+        //polish map edges
+        if (x >= Width - 1 || x <= 1)
+        {
+            outputHeights[index] = false;
+        }
+        if (y >= Height - 1)
+        {
+            outputHeights[index] = false;
+        }
+        if (z >= Depth - 1 || z <= 0)
+        {
+            outputHeights[index] = false;
+        }
+
+        // remove voxels that have empty spaces on all sides
         if (!inputHeights[index]) return;
         if (x <= 1 || x >= Width - 1) return;
         if (y <= 1 || y >= Height - 1) return;
-        if (z <= 1 || z >= Width - 1) return;
+        if (z <= 1 || z >= Depth - 1) return;
 
         int numEmptySides = 0;
 

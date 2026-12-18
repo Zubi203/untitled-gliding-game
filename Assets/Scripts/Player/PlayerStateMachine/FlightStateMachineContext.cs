@@ -16,9 +16,7 @@ public class FlightStateMachineContext: MonoBehaviour
     [SerializeField] private float glideAcceleration = 130f;
     [SerializeField] private float minSpeed = 30f;
     [SerializeField] private float maxSpeed = 400f;
-    [SerializeField] private float velocityChangeRate = 4f;
     [SerializeField] private float gravityAcceleration = 30f;
-    [SerializeField] private float maxGravityAcceleration = 100f;
 
     [Header("Object References")]
     [SerializeField] private Rigidbody playerRigidbody;
@@ -64,12 +62,10 @@ public class FlightStateMachineContext: MonoBehaviour
     public float MaxRotationChangeRate => maxRotationChangeRate;
     public float MinRotationChangeRate => minRotationChangeRate;
     public float GravityAcceleration => gravityAcceleration;
-    public float MaxGravityAcceleration => maxGravityAcceleration;
     public float MinSpeed => minSpeed;
     public float MaxSpeed => maxSpeed;
     public float GlideAcceleration => glideAcceleration;
     public float BoostAcceleration => boostAcceleration;
-    public float VelocityChangeRate => velocityChangeRate;
     public AnimationCurve RotationChangeRateCurve => rotationChangeRateCurve;
     
     

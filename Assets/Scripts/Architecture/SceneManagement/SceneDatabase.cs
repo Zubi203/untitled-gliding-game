@@ -15,7 +15,7 @@ public class SceneDatabase
     static Dictionary<Scenes, string> scenePaths = new Dictionary<Scenes, string>
     {
         {Scenes.TitleScreen , "TitleScreen"},
-        {Scenes.TestLevel , "TestScene"},
+        {Scenes.TestLevel , "MainLevel"},
         {Scenes.UIOverlay , "UIOverlay"}
     };
 

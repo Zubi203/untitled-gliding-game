@@ -59,7 +59,6 @@ public class MarchingCubes : MonoBehaviour
             cornerTable = cornerTableFlat,
             heights = heightMapFlat,
             trianglesOutput = trianglesList.AsParallelWriter()
-
         };
         marchingCubesJob.Schedule(totalVoxels, 64).Complete();
 
@@ -231,10 +230,10 @@ public struct MarchingCubesJob: IJobParallelFor
 
 public static class ArrayUtility
 {
-    public static float[,,] UnflattenTo3DArray(NativeArray<float> inputArray, int width, int height)
+    public static float[,,] UnflattenTo3DArray(NativeArray<float> inputArray, int width, int height, int depth)
     {
         float[,,] result = new float[width, height, width];
-        for (int z = 0; z < width; z++)
+        for (int z = 0; z < depth; z++)
         {
             for (int y = 0; y < height; y++)
             {

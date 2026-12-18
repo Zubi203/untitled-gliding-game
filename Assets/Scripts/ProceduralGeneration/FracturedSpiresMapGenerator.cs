@@ -9,6 +9,7 @@ public class FracturedSpiresMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;
+    [SerializeField] private int depth = 128;
     [SerializeField] private int noiseScale = 25;
     [SerializeField] private float noiseResolution = 0.05f;
 
@@ -32,7 +33,8 @@ public class FracturedSpiresMapGenerator : MapGenerator
 
         int w = width + 1;
         int h = height + 1;
-        int totalVoxels = w * h * w;
+        int d = depth + 1;
+        int totalVoxels = w * h * d;
         int curveResolution = h;
 
         NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
@@ -73,12 +75,13 @@ public class FracturedSpiresMapGenerator : MapGenerator
         {
             Height = h,
             Width = w,
+            Depth = d,
             inputHeights = detailJob.heightMap,
             outputHeights = heightMapCleaned
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, w, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
 
         heightMapRaw.Dispose();
         witherCurveBaked.Dispose();

@@ -15,6 +15,7 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     public string CurrentScoreDisplay;
     public string ScorePoolDisplay;
     public ScoreSaveData scoreRecords;
+    private bool preserveScore = false;
 
 
     public void ChangeTotalScore(int amount)
@@ -31,8 +32,19 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 
     public void ResetTotalScore()
     {
+        if (preserveScore)
+        {
+            preserveScore = false;
+            return;
+        }
+
         ChangeTotalScore(-_currentScore);
     } 
+
+    public void PreserveCurrentScore()
+    {
+        preserveScore = true;
+    }
 
     public void ChangeScorePool(int amount)
     {

@@ -2,18 +2,25 @@ using Unity.Mathematics;
 using UnityEngine;
 using System.Collections.Generic;
 
-public class MapManager : MonoBehaviour
+public class MapManager : Service
 {
+    #region Service
+    void Awake()
+    {
+        RegisterToServiceLocator(this);
+    }
+
+    void OnDestroy()
+    {
+        UnregisterFromServiceLocator<MapManager>();
+    }
+    #endregion
+
     [SerializeField] private List<MapGenerator> mapGenerators = new List<MapGenerator>();
     [SerializeField] private Material terrainMaterial;
     private SeedData seedData;
 
-    private void Start()
-    {
-        BuildLevel();
-    }
-
-    private void BuildLevel()
+    public void BuildLevel()
     {
         //read current seed from seed data
         seedData = Resources.Load<SeedData>(nameof(SeedData));
