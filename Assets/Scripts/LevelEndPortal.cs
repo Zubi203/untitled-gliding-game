@@ -17,11 +17,6 @@ public class LevelEndPortal : MonoBehaviour
     {
         Time.timeScale = 0;
 
-        //preserve player boost, rotation, and velocity
-        PlayerData playerData = Resources.Load<PlayerData>(nameof(PlayerData));
-        playerData.PreserveBoost();
-        playerData.PreserveVelocity();
-
 
         // add score pool to total and preserve current score
         ScoreData scoreData = Resources.Load<ScoreData>(nameof(ScoreData));

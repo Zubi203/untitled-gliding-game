@@ -12,16 +12,7 @@ public class GlideState : FlightState
     public GlideState(FlightStateMachineContext context, FlightStateMachine.EFlightState stateKey) : base(context , stateKey)
     {
         Context = context;
-
-        PlayerData playerData = Resources.Load<PlayerData>(nameof(PlayerData));
-        if (playerData.CurrentVelocity == Vector3.zero)
-        {
-            Context.CurrentVelocity = Context.PlayerTransform.forward * Context.MinSpeed * 2;
-        }
-        else
-        {
-            Context.PlayerRigidbody.linearVelocity = Context.PlayerTransform.forward * playerData.CurrentVelocity.magnitude;
-        }
+        Context.CurrentVelocity = Context.PlayerTransform.forward * Context.MinSpeed * 3;
     }
 
     public override void EnterState()
@@ -68,7 +59,7 @@ public class GlideState : FlightState
     {
         // Forward acceleration
         float thrustFactor = Vector3.Dot(Context.PlayerTransform.forward, Vector3.down);
-        thrustFactor *= (thrustFactor < 0) ? 0.5f : 1f;
+        thrustFactor *= (thrustFactor < 0) ? 0.6f : 1f;
         float thrustMagnitude = Context.CurrentVelocity.magnitude + thrustFactor * Context.GlideAcceleration * Time.fixedDeltaTime;
         if (thrustMagnitude < Context.CurrentSpeedCap && Context.CurrentSpeedCap > Context.MaxSpeed)
         {

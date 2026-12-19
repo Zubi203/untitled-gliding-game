@@ -1,6 +1,5 @@
-using NUnit.Framework;
-using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Assertions;
 
 public class LevelManager : MonoBehaviour
 {
@@ -16,7 +15,6 @@ public class LevelManager : MonoBehaviour
 
         // spawn player and initialize
         GameObject player = Instantiate(playerPrefab, playerSpawnPoint.position, playerSpawnPoint.rotation, transform);
-        Resources.Load<PlayerData>(nameof(PlayerData)).ResetVelocity();
 
         // spawn portal
 
