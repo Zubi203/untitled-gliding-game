@@ -140,7 +140,7 @@ GameObject:
   - component: {fileID: 71067525}
   - component: {fileID: 71067528}
   - component: {fileID: 71067529}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Terrain
   m_TagString: Wall
   m_Icon: {fileID: 0}

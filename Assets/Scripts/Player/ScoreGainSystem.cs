@@ -61,10 +61,6 @@ public class ScoreGainSystem : MonoBehaviour
         {
             playerRigidbody = rb;
         }
-
-        //temp reset energy
-        PlayerData playerData = Resources.Load<PlayerData>(nameof(PlayerData));
-        playerData.ResetEnergy();
     }
 
     private void Update()
@@ -101,10 +97,6 @@ public class ScoreGainSystem : MonoBehaviour
             {
                 scoreGainTimer += Time.deltaTime;
             }
-
-            //temp energy gain
-            PlayerData playerData = Resources.Load<PlayerData>(nameof(PlayerData));
-            playerData.GainEnergy();
         }
 
         

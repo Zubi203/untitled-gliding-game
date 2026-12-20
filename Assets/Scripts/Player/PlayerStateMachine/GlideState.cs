@@ -58,9 +58,26 @@ public class GlideState : FlightState
     private void GlideMovement()
     {
         // Forward acceleration
+        float acceleration = Context.GlideAcceleration;
         float thrustFactor = Vector3.Dot(Context.PlayerTransform.forward, Vector3.down);
-        thrustFactor *= (thrustFactor < 0) ? 0.6f : 1f;
-        float thrustMagnitude = Context.CurrentVelocity.magnitude + thrustFactor * Context.GlideAcceleration * Time.fixedDeltaTime;
+        if (thrustFactor < 0)
+        {
+            float thrustMultiplier = Context.UpwardThrustCurve.Evaluate(Mathf.Abs(thrustFactor));
+            thrustFactor *= thrustMultiplier;
+        }
+        else
+        {
+            float thrustMultiplier = Context.DownwardThrustCurve.Evaluate(thrustFactor) + 0.5f;
+            thrustFactor *= thrustMultiplier;
+
+            float speedPercent = Context.CurrentVelocity.magnitude / Context.MaxSpeed;
+            acceleration *= Context.TerminalVelocityCurve.Evaluate(speedPercent);
+        }
+
+        
+        
+
+        float thrustMagnitude = Context.CurrentVelocity.magnitude + thrustFactor * acceleration * Time.fixedDeltaTime;
         if (thrustMagnitude < Context.CurrentSpeedCap && Context.CurrentSpeedCap > Context.MaxSpeed)
         {
             Context.CurrentSpeedCap = thrustMagnitude;
@@ -93,7 +110,7 @@ public class GlideState : FlightState
             tiltLerpValue = 0f;
         }
 
-        // pitch follows velocity direction at low speeds
+        // auto alignment logic: pitch follows velocity direction at low speeds
         float pitch;
         if (Context.CurrentVelocity.magnitude < Context.MinSpeed)
         {
@@ -109,9 +126,13 @@ public class GlideState : FlightState
 
         float yaw = Context.InputHandler.rotationInput.y;
 
-        Quaternion targetRotation = Quaternion.Euler(pitch, yaw, -roll);
+        //separate pitch + yaw and roll rotations so roll is unaffected by turn speed multipliers
+        Quaternion targetRotation = Quaternion.Euler(pitch, yaw, Context.PlayerTransform.eulerAngles.z);
+        Quaternion rollRotation = Quaternion.Euler(Context.PlayerTransform.eulerAngles.x, Context.PlayerTransform.eulerAngles.y, -roll);
 
+        // slower turn rate when moving at higher speeds
         float rotateSpeed;
+        float rollSpeed = Context.MaxRotationChangeRate;
         if (Context.CurrentVelocity.magnitude < Context.MinSpeed)
         {
             rotateSpeed = Context.MinRotationChangeRate;
@@ -124,6 +145,7 @@ public class GlideState : FlightState
         
         rotateSpeed = Mathf.Clamp(rotateSpeed, Context.MinRotationChangeRate, Context.MaxRotationChangeRate);
         Context.PlayerTransform.rotation = Quaternion.Slerp(Context.PlayerTransform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
+        Context.PlayerTransform.rotation = Quaternion.Slerp(Context.PlayerTransform.rotation, rollRotation, rollSpeed * Time.deltaTime);
     }
 
     private void SpreadWings()

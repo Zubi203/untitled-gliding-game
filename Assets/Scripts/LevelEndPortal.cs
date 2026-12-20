@@ -5,6 +5,7 @@ public class LevelEndPortal : MonoBehaviour
 {
     [SerializeField] private string playerTag = "Player";
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LevelManager levelManager => ServiceLocator.Instance.GetService<LevelManager>();
 
     void OnTriggerEnter(Collider other)
     {
@@ -15,6 +16,8 @@ public class LevelEndPortal : MonoBehaviour
 
     private void OnPlayerDetected()
     {
+        levelManager.SetTimerActive(false);
+        
         Time.timeScale = 0;
 
 

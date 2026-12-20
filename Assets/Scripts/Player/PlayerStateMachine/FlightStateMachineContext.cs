@@ -10,12 +10,17 @@ public class FlightStateMachineContext: MonoBehaviour
     [SerializeField] private float maxRotationChangeRate = 8f;
     [SerializeField] private float minRotationChangeRate = 2f;
     [SerializeField] private AnimationCurve rotationChangeRateCurve;
+    [SerializeField] private AnimationCurve downwardThrustCurve;
+    [SerializeField] private AnimationCurve upwardThrustCurve;
+    [SerializeField] private AnimationCurve terminalVelocityCurve;
+    [SerializeField] private AnimationCurve boostSoftCapCurve;
 
     [Header("Velocities")]
     [SerializeField] private float boostAcceleration = 200f;
     [SerializeField] private float glideAcceleration = 130f;
     [SerializeField] private float minSpeed = 30f;
-    [SerializeField] private float maxSpeed = 400f;
+    [SerializeField] private float maxSpeed = 300f;
+    [SerializeField] private float boostedMaxSpeed = 500f;
     [SerializeField] private float gravityAcceleration = 30f;
 
     [Header("Object References")]
@@ -64,9 +69,12 @@ public class FlightStateMachineContext: MonoBehaviour
     public float GravityAcceleration => gravityAcceleration;
     public float MinSpeed => minSpeed;
     public float MaxSpeed => maxSpeed;
+    public float BoostedMaxSpeed => boostedMaxSpeed;
     public float GlideAcceleration => glideAcceleration;
     public float BoostAcceleration => boostAcceleration;
     public AnimationCurve RotationChangeRateCurve => rotationChangeRateCurve;
-    
-    
+    public AnimationCurve DownwardThrustCurve => downwardThrustCurve;
+    public AnimationCurve UpwardThrustCurve => upwardThrustCurve;
+    public AnimationCurve TerminalVelocityCurve => terminalVelocityCurve;
+    public AnimationCurve BoostSoftCapCurve => boostSoftCapCurve;
 }

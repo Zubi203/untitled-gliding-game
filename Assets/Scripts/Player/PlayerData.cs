@@ -10,6 +10,9 @@ public class PlayerData : ScriptableObject
     [SerializeField] private float energyGainRate = 5f;
     public float CurrentEnergy;
     public float minEnergyConsumed => MaxEnergy / numCellDivisons;
+
+    //temporary for testing purposes
+    private bool infiniteBoost = false;
     
     public void ResetEnergy()
     {
@@ -24,14 +27,34 @@ public class PlayerData : ScriptableObject
 
     public void ConsumeEnergy()
     {
+        if (infiniteBoost) return;
         CurrentEnergy -= Time.deltaTime * EnergyConsumptionRate;
         CurrentEnergy = Mathf.Clamp(CurrentEnergy, 0, MaxEnergy);
     }
 
-    public void GainEnergy()
+    public void GainEnergy(float multiplier = 1)
     {
-        CurrentEnergy += Time.deltaTime * energyGainRate;
+        CurrentEnergy += Time.deltaTime * energyGainRate * multiplier;
         CurrentEnergy = Mathf.Clamp(CurrentEnergy, 0, MaxEnergy);
+    }
+
+    public void GainEnergyPercent(float percent)
+    {
+        CurrentEnergy += percent * MaxEnergy;
+        CurrentEnergy = Mathf.Clamp(CurrentEnergy, 0, MaxEnergy);
+    }
+
+    public void ToggleInfiniteBoost()
+    {
+        if (infiniteBoost)
+        {
+            infiniteBoost = false;
+        }
+        else
+        {
+            infiniteBoost = true;
+            CurrentEnergy = MaxEnergy;
+        }
     }
     
 }

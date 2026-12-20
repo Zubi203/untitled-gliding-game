@@ -6,7 +6,7 @@ public class BoostState : FlightState
     private float flapDuration = 0.3f;
     private float wingFlapWeight = 1f;
     private float wingSpreadSpeed = 5f;
-    private float currentTilt, tiltLerpValue;
+    private float roll, tiltLerpValue;
 
     
     public BoostState(FlightStateMachineContext context, FlightStateMachine.EFlightState stateKey) : base(context , stateKey)
@@ -66,7 +66,16 @@ public class BoostState : FlightState
     private void BoostedMovement()
     {
         float currentSpeed = Context.CurrentVelocity.magnitude;
-        float boostAccelerationMultiplier = (currentSpeed < Context.CurrentSpeedCap) ? 1.0f : 0.05f;
+        float boostAccelerationMultiplier;
+        if (currentSpeed < Context.CurrentSpeedCap)
+        {
+            boostAccelerationMultiplier = 1.0f;
+        }
+        else
+        {
+            float speedPercent = currentSpeed / Context.BoostedMaxSpeed;
+            boostAccelerationMultiplier = Context.BoostSoftCapCurve.Evaluate(speedPercent) * 0.2f;
+        }
         currentSpeed += Context.BoostAcceleration * boostAccelerationMultiplier * Time.fixedDeltaTime;
         if (currentSpeed > Context.CurrentSpeedCap) Context.CurrentSpeedCap = currentSpeed;
 
@@ -79,12 +88,12 @@ public class BoostState : FlightState
     private void GlideRotation()
     {
         float inputX = Context.InputHandler.inputX;
-        currentTilt += inputX * Context.TiltStrength;
-        currentTilt = Mathf.Clamp(currentTilt, -Context.MaxTilt, Context.MaxTilt);
+        roll += inputX * Context.TiltStrength;
+        roll = Mathf.Clamp(roll, -Context.MaxTilt, Context.MaxTilt);
 
         if (inputX == 0f)
         {
-            currentTilt = Mathf.Lerp(currentTilt, 0f, tiltLerpValue);
+            roll = Mathf.Lerp(roll, 0f, tiltLerpValue);
             tiltLerpValue += Time.deltaTime;
         }
         else
@@ -92,12 +101,31 @@ public class BoostState : FlightState
             tiltLerpValue = 0f;
         }
 
-        Quaternion targetRotation = Quaternion.Euler(Context.InputHandler.rotationInput.x, Context.InputHandler.rotationInput.y, -currentTilt);
+ 
+        float pitch = Context.InputHandler.rotationInput.x;
 
-        float speedPercent = Context.PlayerRigidbody.linearVelocity.magnitude / Context.MaxSpeed;
-        float rotateSpeed = Context.MaxRotationChangeRate * Context.RotationChangeRateCurve.Evaluate(speedPercent);
+        float yaw = Context.InputHandler.rotationInput.y;
+
+        //separate pitch + yaw and roll rotations so roll is unaffected by turn speed multipliers
+        Quaternion targetRotation = Quaternion.Euler(pitch, yaw, Context.PlayerTransform.eulerAngles.z);
+        Quaternion rollRotation = Quaternion.Euler(Context.PlayerTransform.eulerAngles.x, Context.PlayerTransform.eulerAngles.y, -roll);
+
+        // slower turn rate when moving at higher speeds
+        float rotateSpeed;
+        float rollSpeed = Context.MaxRotationChangeRate;
+        if (Context.CurrentVelocity.magnitude < Context.MinSpeed)
+        {
+            rotateSpeed = Context.MinRotationChangeRate;
+        }
+        else
+        {
+            float speedPercent = Context.PlayerRigidbody.linearVelocity.magnitude / Context.MaxSpeed;
+            rotateSpeed = Context.MaxRotationChangeRate * Context.RotationChangeRateCurve.Evaluate(speedPercent);
+        }
+        
         rotateSpeed = Mathf.Clamp(rotateSpeed, Context.MinRotationChangeRate, Context.MaxRotationChangeRate);
         Context.PlayerTransform.rotation = Quaternion.Slerp(Context.PlayerTransform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
+        Context.PlayerTransform.rotation = Quaternion.Slerp(Context.PlayerTransform.rotation, rollRotation, rollSpeed * Time.deltaTime);
     }
 
     private void FlapWings()

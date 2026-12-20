@@ -21307,6 +21307,7 @@ GameObject:
   - component: {fileID: 8680621266058039951}
   - component: {fileID: 5177438427304244949}
   - component: {fileID: 7617396903468075618}
+  - component: {fileID: 8389790411407387177}
   m_Layer: 7
   m_Name: PlayerBody
   m_TagString: Player
@@ -21414,7 +21415,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8752298254952805374}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e72155b3c1ad9147933bc2c77b27869, type: 3}
   m_Name: 
@@ -21523,7 +21524,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  playerMaxSpeed: 300
+  playerMaxSpeed: 500
 --- !u!114 &8680621266058039951
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21536,7 +21537,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd6c5b8fe27ef1c429ecb6d98bf2215b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  maxPlayerSpeed: 300
+  maxPlayerSpeed: 500
   postProcessing: {fileID: 290068808040212560}
   minCameraFOV: 50
   maxCameraFOV: 100
@@ -21561,7 +21562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightStateMachineContext
   maxTilt: 50
   tiltStrength: 2
-  maxRotationChangeRate: 12
+  maxRotationChangeRate: 8
   minRotationChangeRate: 2
   rotationChangeRateCurve:
     serializedVersion: 2
@@ -21596,10 +21597,143 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  boostAcceleration: 250
-  glideAcceleration: 170
+  downwardThrustCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.7292014
+      value: 0.9977838
+      inSlope: 3.0923212
+      outSlope: 3.0923212
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.13907614
+    - serializedVersion: 3
+      time: 1.0106316
+      value: 0.9939332
+      inSlope: -Infinity
+      outSlope: -Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  upwardThrustCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0.21288987
+      outSlope: 0.21288987
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.3542232
+    - serializedVersion: 3
+      time: 0.7366638
+      value: 0.80019
+      inSlope: 3.4253516
+      outSlope: 3.4253516
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.054186556
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.0166626
+      value: 0.8039944
+      inSlope: -Infinity
+      outSlope: -Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  terminalVelocityCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: -0.0033347607
+      value: 1.0019029
+      inSlope: 0.012616132
+      outSlope: 0.012616132
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.5953896
+    - serializedVersion: 3
+      time: 0.6180505
+      value: 0.7128513
+      inSlope: -1.5131857
+      outSlope: -1.5131857
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.38015622
+    - serializedVersion: 3
+      time: 0.8953705
+      value: 0.02632904
+      inSlope: -3.708317
+      outSlope: -3.708317
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.14880903
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.0064467
+      value: 0.028828055
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  boostSoftCapCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: -0.016957048
+      outSlope: -0.016957048
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.3344417
+    - serializedVersion: 3
+      time: 1.0066528
+      value: 0.002746582
+      inSlope: -2.8552754
+      outSlope: -2.8552754
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.04634453
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  boostAcceleration: 400
+  glideAcceleration: 250
   minSpeed: 50
-  maxSpeed: 300
+  maxSpeed: 330
+  boostedMaxSpeed: 600
   gravityAcceleration: 10
   playerRigidbody: {fileID: 4990389074266035065}
   inputHandler: {fileID: 7343187318014395313}
@@ -21620,6 +21754,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightStateMachine
   context: {fileID: 5177438427304244949}
+--- !u!114 &8389790411407387177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8752298254952805374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f8f653736c7254db41e7b7a954bd58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 256
+  wallDetectionRange: 70
+  wallThresholdHigh: 4
+  wallThresholdMedium: 3
+  wallThresholdLow: 2
+  wallDetectionBufferDuration: 0.5
+  boostGainAmounts:
+  - key: 0
+    value: 0.1
+  - key: 1
+    value: 0.2
+  - key: 2
+    value: 0.4
 --- !u!1 &8886453370731488469
 GameObject:
   m_ObjectHideFlags: 0

@@ -19,7 +19,7 @@ public class DebuggingUtility : MonoBehaviour
 
         if (Input.GetKey(KeyCode.B))
         {
-            FillBoostMeter();
+            InfiniteBoostMeter();
         }
     }
 
@@ -49,9 +49,9 @@ public class DebuggingUtility : MonoBehaviour
             .Perform();
     }
 
-    private void FillBoostMeter()
+    private void InfiniteBoostMeter()
     {
         PlayerData playerData = Resources.Load<PlayerData>(nameof(PlayerData));
-        playerData.CurrentEnergy = playerData.MaxEnergy;
+        playerData.ToggleInfiniteBoost();
     }
 }

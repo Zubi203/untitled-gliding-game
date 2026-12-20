@@ -5,8 +5,11 @@ using UnityEngine.Events;
 [CreateAssetMenu(fileName = "ScoreData", menuName = "Scriptable Objects/ScoreData")]
 public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 {
+    [Header("Events")]
     public UnityEvent<int> TotalScoreChanged;
     public UnityEvent<int> ScorePoolChanged;
+
+    [Header("Score")]
     private int _currentScore;
     private int _scorePool;
     public int BaseScoreGain = 10;
@@ -17,7 +20,11 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     public ScoreSaveData scoreRecords;
     private bool preserveScore = false;
 
+    [Header("Time")]
+    public string CurrentTimeDisplay;
+    private float timeInSeconds;
 
+    #region Score Methods
     public void ChangeTotalScore(int amount)
     {
         _currentScore += amount;
@@ -68,6 +75,27 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
         ChangeTotalScore(_scorePool);
         ResetScorePool();
     }
+    #endregion
+
+    #region Time Methods
+    public void IncrementTimer()
+    {
+        timeInSeconds += Time.deltaTime;
+        UpdateTimeDisplay();
+    }
+    public void ResetTimer()
+    {
+        timeInSeconds = 0;
+        UpdateTimeDisplay();
+    }
+    private void UpdateTimeDisplay()
+    {
+        int minutes = (int)Mathf.Floor(timeInSeconds / 60);
+        int seconds = (int)timeInSeconds;
+        int milliseconds = (int)((timeInSeconds * 100) % 100);
+        CurrentTimeDisplay = string.Format("{0:00}:{1:00}.{2:00}", minutes, seconds, milliseconds);
+    }
+    #endregion
 
     public void Save(ref ScoreSaveData data)
     {
