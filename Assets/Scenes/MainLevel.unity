@@ -14,7 +14,7 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 1
+  m_Fog: 0
   m_FogColor: {r: 0.65290844, g: 0.72524256, b: 0.78113204, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
@@ -371,8 +371,17 @@ MonoBehaviour:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0
-      value: 0
+      time: -0.0066666603
+      value: 0.0009515328
+      inSlope: Infinity
+      outSlope: Infinity
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.12271118
+      value: 0.0018920898
       inSlope: 2
       outSlope: 2
       tangentMode: 0
@@ -817,6 +826,7 @@ MonoBehaviour:
   - {fileID: 71067521}
   - {fileID: 71067520}
   terrainMaterial: {fileID: 2100000, guid: cab9422f168284344ba6c89da855458f, type: 2}
+  skyMaterial: {fileID: 2100000, guid: f02d14ed3e68de8428fff6f572189130, type: 2}
 --- !u!64 &71067529
 MeshCollider:
   m_ObjectHideFlags: 0

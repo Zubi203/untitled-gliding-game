@@ -4107,9 +4107,9 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": {
-        "r": 0.3795015811920166,
-        "g": 0.5444164872169495,
-        "b": 0.6150943040847778,
+        "r": 0.7154644727706909,
+        "g": 0.8966430425643921,
+        "b": 0.9698112607002258,
         "a": 1.0
     },
     "isMainColor": false,
@@ -4216,7 +4216,7 @@
     "m_ShaderOutputName": "X",
     "m_StageCapability": 3,
     "m_CustomBinding": "",
-    "m_Value": 0.4000000059604645,
+    "m_Value": 0.0,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -4284,7 +4284,7 @@
     "m_ShaderOutputName": "X",
     "m_StageCapability": 3,
     "m_CustomBinding": "",
-    "m_Value": 0.800000011920929,
+    "m_Value": 0.5,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false

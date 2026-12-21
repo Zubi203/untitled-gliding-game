@@ -24,12 +24,21 @@ public class LevelManager : Service
     private bool timerActive = false;
     private MapManager mapManager => ServiceLocator.Instance.GetService<MapManager>();
     private ScoreData scoreData;
+    private GlobalEvents globalEvents;
 
     void Start()
     {
         AssertReferences();
         scoreData = Resources.Load<ScoreData>(nameof(ScoreData));
+        globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
 
+        globalEvents.LoadFinished.AddListener(SetupLevel);
+    }
+
+    private void SetupLevel()
+    {
+        globalEvents.LoadFinished.RemoveListener(SetupLevel);
+        
         // spawn player and initialize
         GameObject player = Instantiate(playerPrefab, playerSpawnPoint.position, playerSpawnPoint.rotation, transform);
 

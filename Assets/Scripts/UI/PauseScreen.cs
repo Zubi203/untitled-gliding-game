@@ -52,7 +52,7 @@ public class PauseScreen : ButtonControl
             .NewTransition()
             .Load(SceneDatabase.Scenes.TitleScreen, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TitleScreen), true)
             .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();
     }
 }

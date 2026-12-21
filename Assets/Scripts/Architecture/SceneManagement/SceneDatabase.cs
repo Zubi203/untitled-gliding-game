@@ -8,14 +8,14 @@ public class SceneDatabase
     public enum Scenes
     {
         TitleScreen,
-        TestLevel,
+        MainLevel,
         UIOverlay
     }
 
     static Dictionary<Scenes, string> scenePaths = new Dictionary<Scenes, string>
     {
         {Scenes.TitleScreen , "TitleScreen"},
-        {Scenes.TestLevel , "MainLevel"},
+        {Scenes.MainLevel , "MainLevel"},
         {Scenes.UIOverlay , "UIOverlay"}
     };
 

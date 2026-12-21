@@ -40,9 +40,9 @@ public class GameOverScreen : ButtonControl
 
         sceneLoader
             .NewTransition()
-            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
+            .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
             .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();
     }
 
@@ -54,9 +54,9 @@ public class GameOverScreen : ButtonControl
 
         sceneLoader
             .NewTransition()
-            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
+            .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
             .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();
     }
 
@@ -70,7 +70,7 @@ public class GameOverScreen : ButtonControl
             .NewTransition()
             .Load(SceneDatabase.Scenes.TitleScreen, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TitleScreen), true)
             .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();
     }
 }

@@ -74,6 +74,8 @@ public class SceneLoader : Service
             loadingScreen.EndTransition();
         }
         isBusy = false;
+        
+        Resources.Load<GlobalEvents>(nameof(GlobalEvents)).LoadFinished?.Invoke();
     }
 
     private IEnumerator LoadAdditiveRoutine(SceneDatabase.Scenes slotKey, string sceneName, bool setActive)

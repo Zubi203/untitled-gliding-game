@@ -25,7 +25,7 @@ namespace SaveAndLoadSystem
         public static string SaveFilePath()
         {
             string fileName = "/save_data";
-            string fileExtention = ".monke";
+            string fileExtention = ".dat";
             string saveFile = Application.persistentDataPath + fileName + fileExtention;
             return saveFile;
         }

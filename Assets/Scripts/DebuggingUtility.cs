@@ -31,9 +31,9 @@ public class DebuggingUtility : MonoBehaviour
 
         sceneLoader
             .NewTransition()
-            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
+            .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
             .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();
     }
 
@@ -43,9 +43,9 @@ public class DebuggingUtility : MonoBehaviour
 
         sceneLoader
             .NewTransition()
-            .Load(SceneDatabase.Scenes.TestLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.TestLevel), true)
+            .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
             .UseLoadingOverlay()
-            .Unload(SceneDatabase.Scenes.TestLevel)
+            .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();
     }
 

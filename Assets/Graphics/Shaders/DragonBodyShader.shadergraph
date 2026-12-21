@@ -2148,7 +2148,7 @@
     "m_Title": "Edge Highlight",
     "m_Position": {
         "x": -3447.199951171875,
-        "y": 252.79995727539063
+        "y": 252.79998779296875
     }
 }
 
@@ -2269,7 +2269,7 @@
     "m_ShaderOutputName": "Smoothness",
     "m_StageCapability": 2,
     "m_CustomBinding": "",
-    "m_Value": 0.800000011920929,
+    "m_Value": 0.4000000059604645,
     "m_DefaultValue": 0.5,
     "m_Labels": [],
     "m_LiteralMode": false

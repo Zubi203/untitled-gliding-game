@@ -18,6 +18,7 @@ public class MapManager : Service
 
     [SerializeField] private List<MapGenerator> mapGenerators = new List<MapGenerator>();
     [SerializeField] private Material terrainMaterial;
+    [SerializeField] private Material skyMaterial;
     private SeedData seedData;
 
     public void BuildLevel()
@@ -31,14 +32,29 @@ public class MapManager : Service
         int randomIndex = RandomizerUtillity.RandomInt(0, mapGenerators.Count, seed);
         mapGenerators[randomIndex].GenerateMap(seed);
 
-        //pick random color palette for map 
-        if (terrainMaterial == null) return;
-        terrainMaterial.SetColor("_KeyColor1", RandomizerUtillity.RandomColor(seed));
-        terrainMaterial.SetColor("_KeyColor2", RandomizerUtillity.RandomColor(seed));
-        terrainMaterial.SetColor("_KeyColor3", RandomizerUtillity.RandomColor(seed));
-        terrainMaterial.SetColor("_KeyColor4", RandomizerUtillity.RandomColor(seed));
+        SetMapColors(seed);
+    }
 
-        RenderSettings.fogColor = terrainMaterial.GetColor("_KeyColor" + RandomizerUtillity.RandomInt(1, 5, seed));
+    private void SetMapColors(uint seed)
+    {
+        if (terrainMaterial == null || skyMaterial == null) return;
+        float primaryHue = RandomizerUtillity.RandomFloat(0, 1, seed);
+        float offset = (RandomizerUtillity.RandomInt(0, 2, seed + 1) < 1) ? 0.083f : -0.083f;
+        float analogousHue = Mathf.Repeat(primaryHue + offset, 1f);
+
+        float primarySaturation = RandomizerUtillity.RandomFloat(0.3f, 0.6f, seed + 2);
+        float analogousSaturation = RandomizerUtillity.RandomFloat(0.2f, 0.4f, seed + 3);
+
+        float value = 1.0f;
+
+        Color primary = Color.HSVToRGB(primaryHue, primarySaturation, value);
+        Color analogous = Color.HSVToRGB(analogousHue, analogousSaturation, value);
+
+        terrainMaterial.SetColor("_KeyColor1", primary);
+        skyMaterial.SetColor("_SkyColor", analogous);
+
+        RenderSettings.fog = true;
+        RenderSettings.fogColor = analogous;
     }
 }
 

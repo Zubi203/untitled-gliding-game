@@ -16,7 +16,8 @@ public class PlayerData : ScriptableObject
     
     public void ResetEnergy()
     {
-        CurrentEnergy = 0f;
+        CurrentEnergy = 0.3f * MaxEnergy;
+        infiniteBoost = false;
     }
 
     public void UpdateSpeed(Vector3 velocity)
