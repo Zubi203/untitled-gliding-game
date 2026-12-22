@@ -40,7 +40,7 @@ public class MountainMapGenerator : MapGenerator
             Width = w,
             noiseRes = RandomizerUtillity.RandomizeFloat(noiseResolution, 0.01f, seed),
             mountainHeightFactor = RandomizerUtillity.RandomizeFloat(mountainHeightMultiplier, 0.2f, seed),
-            mountainNoiseRes = RandomizerUtillity.RandomizeFloat(mountainResolution, 0.01f, seed),
+            mountainNoiseRes = RandomizerUtillity.RandomizeFloat(mountainResolution, 0.005f, seed),
             caveRes = RandomizerUtillity.RandomizeFloat(caveResolution, 0.02f, seed),
             caveDensityCurveXSamples = caveDensityCurveXBaked,
             caveDensityCurveYSamples = caveDensityCurveYBaked,

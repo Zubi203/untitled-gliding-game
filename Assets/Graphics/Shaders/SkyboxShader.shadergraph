@@ -4107,9 +4107,9 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": {
-        "r": 0.7154644727706909,
-        "g": 0.8966430425643921,
-        "b": 0.9698112607002258,
+        "r": 0.7452830076217651,
+        "g": 0.9294629693031311,
+        "b": 1.0,
         "a": 1.0
     },
     "isMainColor": false,
@@ -4284,7 +4284,7 @@
     "m_ShaderOutputName": "X",
     "m_StageCapability": 3,
     "m_CustomBinding": "",
-    "m_Value": 0.5,
+    "m_Value": 0.699999988079071,
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false

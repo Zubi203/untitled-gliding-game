@@ -43,7 +43,7 @@ public class PlanetoidsMapGenerator : MapGenerator
             randomSeed = seed,
             Height = h,
             Width = w,
-            planetRes = RandomizerUtillity.RandomizeFloat(planetResolution, 0.005f, seed),
+            planetRes = RandomizerUtillity.RandomizeFloat(planetResolution, 0.003f, seed),
             breakageRes = RandomizerUtillity.RandomizeFloat(planetBreakageResolution, 0.02f, seed),
             breakageThreshold = RandomizerUtillity.RandomizeFloat(planetBreakageThreshold, 0.02f, seed),
             planetInsidesMap = insidesMap,

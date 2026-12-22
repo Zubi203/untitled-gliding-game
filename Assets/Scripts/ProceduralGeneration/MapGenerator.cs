@@ -44,7 +44,7 @@ public class CanyonMapGenerator : MapGenerator
             Height = h,
             Width = w,
             totalTerraceSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 3, seed),
-            noiseRes = RandomizerUtillity.RandomizeFloat(noiseResolution, 0.01f, seed),
+            noiseRes = RandomizerUtillity.RandomizeFloat(noiseResolution, 0.005f, seed),
             caveRes = RandomizerUtillity.RandomizeFloat(caveResolution, 0.01f, seed),
             mountainHeightCurveSamples = mountainHeightCurveBaked,
             mountainDensityCurveSamples = mountainDensityCurveBaked,
@@ -131,7 +131,7 @@ public struct GenerateCanyonJob: IJobParallelFor
         currentHeight *= SampleNativeArrayCurve(caveDensityCurveXSamples, (float)x / (float)(Width - 1));
         currentHeight *= SampleNativeArrayCurve(caveDensityCurveYSamples, (float)y / (float)(Height - 1));
         currentHeight = (int)math.round(currentHeight);
-        if (heightMap[index] && currentHeight > 0.5f)
+        if (heightMap[index] && currentHeight > 0.3f)
         {
             heightMap[index] = false;
         }

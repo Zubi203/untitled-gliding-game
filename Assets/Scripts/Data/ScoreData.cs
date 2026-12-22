@@ -91,7 +91,7 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     private void UpdateTimeDisplay()
     {
         int minutes = (int)Mathf.Floor(timeInSeconds / 60);
-        int seconds = (int)timeInSeconds;
+        int seconds = (int)timeInSeconds % 60;
         int milliseconds = (int)((timeInSeconds * 100) % 100);
         CurrentTimeDisplay = string.Format("{0:00}:{1:00}.{2:00}", minutes, seconds, milliseconds);
     }

@@ -2,12 +2,12 @@
     <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
     <ui:VisualElement name="Container" picking-mode="Ignore" style="flex-grow: 1; flex-direction: row;">
         <ui:VisualElement name="FirstColumn" class="gameHUDColumns" style="padding-left: 7%;">
-            <ui:Label text="Label" name="ScoreLabel" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText">
+            <ui:Label text="Label" name="ScoreLabel" data-source="project://database/Assets/Resources/ScoreData.asset?fileID=11400000&amp;guid=3c860dad5d6a16149ac17a17b9db7c74&amp;type=2#ScoreData" class="scoreHUDText" style="-unity-text-outline-width: 0.5px; -unity-text-outline-color: rgb(0, 0, 0); text-shadow: 0.8px 0.7px 0 rgba(0, 0, 0, 0.541);">
                 <Bindings>
                     <ui:DataBinding property="text" data-source-path="CurrentTimeDisplay" binding-mode="ToTarget"/>
                 </Bindings>
             </ui:Label>
-            <ui:Label text="100 m/s" name="SpeedLabel" data-source="project://database/Assets/Resources/PlayerData.asset?fileID=11400000&amp;guid=1dcf606b2dd2f51428075699daee6554&amp;type=2#PlayerData" class="generalText">
+            <ui:Label text="100 m/s" name="SpeedLabel" data-source="project://database/Assets/Resources/PlayerData.asset?fileID=11400000&amp;guid=1dcf606b2dd2f51428075699daee6554&amp;type=2#PlayerData" class="generalText" style="text-shadow: 0.8px 0.7px 0 rgba(0, 0, 0, 0.671); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgb(0, 0, 0);">
                 <Bindings>
                     <ui:DataBinding property="text" data-source-path="CurrentPlayerSpeed" binding-mode="ToTarget"/>
                 </Bindings>

@@ -17344,7 +17344,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 1, b: 1, a: 1}
+      maxColor: {r: 1, g: 1, b: 1, a: 0.49411765}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -21807,7 +21807,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   maxPlayerSpeed: 500
   postProcessing: {fileID: 290068808040212560}
-  minCameraFOV: 60
+  minCameraFOV: 70
   maxCameraFOV: 100
   minCameraZOffset: -5
   maxCameraZOffset: -5
@@ -21815,7 +21815,7 @@ MonoBehaviour:
   minChromaticAbberationIntensity: 0
   maxChromaticAbberationIntensity: 0.5
   minDepthOfFieldAperture: 8
-  maxDepthOfFieldAperture: 16
+  maxDepthOfFieldAperture: 14
 --- !u!114 &5177438427304244949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21830,8 +21830,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightStateMachineContext
   maxTilt: 50
   tiltStrength: 2
-  maxRotationChangeRate: 8
-  minRotationChangeRate: 3
+  maxRotationChangeRate: 9
+  minRotationChangeRate: 4
   rotationChangeRateCurve:
     serializedVersion: 2
     m_Curve:

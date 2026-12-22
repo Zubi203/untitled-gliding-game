@@ -10,7 +10,7 @@ public class SeedData : ScriptableObject, ISaveable<SeedSaveData>
     
     public void RerollSeed()
     {
-        CurrentSeed = (uint)Random.Range(int.MinValue, int.MaxValue);
+        CurrentSeed = (uint)Random.Range(int.MinValue + 100, int.MaxValue - 100);
     }
     public void SaveSeed(string seed)
     {
