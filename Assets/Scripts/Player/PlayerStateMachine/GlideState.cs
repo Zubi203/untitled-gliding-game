@@ -3,9 +3,6 @@ using UnityEngine;
 
 public class GlideState : FlightState
 {
-    private float maxWingSpreadWeight = 1f;
-    private float minWingSpreadWeight = 0f;
-    private float wingSpreadSpeed = 5f;
     private float roll, tiltLerpValue;
     private bool hasEnoughEnergy, hadEnoughEnergy;
 
@@ -40,6 +37,7 @@ public class GlideState : FlightState
     {
         base.FixedUpdateState();
         GlideMovement();
+        MoveTailWithInput();
     }
     public override FlightStateMachine.EFlightState GetNextState()
     {
@@ -152,11 +150,9 @@ public class GlideState : FlightState
     {
         Context.PlayerAnimation.WingsToIdle();
 
-        float weightRange = maxWingSpreadWeight - minWingSpreadWeight;
         float pitchFactor = Vector3.Dot(Context.PlayerTransform.forward, Vector3.down);
-        pitchFactor = 1f - pitchFactor;
-        float targetWeight = (weightRange * pitchFactor) + minWingSpreadWeight;
-        Context.PlayerAnimation.WingSpreadRig.weight = Mathf.Lerp(Context.PlayerAnimation.WingSpreadRig.weight, targetWeight, wingSpreadSpeed * Time.deltaTime);
+        pitchFactor = Mathf.Clamp(pitchFactor, 0f, 1f);
+        Context.PlayerAnimation.WingSpreadWeight = Mathf.Lerp(Context.PlayerAnimation.WingSpreadWeight, pitchFactor, Time.deltaTime * 5f);
     }
 
 

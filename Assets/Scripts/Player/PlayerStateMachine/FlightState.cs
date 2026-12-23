@@ -23,10 +23,38 @@ public abstract class FlightState : BaseState<FlightStateMachine.EFlightState>
     {
         localTime += Time.deltaTime;
         playerData.UpdateSpeed(Context.PlayerRigidbody.linearVelocity);
+        
     }
 
     public override void FixedUpdateState()
     {
         fixedLocalTime += Time.deltaTime;
+    }
+
+    protected void MoveTailWithInput()
+    {
+        if(Context.InputHandler.inputX > 0)
+        {
+            Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Left);
+            return;
+        }
+        else if (Context.InputHandler.inputX < 0)
+        {
+            Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Right);
+            return;
+        }
+
+        if(Context.InputHandler.inputY > 0)
+        {
+            Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Up);
+            return;
+        }
+        else if (Context.InputHandler.inputY < 0)
+        {
+            Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Down);
+            return;
+        }
+
+        Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Neutral);
     }
 }

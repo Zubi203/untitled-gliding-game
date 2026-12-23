@@ -15,35 +15,28 @@ public class PlayerProceduralAnimation : MonoBehaviour
     [SerializeField] private float wingLerpSpeed = 10f;
 
     [Header("Constraints")]
-    [SerializeField] private TwoBoneIKConstraint leftWingIKConstraint;
-    [SerializeField] private TwoBoneIKConstraint rightWingIKConstraint;
     [SerializeField] private TwoBoneIKConstraint headIKConstraint;
-    [SerializeField] private Rig wingSpreadRig;
     [SerializeField] private DampedTransform leftLegDampConstraint;
     [SerializeField] private DampedTransform rightLegDampConstraint;
 
     [Header("Target Transforms")]
-    [SerializeField] private Transform leftWingIdleTarget;
-    [SerializeField] private Transform rightWingIdleTarget;
-    [SerializeField] private Transform leftWingFlapStartTarget;
-    [SerializeField] private Transform rightWingFlapStartTarget;
-    [SerializeField] private Transform leftWingFlapEndTarget;
-    [SerializeField] private Transform rightWingFlapEndTarget;
-    [SerializeField] private Transform currentLeftWingTarget;
-    [SerializeField] private Transform currentRightWingTarget;
+    [SerializeField] private Vector3 wingIdleRotation = new Vector3(0, 0, 0);
+    [SerializeField] private Vector3 wingFlapStartRotation = new Vector3(0, 0, 80);
+    [SerializeField] private Vector3 wingFlapEndRotation = new Vector3(0, 0, -30);
+    [SerializeField] private Vector3 wingDiveRotation = new Vector3(55, 80, 10);
+    [SerializeField] private Transform leftWingRoot;
+    [SerializeField] private Transform rightWingRoot;
     [SerializeField] private Transform headTarget;
     [SerializeField] private Transform neckBase;
 
     private Vector3 leftLegOriginPos, rightLegOriginPos, headTargetPos;
     private Quaternion leftWingRotation, rightWingRotation;
+    public float WingSpreadWeight = 0.0f;
+    private float headYOffset = 0f;
     
-
-    //Read-only fields (to be accessed by the state machine)
-    public Rig WingSpreadRig => wingSpreadRig;
 
     void Awake()
     {
-        AssertReferences();
 
         if (leftLegDampConstraint == null || rightLegDampConstraint == null) return;
 
@@ -58,7 +51,9 @@ public class PlayerProceduralAnimation : MonoBehaviour
         if (headTarget == null || neckBase == null || inputHandler == null) return;
 
         Vector3 neckDir = Quaternion.Euler(inputHandler.rotationInput) * Vector3.forward;
+        Vector3 offsetVector = headYOffset * Vector3.Cross(neckDir, neckBase.right);
         headTargetPos = neckBase.position + (neckDir * maxHeadTargetExtendDistance);
+        headTargetPos += offsetVector;
         headTarget.position = Vector3.Lerp(headTarget.position, headTargetPos, Time.deltaTime * 4f);
 
         // constrain head position if its too close to neck
@@ -67,60 +62,44 @@ public class PlayerProceduralAnimation : MonoBehaviour
 
     public void WingsToIdle(float lerpSpeed = 10f)
     {
-        currentLeftWingTarget.position = Vector3.Lerp(currentLeftWingTarget.position, leftWingIdleTarget.position, Time.deltaTime * lerpSpeed);
-        currentRightWingTarget.position = Vector3.Lerp(currentRightWingTarget.position, rightWingIdleTarget.position, Time.deltaTime * lerpSpeed);
+        Quaternion rightWingTargetRotation = Quaternion.Euler(wingIdleRotation);
+        Quaternion leftWingTargetRotation = Quaternion.Euler(OppositeWingRotation(wingIdleRotation));
 
-        leftWingRotation = leftWingIdleTarget.rotation;
-        rightWingRotation =  rightWingIdleTarget.rotation;
+        rightWingRotation = Quaternion.Slerp(rightWingRoot.localRotation, rightWingTargetRotation, lerpSpeed * Time.deltaTime);
+        leftWingRotation = Quaternion.Slerp(leftWingRoot.localRotation, leftWingTargetRotation, lerpSpeed * Time.deltaTime);
+
+        headYOffset = Mathf.Lerp(headYOffset, 0f, lerpSpeed * Time.deltaTime);
     }
 
     public void WingsToFlapStart(float lerpPercent)
     {
-        
-        currentLeftWingTarget.position = Vector3.Lerp(leftWingIdleTarget.position, leftWingFlapStartTarget.position, lerpPercent);
-        currentRightWingTarget.position = Vector3.Lerp(rightWingIdleTarget.position, rightWingFlapStartTarget.position, lerpPercent);
+        Quaternion rightWingStartRotation = Quaternion.Euler(wingIdleRotation);
+        Quaternion leftWingStartRotation = Quaternion.Euler(OppositeWingRotation(wingIdleRotation));
 
-        leftWingRotation = leftWingFlapStartTarget.rotation;
-        rightWingRotation = rightWingFlapStartTarget.rotation;
+        Quaternion rightWingTargetRotation = Quaternion.Euler(wingFlapStartRotation);
+        Quaternion leftWingTargetRotation = Quaternion.Euler(OppositeWingRotation(wingFlapStartRotation));
+
+        rightWingRotation = Quaternion.Slerp(rightWingStartRotation, rightWingTargetRotation, lerpPercent);
+        leftWingRotation = Quaternion.Slerp(leftWingStartRotation, leftWingTargetRotation, lerpPercent);
+
+        headYOffset = Mathf.Lerp(headYOffset, 4f, lerpPercent);
     }
 
     public void WingsToFlapEnd(float lerpPercent)
     {
-        float idleLerpThreshold = 0.3f;
-        if (lerpPercent < idleLerpThreshold)
-        {
-            float newLerpPercent = lerpPercent / idleLerpThreshold;
-            currentLeftWingTarget.position = Vector3.Lerp(leftWingFlapStartTarget.position, leftWingIdleTarget.position, newLerpPercent);
-            currentRightWingTarget.position = Vector3.Lerp(rightWingFlapStartTarget.position, rightWingIdleTarget.position, newLerpPercent);
+        Quaternion rightWingStartRotation = Quaternion.Euler(wingFlapStartRotation);
+        Quaternion leftWingStartRotation = Quaternion.Euler(OppositeWingRotation(wingFlapStartRotation));
 
-            leftWingRotation = leftWingIdleTarget.rotation;
-            rightWingRotation = rightWingIdleTarget.rotation;
-        }
-        else
-        {
-            float newLerpPercent = (lerpPercent - idleLerpThreshold) / (1f - idleLerpThreshold);
-            currentLeftWingTarget.position = Vector3.Lerp(leftWingIdleTarget.position, leftWingFlapEndTarget.position, newLerpPercent);
-            currentRightWingTarget.position = Vector3.Lerp(rightWingIdleTarget.position, rightWingFlapEndTarget.position, newLerpPercent);
+        Quaternion rightWingTargetRotation = Quaternion.Euler(wingFlapEndRotation);
+        Quaternion leftWingTargetRotation = Quaternion.Euler(OppositeWingRotation(wingFlapEndRotation));
 
-            leftWingRotation = leftWingFlapEndTarget.rotation;
-            rightWingRotation = rightWingFlapEndTarget.rotation;
-        }
-        
+        rightWingRotation = Quaternion.Slerp(rightWingStartRotation, rightWingTargetRotation, lerpPercent);
+        leftWingRotation = Quaternion.Slerp(leftWingStartRotation, leftWingTargetRotation, lerpPercent);
+
+        headYOffset = Mathf.Lerp(headYOffset, -2f, lerpPercent);
     }
 
-    private void AssertReferences()
-    {
-        Assert.IsNotNull(leftWingIKConstraint, "The left wing IK constraint has not been assigned");
-        Assert.IsNotNull(rightWingIKConstraint, "The right wing IK constraint has not been assigned");
-
-        Assert.IsNotNull(leftWingIdleTarget, "The left wing idle target has not been assigned");
-        Assert.IsNotNull(rightWingIdleTarget, "The right wing idle target has not been assigned");
-        Assert.IsNotNull(leftWingFlapStartTarget, "The left wing flap start target has not been assigned");
-        Assert.IsNotNull(rightWingFlapStartTarget, "The right wing flap start target has not been assigned");
-        Assert.IsNotNull(leftWingFlapEndTarget, "The left wing flap end target has not been assigned");
-        Assert.IsNotNull(rightWingFlapEndTarget, "The right wing flap end target has not been assigned");
-        Assert.IsNotNull(wingSpreadRig, "The wing spread rig has not been assigned");
-    }
+    private Vector3 OppositeWingRotation(Vector3 mainWingRotation) => new Vector3(mainWingRotation.x, -mainWingRotation.y, -mainWingRotation.z);
 
     private void FixedUpdate()
     {
@@ -135,14 +114,11 @@ public class PlayerProceduralAnimation : MonoBehaviour
 
     private void MoveWingsToTarget()
     {
-        leftWingIKConstraint.data.target.position = Vector3.Lerp(leftWingIKConstraint.data.target.position, currentLeftWingTarget.position, Time.deltaTime * wingLerpSpeed);
-        rightWingIKConstraint.data.target.position = Vector3.Lerp(rightWingIKConstraint.data.target.position, currentRightWingTarget.position, Time.deltaTime * wingLerpSpeed);
+        Quaternion rightWingDiveRotation = Quaternion.Euler(wingDiveRotation);
+        Quaternion leftWingDiveRotation = Quaternion.Euler(OppositeWingRotation(wingDiveRotation));
 
-
-        currentLeftWingTarget.rotation = Quaternion.RotateTowards(currentLeftWingTarget.rotation, leftWingRotation, wingRotateSpeed * Time.deltaTime);
-        currentRightWingTarget.rotation = Quaternion.RotateTowards(currentRightWingTarget.rotation, rightWingRotation, wingRotateSpeed * Time.deltaTime);
-        leftWingIKConstraint.data.target.rotation = currentLeftWingTarget.rotation;
-        rightWingIKConstraint.data.target.rotation = currentRightWingTarget.rotation;
+        rightWingRoot.localRotation = Quaternion.Slerp(rightWingRotation, rightWingDiveRotation, WingSpreadWeight);
+        leftWingRoot.localRotation = Quaternion.Slerp(leftWingRotation, leftWingDiveRotation, WingSpreadWeight);
     }
 
     private void ConstrainLeg(DampedTransform legToConstrain)
@@ -161,5 +137,13 @@ public class PlayerProceduralAnimation : MonoBehaviour
             legToConstrain.data.constrainedObject.localPosition = newPosition;
         }
         
+    }
+
+    public void MoveTail(ProceduralTail.Directions dir)
+    {
+        if (TryGetComponent<ProceduralTail>(out ProceduralTail tail))
+        {
+            tail.WhipTail(dir);
+        }
     }
 }

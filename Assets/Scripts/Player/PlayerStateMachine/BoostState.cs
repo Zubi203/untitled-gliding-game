@@ -2,10 +2,7 @@ using UnityEngine;
 
 public class BoostState : FlightState
 {
-    private float minDuration;
-    private float flapDuration = 0.3f;
-    private float wingFlapWeight = 1f;
-    private float wingSpreadSpeed = 5f;
+    private float flapDuration = 0.5f;
     private float roll, tiltLerpValue;
 
     
@@ -21,11 +18,6 @@ public class BoostState : FlightState
 
         //GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents)); 
         //globalEvents.ShakeCamera.Invoke(3f, 0.5f);
-
-        float fps = 1f / Time.unscaledDeltaTime;
-        float energyConsumedPerFrame = playerData.EnergyConsumptionRate * Time.unscaledDeltaTime;
-        float energyConsumedPerSecond = fps * energyConsumedPerFrame;
-        minDuration = playerData.minEnergyConsumed / energyConsumedPerSecond;
     }
     public override void ExitState()
     {
@@ -130,27 +122,24 @@ public class BoostState : FlightState
 
     private void FlapWings()
     {
-        float flapStartPercent = 0.7f;
-        float flapEndPercent = 0.9f;
+        float flapStartPercent = 0.6f;
 
         float flapTimeElapsed = localTime % flapDuration;
         float lerpPercent = flapTimeElapsed / flapDuration;
+
+        Context.PlayerAnimation.WingSpreadWeight = Mathf.Lerp(Context.PlayerAnimation.WingSpreadWeight, 0.0f, Time.deltaTime * 10f);
 
         if (lerpPercent < flapStartPercent)
         {
             float newLerpPercent = lerpPercent / flapStartPercent;
             Context.PlayerAnimation.WingsToFlapStart(newLerpPercent);
-        }
-        else if(lerpPercent < flapEndPercent)
-        {
-            float newLerpPercent = (lerpPercent - flapStartPercent) / (flapEndPercent - flapStartPercent);
-            Context.PlayerAnimation.WingsToFlapEnd(newLerpPercent);
+            Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Up);
         }
         else
         {
-            Context.PlayerAnimation.WingsToIdle();
+            float newLerpPercent = (lerpPercent - flapStartPercent) / (1.0f - flapStartPercent);
+            Context.PlayerAnimation.WingsToFlapEnd(newLerpPercent);
+            Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Down);
         }
-        
-        Context.PlayerAnimation.WingSpreadRig.weight = Mathf.Lerp(Context.PlayerAnimation.WingSpreadRig.weight, wingFlapWeight, wingSpreadSpeed * Time.deltaTime);
     }
 }
