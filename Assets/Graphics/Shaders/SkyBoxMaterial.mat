@@ -45,7 +45,7 @@ Material:
     - _ZenithBlend: 2
     m_Colors:
     - _CloudColor: {r: 1, g: 1, b: 1, a: 1}
-    - _SkyColor: {r: 1, g: 0.9875618, b: 0.8935633, a: 1}
+    - _SkyColor: {r: 1, g: 0.963171, b: 0.89759636, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &6236028859350770601

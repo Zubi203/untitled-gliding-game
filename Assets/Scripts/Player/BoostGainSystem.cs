@@ -1,8 +1,18 @@
 using System.Collections.Generic;
+using PooledAudioSystem;
 using UnityEngine;
 
 public class BoostGainSystem : MonoBehaviour
 {
+    private static readonly Vector3[] rayDirections = new Vector3[]
+    {
+        Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward, Vector3.back,
+        new Vector3(1, 1, 1).normalized, new Vector3(-1, 1, 1).normalized,
+        new Vector3(1, -1, 1).normalized, new Vector3(-1, -1, 1).normalized,
+        new Vector3(1, 1, -1).normalized, new Vector3(-1, 1, -1).normalized,
+        new Vector3(1, -1, -1).normalized, new Vector3(-1, -1, -1).normalized
+    };
+
     enum WallDirections
     {
         Left,
@@ -24,8 +34,6 @@ public class BoostGainSystem : MonoBehaviour
     [Header("Graze")]
     [SerializeField] private LayerMask wallMask = 8;
     [SerializeField] private float wallDetectionRange = 40;
-    [SerializeField] private float grazeGainDoubleDuration = 1f;
-    [SerializeField] private float grazeMultiplierBufferDuration = 0.3f;
 
     [Header("Combo")]
     [SerializeField] private Dictionary<BoostGainTiers, int> comboThresholds = new Dictionary<BoostGainTiers, int>
@@ -47,6 +55,25 @@ public class BoostGainSystem : MonoBehaviour
         {BoostGainTiers.Perfect, "Perfect!"},
     };
     [SerializeField] private float comboBufferDuration = 0.3f;
+
+    [Header("Camera Shake")]
+    [SerializeField] private float maxShakeIntensity = 2f;
+    [SerializeField] private float shakeLerpSpeed = 30f;
+    [SerializeField] private float maxPlayerSpeed = 500f;
+    [SerializeField] private AnimationCurve shakeCurve;
+    private GlobalEvents globalEvents;
+    private float shakeMagnitude = 0;
+
+    [Header("Sound Effects")]
+    [SerializeField] private float minPitch = 1f;
+    [SerializeField] private float maxPitch = 2f;
+    [SerializeField] private int pitchSteps = 10;
+    [SerializeField] private float soundInterval = 0.1f;
+    [SerializeField] private float climbingPitchResetDuration = 0.5f;
+    private float soundIntervalTimer, climbingPitchResetTimer, currentPitch;
+    private AudioManager audioManager => ServiceLocator.Instance.GetService<AudioManager>();
+    private SoundData soundData;
+
     private Collider[] collidersInRange;
     private PlayerData playerData;
     private bool isGrazingWall = false;
@@ -65,17 +92,49 @@ public class BoostGainSystem : MonoBehaviour
 
     void Start()
     {
+        globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents));
         playerData = Resources.Load<PlayerData>(nameof(PlayerData));
+        soundData = Resources.Load<SoundData>(nameof(SoundData));
         playerData.ResetEnergy();
     }
 
     void FixedUpdate()
     {
-        collidersInRange = Physics.OverlapSphere(transform.position, wallDetectionRange, wallMask);
+        collidersInRange = Physics.OverlapSphere(transform.position, wallDetectionRange, wallMask, QueryTriggerInteraction.Ignore);
 
         CheckForCombo();
 
         OnGrazeWall();
+        
+        PersistentCameraShake();
+    }
+
+    void Update()
+    {
+        TryPlaySound();
+    }
+
+    private void PersistentCameraShake()
+    {
+        if (globalEvents == null) return;
+
+        if (collidersInRange.Length == 0)
+        {
+            shakeMagnitude = Mathf.Lerp(shakeMagnitude, 0f, Time.deltaTime * shakeLerpSpeed);
+            globalEvents.ShakeCameraPersistent?.Invoke(0f);
+            return;
+        }
+
+        float closestWallDist = CheckDistanceToClosestWall();
+        float wallProximityPercent = 1f - (closestWallDist / wallDetectionRange);
+        float shakeSpeedMultiplier = 1f;
+        if (TryGetComponent(out Rigidbody rb))
+        {
+            shakeSpeedMultiplier = rb.linearVelocity.magnitude / maxPlayerSpeed;
+        }
+        float shakeMagnitudeTarget = shakeCurve.Evaluate(wallProximityPercent) * maxShakeIntensity * shakeSpeedMultiplier;
+        shakeMagnitude = Mathf.Lerp(shakeMagnitude, shakeMagnitudeTarget, Time.deltaTime * shakeLerpSpeed);
+        globalEvents.ShakeCameraPersistent?.Invoke(shakeMagnitude);
     }
 
     private void CheckForCombo()
@@ -136,7 +195,52 @@ public class BoostGainSystem : MonoBehaviour
     {
         if (collidersInRange.Length == 0) return;
 
-        playerData.GainEnergy();
+        float closestDist = CheckDistanceToClosestWall();
+        if (closestDist < wallDetectionRange / 2)
+        {
+            playerData.GainEnergy(2);
+        }
+        else
+        {
+            playerData.GainEnergy();
+        }
+        
+    }
+
+    private void TryPlaySound()
+    {
+        if (climbingPitchResetTimer > 0)
+        {
+            climbingPitchResetTimer -= Time.deltaTime;
+        }
+
+        if (playerData.CurrentEnergy >= playerData.MaxEnergy) return;
+        if (collidersInRange.Length == 0) return;
+        if (audioManager == null || soundData == null) return;
+
+        if (soundIntervalTimer > 0f)
+        {
+            soundIntervalTimer -= Time.deltaTime;
+            return;
+        }
+        soundIntervalTimer = soundInterval;
+
+        if (climbingPitchResetTimer > 0)
+        {
+            float pitchStep = (maxPitch - minPitch) / pitchSteps;
+            currentPitch = Mathf.Clamp(currentPitch + pitchStep, minPitch, maxPitch);
+            climbingPitchResetTimer -= Time.deltaTime;
+        }
+        else
+        {
+            currentPitch = minPitch;
+        }
+
+        audioManager.CreateSound(soundData.BoostGain)
+                    .WithCustomPitch(currentPitch)
+                    .WithPosition(transform.position)
+                    .Play();
+        climbingPitchResetTimer = climbingPitchResetDuration;
     }
 
     private int CheckNumberOfNearbyWalls()
@@ -154,22 +258,16 @@ public class BoostGainSystem : MonoBehaviour
 
     private float CheckDistanceToClosestWall()
     {
-        if (collidersInRange.Length <= 0) return wallDetectionRange;
+        float closestDist = wallDetectionRange;
 
-        closestPoints.Clear();
-        foreach (Collider wall in collidersInRange)
+        foreach (Vector3 dir in rayDirections)
         {
-            if (wall == null) continue;
-            closestPoints.Add(wall.ClosestPoint(transform.position));
-        }
-
-        float closestDist = Mathf.Infinity;
-        foreach (Vector3 point in closestPoints)
-        {
-            float dist = Vector3.Distance(transform.position, point);
-            if (dist < closestDist)
+            if (Physics.Raycast(transform.position, dir, out RaycastHit hit, wallDetectionRange, wallMask, QueryTriggerInteraction.Ignore))
             {
-                closestDist = dist;
+                if (hit.distance < closestDist)
+                {
+                    closestDist = hit.distance;
+                }
             }
         }
 

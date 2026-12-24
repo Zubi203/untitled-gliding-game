@@ -1,0 +1,21 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "SoundData", menuName = "Scriptable Objects/SoundData")]
+public class SoundData : ScriptableObject
+{
+    [Header("Player")]
+    public AudioClip Flap;
+    public AudioClip BoostBoom;
+    public AudioClip BoostGain;
+
+    [Header("Environment")]
+    public AudioClip AirWoosh;
+
+    [Header("UI")]
+    public AudioClip ButtonHover;
+    public AudioClip ButtonPress;
+    public AudioClip ComboLow;
+    public AudioClip ComboMedium;
+    public AudioClip ComboHigh;
+
+}

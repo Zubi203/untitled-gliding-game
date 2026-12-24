@@ -1,10 +1,13 @@
+using PooledAudioSystem;
 using UnityEngine;
 
 public class BoostState : FlightState
 {
     private float flapDuration = 0.5f;
     private float roll, tiltLerpValue;
-
+    private AudioManager audioManager => ServiceLocator.Instance.GetService<AudioManager>();
+    private SoundData soundData => Resources.Load<SoundData>(nameof(SoundData));
+    private bool flapSoundPlayed = true;
     
     public BoostState(FlightStateMachineContext context, FlightStateMachine.EFlightState stateKey) : base(context , stateKey)
     {
@@ -16,8 +19,16 @@ public class BoostState : FlightState
         base.EnterState();
         Context.PlayerVFX.EnergyReleasedEffect();
 
-        //GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents)); 
-        //globalEvents.ShakeCamera.Invoke(3f, 0.5f);
+        GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents)); 
+        globalEvents.ShakeCamera?.Invoke(2f, 0.5f);
+
+        if(audioManager != null && soundData != null)
+        {
+            audioManager.CreateSound(soundData.BoostBoom)
+                        .WithRandomPitch()
+                        .WithPosition(Context.PlayerTransform.position)
+                        .Play();
+        }
     }
     public override void ExitState()
     {
@@ -70,6 +81,7 @@ public class BoostState : FlightState
         }
         currentSpeed += Context.BoostAcceleration * boostAccelerationMultiplier * Time.fixedDeltaTime;
         if (currentSpeed > Context.CurrentSpeedCap) Context.CurrentSpeedCap = currentSpeed;
+        Context.CurrentSpeedCap = Mathf.Clamp(Context.CurrentSpeedCap, Context.MaxSpeed, Context.BoostedMaxSpeed);
 
 
         currentSpeed = Mathf.Clamp(currentSpeed, 1f, Context.CurrentSpeedCap);
@@ -131,12 +143,27 @@ public class BoostState : FlightState
 
         if (lerpPercent < flapStartPercent)
         {
+            flapSoundPlayed = false;
+
             float newLerpPercent = lerpPercent / flapStartPercent;
             Context.PlayerAnimation.WingsToFlapStart(newLerpPercent);
             Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Up);
         }
         else
         {
+            if(!flapSoundPlayed && lerpPercent > 0.7f)
+            {
+                if(audioManager != null && soundData != null)
+                {
+                    audioManager.CreateSound(soundData.Flap)
+                                .WithCustomVolume(0.5f)
+                                .WithRandomPitch(0.1f)
+                                .WithPosition(Context.PlayerTransform.position)
+                                .Play();
+                }
+                flapSoundPlayed = true;
+            }
+
             float newLerpPercent = (lerpPercent - flapStartPercent) / (1.0f - flapStartPercent);
             Context.PlayerAnimation.WingsToFlapEnd(newLerpPercent);
             Context.PlayerAnimation.MoveTail(ProceduralTail.Directions.Down);

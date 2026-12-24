@@ -47,6 +47,8 @@ public class DestroyOnCrash : MonoBehaviour
         {
             rb.isKinematic = true;
         }
+
+        Resources.Load<GlobalEvents>(nameof(GlobalEvents)).ShakeCameraPersistent?.Invoke(0f);
         
         StartCoroutine(ReloadCurrentScene());
     }
