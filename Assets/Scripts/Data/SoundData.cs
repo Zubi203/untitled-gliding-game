@@ -7,6 +7,8 @@ public class SoundData : ScriptableObject
     public AudioClip Flap;
     public AudioClip BoostBoom;
     public AudioClip BoostGain;
+    public AudioClip BoostReady;
+    public AudioClip Crash;
 
     [Header("Environment")]
     public AudioClip AirWoosh;

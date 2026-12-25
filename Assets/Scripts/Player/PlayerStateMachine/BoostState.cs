@@ -32,7 +32,15 @@ public class BoostState : FlightState
     }
     public override void ExitState()
     {
-        Context.PlayerVFX.EnergyExhaustedEffect();
+        if(playerData.CurrentEnergy >= playerData.minEnergyConsumed)
+        {
+            Context.PlayerVFX.EnergyChargedEffect();
+        }
+        else
+        {
+            Context.PlayerVFX.EnergyExhaustedEffect();
+        }
+        
     }
     public override void UpdateState()
     {

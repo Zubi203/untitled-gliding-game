@@ -15,9 +15,11 @@ MonoBehaviour:
   Flap: {fileID: 8300000, guid: 3a2e0d54840875f4d84eaa49bd906386, type: 3}
   BoostBoom: {fileID: 8300000, guid: c9bd46b4483c118439617a90a49d11be, type: 3}
   BoostGain: {fileID: 8300000, guid: b440a63ca5405d443ac54fe778741757, type: 3}
+  BoostReady: {fileID: 8300000, guid: 183043a9296d08e4fb92c0e96899059d, type: 3}
+  Crash: {fileID: 8300000, guid: e34f5df7d37d00f4cae2351b97e367ac, type: 3}
   AirWoosh: {fileID: 8300000, guid: 65e946f8fe653324d850f2eef1f5c0d5, type: 3}
   ButtonHover: {fileID: 0}
   ButtonPress: {fileID: 0}
-  ComboLow: {fileID: 0}
-  ComboMedium: {fileID: 0}
-  ComboHigh: {fileID: 0}
+  ComboLow: {fileID: 8300000, guid: 69d04a0400a4c734794db5dd4800a216, type: 3}
+  ComboMedium: {fileID: 8300000, guid: 65306b0feb35be146ba01960243bb44c, type: 3}
+  ComboHigh: {fileID: 8300000, guid: 24a4453fe8b721c48bf15fc11e3b1a91, type: 3}

@@ -17,6 +17,7 @@ public class ObsidianTowersMapGenerator : MapGenerator
 
     [Header("Towers")]
     [SerializeField] private float towerDensityResolution = 0.05f;
+    [SerializeField] private float rocksResolution = 0.08f;
 
     [Header("Tunnels")]
     [SerializeField] private float tunnelResolution = 0.1f;
@@ -47,6 +48,7 @@ public class ObsidianTowersMapGenerator : MapGenerator
             baseMaxHeight = RandomizerUtillity.RandomizeFloat(baseHeight, 0.05f, seed),
             totalTerraceSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 3, seed),
             tunnelRes = RandomizerUtillity.RandomizeFloat(tunnelResolution, 0.02f, seed),
+            rocksDensityRes = RandomizerUtillity.RandomizeFloat(rocksResolution, 0.02f, seed),
             baseNoiseRes = RandomizerUtillity.RandomizeFloat(baseNoiseResolution, 0.01f, seed),
             towerDensityRes = RandomizerUtillity.RandomizeFloat(towerDensityResolution, 0.02f, seed),
             tunnelClusterRes = RandomizerUtillity.RandomizeFloat(tunnelClusterResolution, 0.02f, seed),
@@ -82,6 +84,7 @@ public struct GenerateTowersJob: IJobParallelFor
     public int Height;
     public float baseNoiseRes;
     public float towerDensityRes;
+    public float rocksDensityRes;
     public float tunnelRes;
     public float tunnelClusterRes;
     public int totalTerraceSteps;
@@ -115,6 +118,18 @@ public struct GenerateTowersJob: IJobParallelFor
         towerGapMap = (towerGapMap > 0.2f) ? 1f : 0f;
         towerMap *= towerGapMap;
         if (towerMap > 0f)
+        {
+            heightMap[index] = true;
+        }
+
+        //Create Floating Rocks
+        float2 RocksMapRaw = noise.cellular(new float3(x, 0f, z) * rocksDensityRes + RandomizerUtillity.GetRandomOffset3D(randomSeed));
+        float rocksMap = RocksMapRaw.y * RocksMapRaw.x;
+        float rocksGapMap = RocksMapRaw.y - RocksMapRaw.x;
+        rocksGapMap = (heightMapRaw < 0.3f) ? 0f : rocksGapMap;
+        rocksGapMap = (rocksGapMap > 0.15f) ? 1f : 0f;
+        rocksMap *= rocksGapMap;
+        if (rocksMap > 0 && heightPercent < 0.6f)
         {
             heightMap[index] = true;
         }

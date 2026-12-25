@@ -1,3 +1,5 @@
+using System;
+using PooledAudioSystem;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -9,25 +11,44 @@ public class PlayerVisualEffects : MonoBehaviour
     [SerializeField] private ParticleSystem distortionEffect;
     [SerializeField] private ParticleSystem speedLinesEffect;
     [SerializeField] private Material auraMaterial;
-    private float auraTargetAlpha = 0f, auraCurrentAlpha;
+    [SerializeField] private float minFresnel = 0.5f;
+    [SerializeField] private float maxFresnel = 10f;
+    private float auraTargetAlpha = 0f, auraCurrentAlpha, currentFresnelIntensity, targetFresnelIntensity;
+
+    private AudioManager audioManager => ServiceLocator.Instance.GetService<AudioManager>();
+    private SoundData soundData;
 
 
     void Start()
     {
         ResetEffects();
+        soundData = Resources.Load<SoundData>(nameof(SoundData));
     }
 
     //plays when boost ability is available
     public void EnergyChargedEffect()
     {
-        SetFresnel(true);
+        auraTargetAlpha = 0f;
+        if (speedLinesEffect != null) speedLinesEffect.Stop();
+
+        targetFresnelIntensity = (minFresnel + maxFresnel) / 2;
         if (flameBurstParticles != null) flameBurstParticles.Play();
         if (flameParticles != null) flameParticles.Play();
+
+        if (audioManager != null && soundData != null)
+        {
+            audioManager.CreateSound(soundData.BoostReady)
+                        .WithCustomPitch(0.7f)
+                        .WithCustomVolume(0.5f)
+                        .WithPosition(transform.position)
+                        .Play();
+        }
     }
 
     //plays when boost is activated
     public void EnergyReleasedEffect()
     {
+        targetFresnelIntensity = minFresnel;
         if (flameParticles != null) flameParticles.Stop();
         if (distortionEffect != null) distortionEffect.Play();
         // emit large flame particle burst/sonic boom
@@ -39,6 +60,7 @@ public class PlayerVisualEffects : MonoBehaviour
     //plays when boost activation ends
     public void EnergyExhaustedEffect()
     {
+        targetFresnelIntensity = maxFresnel;
         if (flameParticles != null) flameParticles.Stop();
         if (speedLinesEffect != null) speedLinesEffect.Stop();
         SetFresnel(false);
@@ -47,6 +69,7 @@ public class PlayerVisualEffects : MonoBehaviour
 
     public void ResetEffects()
     {
+        currentFresnelIntensity = maxFresnel;
         if (flameParticles != null) flameParticles.Stop();
         SetFresnel(false);
         auraTargetAlpha = 0f;
@@ -59,11 +82,38 @@ public class PlayerVisualEffects : MonoBehaviour
         playerMaterial.SetFloat("_FresnelActive", value);
     }
 
+    private void OnDestroy()
+    {
+        ResetEffects();
+    }
+
     private void Update()
+    {
+        AdjustWindAura();
+        AdjustFresnel();
+    }
+
+    private void AdjustWindAura()
     {
         if (auraMaterial == null) return;
 
         auraCurrentAlpha = Mathf.Lerp(auraCurrentAlpha, auraTargetAlpha, Time.deltaTime * 10f);
         auraMaterial.SetFloat("_Visibility", auraCurrentAlpha);
+    }
+
+    private void AdjustFresnel()
+    {
+        if (playerMaterial == null) return;
+
+        currentFresnelIntensity = Mathf.Lerp(currentFresnelIntensity, targetFresnelIntensity, Time.deltaTime * 20f);
+        if (Mathf.Abs(maxFresnel - currentFresnelIntensity) < 0.1f)
+        {
+            SetFresnel(false);
+        }
+        else
+        {
+            SetFresnel(true);
+        }
+        playerMaterial.SetFloat("_FresnelPower", currentFresnelIntensity);
     }
 }

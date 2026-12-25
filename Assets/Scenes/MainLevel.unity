@@ -419,7 +419,7 @@ MonoBehaviour:
   noiseResolution: 0.1
   mountainResolution: 0.03
   mountainHeightMultiplier: 1
-  caveResolution: 0.12
+  caveResolution: 0.1
   caveDensityCurveX:
     serializedVersion: 2
     m_Curve:
@@ -468,26 +468,26 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0.13005628
       value: 0.9981681
-      inSlope: 0.007990634
-      outSlope: 0.007990634
+      inSlope: 0.012893632
+      outSlope: 0.012893632
       tangentMode: 0
       weightedMode: 0
       inWeight: 1
-      outWeight: 0.33333334
+      outWeight: 0.44491604
     - serializedVersion: 3
-      time: 0.7367399
-      value: -0.0010146955
-      inSlope: -0.017571677
-      outSlope: -0.017571677
+      time: 0.75007534
+      value: 0.002790408
+      inSlope: -0.014787095
+      outSlope: -0.014787095
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.33333334
+      inWeight: 0.495084
       outWeight: 1
     - serializedVersion: 3
       time: 1.0100186
       value: 0.004764557
-      inSlope: 0.021147832
-      outSlope: 0.021147832
+      inSlope: 0.0075945384
+      outSlope: 0.0075945384
       tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
@@ -495,6 +495,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  terraceSteps: 15
 --- !u!114 &71067522
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -514,6 +515,7 @@ MonoBehaviour:
   baseHeight: 0.3
   baseNoiseResolution: 0.05
   towerDensityResolution: 0.1
+  rocksResolution: 0.08
   tunnelResolution: 0.1
   tunnelClusterResolution: 0.1
   tunnelDensityCurveY:
@@ -3349,7 +3351,7 @@ GameObject:
   - component: {fileID: 465381435}
   - component: {fileID: 465381434}
   - component: {fileID: 465381433}
-  m_Layer: 0
+  m_Layer: 14
   m_Name: LevelBounds
   m_TagString: Untagged
   m_Icon: {fileID: 0}

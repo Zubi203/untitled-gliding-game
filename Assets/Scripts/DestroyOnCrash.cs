@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using UnityEngine.SceneManagement;
 using SaveAndLoadSystem;
+using PooledAudioSystem;
 
 [RequireComponent(typeof(Collider))]
 public class DestroyOnCrash : MonoBehaviour
@@ -11,10 +12,13 @@ public class DestroyOnCrash : MonoBehaviour
     [SerializeField] private GameObject[] playerVisuals;
     [SerializeField] private ParticleSystem deathParticles;
     private bool isReloadingScene;
+    private AudioManager audioManager => ServiceLocator.Instance.GetService<AudioManager>();
+    private SoundData soundData;
 
     void Awake()
     {
         isReloadingScene = false;
+        soundData = Resources.Load<SoundData>(nameof(SoundData));
     }
 
     void OnCollisionEnter(Collision collision)
@@ -30,6 +34,15 @@ public class DestroyOnCrash : MonoBehaviour
         if (deathParticles != null)
         {
             deathParticles.Play();
+        }
+
+        if (audioManager != null && soundData != null)
+        {
+            audioManager.CreateSound(soundData.Crash)
+                        .WithCustomVolume(0.6f)
+                        .WithCustomPitch(0.5f)
+                        .WithPosition(transform.position)
+                        .Play();
         }
 
         //screen shake

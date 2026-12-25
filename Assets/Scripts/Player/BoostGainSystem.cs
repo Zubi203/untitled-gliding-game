@@ -111,7 +111,7 @@ public class BoostGainSystem : MonoBehaviour
 
     void Update()
     {
-        TryPlaySound();
+        TryPlayGainSound();
     }
 
     private void PersistentCameraShake()
@@ -137,6 +137,36 @@ public class BoostGainSystem : MonoBehaviour
         globalEvents.ShakeCameraPersistent?.Invoke(shakeMagnitude);
     }
 
+    private void EmitComboSound(BoostGainTiers comboTier)
+    {
+        if (audioManager == null || soundData == null) return;
+
+        switch (comboTier)
+        {
+            case BoostGainTiers.Nice:
+                audioManager.CreateSound(soundData.ComboLow)
+                            .WithCustomPitch(0.6f)
+                            .WithCustomVolume(0.2f)
+                            .WithPosition(transform.position)
+                            .Play();
+                break;
+            case BoostGainTiers.Great:
+                audioManager.CreateSound(soundData.ComboMedium)
+                            .WithCustomPitch(0.6f)
+                            .WithCustomVolume(0.2f)
+                            .WithPosition(transform.position)
+                            .Play();
+                break;
+            case BoostGainTiers.Perfect:
+                audioManager.CreateSound(soundData.ComboHigh)
+                            .WithCustomPitch(0.6f)
+                            .WithCustomVolume(0.2f)
+                            .WithPosition(transform.position)
+                            .Play();
+                break;
+        }
+    }
+
     private void CheckForCombo()
     {
         isBufferActive = comboBufferTimer > 0f;
@@ -155,6 +185,7 @@ public class BoostGainSystem : MonoBehaviour
             {
                 comboTier = BoostGainTiers.Perfect;
             }
+            EmitComboSound(comboTier);
             float boostGainPercent = boostGainAmounts[comboTier];
             playerData.GainEnergyPercent(boostGainPercent);
             Resources.Load<GlobalEvents>(nameof(GlobalEvents)).BoostComboActivated?.Invoke(comboMessages[comboTier]);
@@ -207,7 +238,7 @@ public class BoostGainSystem : MonoBehaviour
         
     }
 
-    private void TryPlaySound()
+    private void TryPlayGainSound()
     {
         if (climbingPitchResetTimer > 0)
         {
@@ -238,6 +269,7 @@ public class BoostGainSystem : MonoBehaviour
 
         audioManager.CreateSound(soundData.BoostGain)
                     .WithCustomPitch(currentPitch)
+                    .WithCustomVolume(0.6f)
                     .WithPosition(transform.position)
                     .Play();
         climbingPitchResetTimer = climbingPitchResetDuration;

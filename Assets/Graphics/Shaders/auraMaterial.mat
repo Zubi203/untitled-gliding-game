@@ -58,7 +58,7 @@ Material:
     - _QueueControl: 1
     - _QueueOffset: 0
     - _ScrollSpeed: -2
-    - _Visibility: 7.3391784e-32
+    - _Visibility: 0
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

@@ -16,6 +16,7 @@ public class MountainMapGenerator : MapGenerator
     [SerializeField] private float caveResolution = 0.1f;
     [SerializeField] private AnimationCurve caveDensityCurveX;
     [SerializeField] private AnimationCurve caveDensityCurveY;
+    [SerializeField] private int terraceSteps = 17;
     private MarchingCubes marchingCubes;
 
     public override void GenerateMap(uint seed)
@@ -26,9 +27,11 @@ public class MountainMapGenerator : MapGenerator
         int h = height + 1;
         int d = depth + 1;
         int totalVoxels = w * h * d;
+        int totalColumns = w * d;
         int curveResolution = 256;
 
         NativeArray<bool> heightMapRaw = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
+        NativeArray<bool> heightMapTerraced = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<bool> heightMapCleaned = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
         NativeArray<float> caveDensityCurveXBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveX, curveResolution);
         NativeArray<float> caveDensityCurveYBaked = ArrayUtility.BakeCurveToNativeArray(caveDensityCurveY, curveResolution);
@@ -48,12 +51,22 @@ public class MountainMapGenerator : MapGenerator
         };
         terrainJob.Schedule(totalVoxels, 64).Complete();
 
+        TerraceTerrainJob terraceJob = new TerraceTerrainJob
+        {
+            Width = w,
+            Height = h,
+            totalSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 5, seed),
+            inputMap = terrainJob.heightMap,
+            outputMap = heightMapTerraced
+        };
+        terraceJob.Schedule(totalColumns, 64).Complete();
+
         MapCleanupJob cleanupJob = new MapCleanupJob
         {
             Height = h,
             Width = w,
             Depth = d,
-            inputHeights = terrainJob.heightMap,
+            inputHeights = terraceJob.outputMap,
             outputHeights = heightMapCleaned
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
@@ -61,6 +74,7 @@ public class MountainMapGenerator : MapGenerator
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
 
         heightMapRaw.Dispose();
+        heightMapTerraced.Dispose();
         caveDensityCurveXBaked.Dispose();
         caveDensityCurveYBaked.Dispose();
 
@@ -118,7 +132,7 @@ public struct GenerateMountainsJob: IJobParallelFor
         currentCaveHeight *= SampleNativeArrayCurve(caveDensityCurveXSamples, (float)x / (float)(Width - 1));
         currentCaveHeight *= SampleNativeArrayCurve(caveDensityCurveYSamples, (float)y / (float)(Height - 1));
         currentCaveHeight = (int)math.round(currentCaveHeight);
-        if (heightMap[index] && currentCaveHeight > 0.5f)
+        if (heightMap[index] && currentCaveHeight > 0.3f)
         {
             heightMap[index] = false;
         }
