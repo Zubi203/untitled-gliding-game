@@ -1,8 +1,14 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 [CreateAssetMenu(fileName = "SoundData", menuName = "Scriptable Objects/SoundData")]
 public class SoundData : ScriptableObject
 {
+    [Header("Mixer Groups")]
+    public AudioMixerGroup SoundEffectsMixer;
+    public AudioMixerGroup ScoreSoundsMixer;
+    public AudioMixerGroup UIMixer;
+
     [Header("Player")]
     public AudioClip Flap;
     public AudioClip BoostBoom;

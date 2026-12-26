@@ -23690,12 +23690,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   wallTag: Wall
-  sceneReloadDelay: 2
+  sceneReloadDelay: 0
   playerVisuals:
   - {fileID: 2697035676745780596}
   - {fileID: 5804734268403144248}
   - {fileID: 1208988883988892315}
   - {fileID: 8399911339014477425}
+  scriptsToDisable:
+  - {fileID: 8389790411407387177}
   deathParticles: {fileID: 5063654227217389564}
 --- !u!114 &8680621266058039951
 MonoBehaviour:
@@ -23713,9 +23715,7 @@ MonoBehaviour:
   postProcessing: {fileID: 290068808040212560}
   minCameraFOV: 50
   maxCameraFOV: 90
-  minCameraZOffset: -4
-  maxCameraZOffset: -4
-  FOVLerpSpeed: 4
+  FOVLerpSpeed: 10
   minChromaticAbberationIntensity: 0
   maxChromaticAbberationIntensity: 0.7
   minDepthOfFieldAperture: 8
@@ -23808,20 +23808,20 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 0.21288987
-      outSlope: 0.21288987
+      inSlope: 0.6120835
+      outSlope: 0.6120835
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.3542232
+      outWeight: 0.23921566
     - serializedVersion: 3
       time: 0.7366638
       value: 0.80019
-      inSlope: 3.4253516
-      outSlope: 3.4253516
+      inSlope: 1.9072796
+      outSlope: 1.9072796
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.054186556
+      inWeight: 0.061538607
       outWeight: 0
     - serializedVersion: 3
       time: 1.0166626
@@ -23906,7 +23906,7 @@ MonoBehaviour:
   minSpeed: 50
   maxSpeed: 300
   boostedMaxSpeed: 500
-  gravityAcceleration: 20
+  gravityAcceleration: 30
   playerRigidbody: {fileID: 4990389074266035065}
   inputHandler: {fileID: 7343187318014395313}
   flightJuice: {fileID: 8680621266058039951}
@@ -23971,22 +23971,22 @@ MonoBehaviour:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
+      time: 0.0066652466
+      value: -0.0038167438
+      inSlope: 2.045804
+      outSlope: 2.045804
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
+      outWeight: 0.060404032
     - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 0
-      outSlope: 0
+      inSlope: 0.3952281
+      outSlope: 0.3952281
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.21666664
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
@@ -24020,15 +24020,24 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 2.6128957
-      outSlope: 2.6128957
+      inSlope: 3.9010468
+      outSlope: 3.9010468
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.04333334
+      outWeight: 0.030000003
     - serializedVersion: 3
-      time: 1
+      time: 0.80667114
       value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.0166667
+      value: 1.0019029
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -24039,10 +24048,48 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   resetCountdownDuration: 5
-  maxVignetteIntensity: 0.7
-  maxOverlayTransparency: 1
-  maxOverlayIntensity: 3
+  maxVignetteIntensity: 0.4
+  maxOverlayTransparency: 0.5
+  maxOverlayIntensity: 1.5
   minOverlayIntensity: 0.5
+  soundFilterCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 3.9105623
+      outSlope: 3.9105623
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.054945055
+    - serializedVersion: 3
+      time: 0.6066667
+      value: 0.9866793
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.0166667
+      value: 0.998097
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  audioMixer: {fileID: 24100000, guid: 2bbe7bbbc28ac9e4080e9eb064c6b45f, type: 2}
+  minLowpassCutoffFreq: 1500
+  maxLowpassCutoffFreq: 8000
+  minLowpassResonance: 1
+  maxLowpassResonance: 3
 --- !u!1 &8845802314369641537
 GameObject:
   m_ObjectHideFlags: 0
@@ -24069,7 +24116,7 @@ Transform:
   m_GameObject: {fileID: 8845802314369641537}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 50}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

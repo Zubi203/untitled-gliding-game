@@ -16,10 +16,13 @@ public class PlayerInput : MonoBehaviour
     private InputAction moveAction, specialAction;
     private float rotationInputX, rotationInputY;
     [System.NonSerialized] public bool overrideRotationX = false;
+    private bool inputDisabled = false;
 
     void Awake()
     {
+        inputDisabled = false;
         Assert.IsNotNull(inputActions, "Input Actions Asset has not been assigned");
+        Resources.Load<GlobalEvents>(nameof(GlobalEvents)).PlayerCrashed.AddListener(OnPlayerCrashed);
     }
 
     void OnEnable()
@@ -32,6 +35,11 @@ public class PlayerInput : MonoBehaviour
         inputActions.FindActionMap("Player").Disable();
     }
 
+    private void OnPlayerCrashed()
+    {
+        inputDisabled = true;
+    }
+
     void Start()
     {
         moveAction = InputSystem.actions.FindAction("Move");
@@ -41,14 +49,16 @@ public class PlayerInput : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (inputDisabled) return;
+
         GetRotationInputX();
         GetRotationInputY();
         rotationInput = new Vector3(rotationInputX, rotationInputY, transform.eulerAngles.z);
-        //AlignRotationInputToVelocity();
     }
 
     void Update()
     {
+        if (inputDisabled) return;
         specialActionInput = specialAction.IsPressed();
     }
 
@@ -78,14 +88,5 @@ public class PlayerInput : MonoBehaviour
         if (inputX == 0) return;
 
         rotationInputY += inputX * sensitivity;
-    }
-
-    void AlignRotationInputToVelocity()
-    {
-        if (playerRigidbody == null) return;
-        if (inputY > 0f) return;
-
-        Quaternion targetRotation = Quaternion.LookRotation(rotationInput, playerRigidbody.linearVelocity);
-        rotationInput = new Vector3(targetRotation.x, rotationInput.y, rotationInput.z);
     }
 }

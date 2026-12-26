@@ -10,6 +10,7 @@ public class DestroyOnCrash : MonoBehaviour
     [SerializeField] private string wallTag = "Wall";
     [SerializeField] private float sceneReloadDelay = 1f;
     [SerializeField] private GameObject[] playerVisuals;
+    [SerializeField] private MonoBehaviour[] scriptsToDisable;
     [SerializeField] private ParticleSystem deathParticles;
     private bool isReloadingScene;
     private AudioManager audioManager => ServiceLocator.Instance.GetService<AudioManager>();
@@ -41,6 +42,7 @@ public class DestroyOnCrash : MonoBehaviour
             audioManager.CreateSound(soundData.Crash)
                         .WithCustomVolume(0.6f)
                         .WithCustomPitch(0.5f)
+                        .SetMixerGroup(soundData.SoundEffectsMixer)
                         .WithPosition(transform.position)
                         .Play();
         }
@@ -54,6 +56,11 @@ public class DestroyOnCrash : MonoBehaviour
         foreach (GameObject visual in playerVisuals)
         {
             visual.SetActive(false);
+        }
+
+        foreach (MonoBehaviour script in scriptsToDisable)
+        {
+            script.enabled = false;
         }
         
         if(TryGetComponent<Rigidbody>(out Rigidbody rb))

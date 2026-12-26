@@ -40,6 +40,7 @@ public class PlayerVisualEffects : MonoBehaviour
             audioManager.CreateSound(soundData.BoostReady)
                         .WithCustomPitch(0.7f)
                         .WithCustomVolume(0.5f)
+                        .SetMixerGroup(soundData.SoundEffectsMixer)
                         .WithPosition(transform.position)
                         .Play();
         }

@@ -10,9 +10,7 @@ public class FlightJuice : MonoBehaviour
     [Header("Camera")]
     [SerializeField] private float minCameraFOV = 45f;
     [SerializeField] private float maxCameraFOV = 80f;
-    [SerializeField] private float minCameraZOffset = -15f;
-    [SerializeField] private float maxCameraZOffset = -5f;
-    [SerializeField] private float FOVLerpSpeed = 5f;
+    [SerializeField] private float FOVLerpSpeed = 10f;
 
     [Header("Chromatic Aberration")]
     [SerializeField] private float minChromaticAbberationIntensity = 0f;
@@ -24,7 +22,7 @@ public class FlightJuice : MonoBehaviour
 
     private Camera camera;
     private Rigidbody rb;
-    private float currentCameraFOV, currentCameraOffset, currentChromaticAberration, currentDepthOfField;
+    private float currentCameraFOV, currentChromaticAberration, currentDepthOfField;
     private DepthOfField _depthOfField;
     private ChromaticAberration _chromaticAberration;
 
@@ -48,21 +46,13 @@ public class FlightJuice : MonoBehaviour
 
     void Update()
     {
-        ApplyCameraEffects();
+        AdjustCameraFOV();
         AdjustChromaticAberration();
         AdjustDepthOfField();
 
         camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, currentCameraFOV, Time.deltaTime * FOVLerpSpeed);
 
-        Vector3 targetCameraOffset = new Vector3(camera.transform.localPosition.x, camera.transform.localPosition.y, currentCameraOffset);
-        camera.transform.localPosition = Vector3.Lerp(camera.transform.localPosition, targetCameraOffset, Time.deltaTime * FOVLerpSpeed);
-    }
 
-    public void ApplyCameraEffects()
-    {
-        AdjustCameraFOV();
-        AdjustCameraPosition();
-        
     }
 
     void AdjustCameraFOV()
@@ -77,15 +67,6 @@ public class FlightJuice : MonoBehaviour
 
     }
 
-    void AdjustCameraPosition()
-    {
-        float currentSpeed = rb.linearVelocity.magnitude;
-        float currentSpeedPercent = 1f - (currentSpeed / maxPlayerSpeed);
-        float cameraOffsetRange = maxCameraZOffset - minCameraZOffset;
-        currentCameraOffset = maxCameraZOffset - (cameraOffsetRange * currentSpeedPercent);
-        
-    }
-
     void AdjustChromaticAberration()
     {
         if (_chromaticAberration == null) return;
@@ -94,6 +75,7 @@ public class FlightJuice : MonoBehaviour
         float currentSpeedPercent = currentSpeed / maxPlayerSpeed;
         float chromaticAberrationRange = maxChromaticAbberationIntensity - minChromaticAbberationIntensity;
         currentChromaticAberration = minChromaticAbberationIntensity + (chromaticAberrationRange * currentSpeedPercent);
+        currentChromaticAberration = Mathf.Clamp(currentChromaticAberration, minChromaticAbberationIntensity, maxChromaticAbberationIntensity);
         _chromaticAberration.intensity.value = currentChromaticAberration;
     }
 
@@ -105,6 +87,7 @@ public class FlightJuice : MonoBehaviour
         float currentSpeedPercent = currentSpeed / maxPlayerSpeed;
         float depthOfFieldRange = maxDepthOfFieldAperture - minDepthOfFieldAperture;
         currentDepthOfField = maxDepthOfFieldAperture - (depthOfFieldRange * currentSpeedPercent);
+        currentDepthOfField = Mathf.Clamp(currentDepthOfField, minDepthOfFieldAperture, maxDepthOfFieldAperture);
         _depthOfField.aperture.value = currentDepthOfField;
     }
 }

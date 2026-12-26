@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 public class OutOfBoundsDetector : MonoBehaviour
 {
+    [Header("Screen Effect")]
     [SerializeField] private LayerMask boundsLayer;
     [SerializeField] private Material screenEffectMaterial;
     [SerializeField] private Material skyboxMaterial;
@@ -15,6 +17,15 @@ public class OutOfBoundsDetector : MonoBehaviour
     [SerializeField] private float maxOverlayTransparency = 1f;
     [SerializeField] private float maxOverlayIntensity = 4f;
     [SerializeField] private float minOverlayIntensity = 0.5f;
+
+    [Header("Sound Filter")]
+    [SerializeField] private AnimationCurve soundFilterCurve;
+    [SerializeField] private AudioMixer audioMixer;
+    [SerializeField] private float minLowpassCutoffFreq = 2000f;
+    [SerializeField] private float maxLowpassCutoffFreq = 8000f;
+    [SerializeField] private float minLowpassResonance = 1f;
+    [SerializeField] private float maxLowpassResonance = 2f;
+
     private float resetCountdownTimer, 
     currentVignetteIntensity, targetVignetteIntensity, 
     currentOverlayIntensity, targetOverlayIntensity,
@@ -38,7 +49,7 @@ public class OutOfBoundsDetector : MonoBehaviour
 
     void FixedUpdate()
     {
-        boundsColliders = Physics.OverlapSphere(transform.position, 50f, boundsLayer);
+        boundsColliders = Physics.OverlapSphere(transform.position, 20f, boundsLayer);
         inLevelBounds = boundsColliders.Length > 0;
         
         if(inLevelBounds)
@@ -59,6 +70,23 @@ public class OutOfBoundsDetector : MonoBehaviour
             }
         }
         AdjustScreenEffects();
+        AdjustSoundFilter();
+        DampenVelocity();
+    }
+
+    private void DampenVelocity()
+    {
+        if (TryGetComponent(out Rigidbody rb))
+        {
+            if (inLevelBounds)
+            {
+                rb.linearDamping = Mathf.Lerp(rb.linearDamping, 0, Time.fixedDeltaTime * 5f);
+            }
+            else
+            {
+                rb.linearDamping = Mathf.Lerp(rb.linearDamping, 15, Time.fixedDeltaTime * 5f);
+            }
+        }
     }
 
     private void OnTimeout()
@@ -91,5 +119,19 @@ public class OutOfBoundsDetector : MonoBehaviour
         screenEffectMaterial.SetFloat("_Transparency", overlayTransparency);
         screenEffectMaterial.SetFloat("_OverlayBlend", overlayIntensity);
         skyboxMaterial.SetFloat("_Darkness", skyDarkness);
+    }
+
+    private void AdjustSoundFilter()
+    {
+        if (audioMixer == null) return;
+
+        float lerpPercent = 1f - (resetCountdownTimer / resetCountdownDuration);
+        lerpPercent = soundFilterCurve.Evaluate(lerpPercent);
+        float resonance = Mathf.Lerp(minLowpassResonance, maxLowpassResonance, lerpPercent);
+        resonance = Mathf.Clamp(resonance, 1f, 10f);
+        float cutoffFreq = Mathf.Lerp(maxLowpassCutoffFreq, minLowpassCutoffFreq, lerpPercent);
+        cutoffFreq = Mathf.Clamp(cutoffFreq, 0f, 22000f);
+        audioMixer.SetFloat("LowpassCutoffFreq", cutoffFreq);
+        audioMixer.SetFloat("LowpassResonance", resonance);
     }
 }

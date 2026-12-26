@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d8763394492e6a4cb6b544a1cd6d6db, type: 3}
   m_Name: SoundData
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
+  SoundEffectsMixer: {fileID: -1004986222735887314, guid: 2bbe7bbbc28ac9e4080e9eb064c6b45f, type: 2}
+  ScoreSoundsMixer: {fileID: 3192009752178687564, guid: 2bbe7bbbc28ac9e4080e9eb064c6b45f, type: 2}
+  UIMixer: {fileID: 445063726844274981, guid: 2bbe7bbbc28ac9e4080e9eb064c6b45f, type: 2}
   Flap: {fileID: 8300000, guid: 3a2e0d54840875f4d84eaa49bd906386, type: 3}
   BoostBoom: {fileID: 8300000, guid: c9bd46b4483c118439617a90a49d11be, type: 3}
   BoostGain: {fileID: 8300000, guid: b440a63ca5405d443ac54fe778741757, type: 3}

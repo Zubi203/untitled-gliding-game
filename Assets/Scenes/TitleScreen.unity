@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: f02d14ed3e68de8428fff6f572189130, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -1475,7 +1475,21 @@ MonoBehaviour:
   tailParent: {fileID: 4138428005850530986}
   distanceBetweenTailSegments: 0.6
   tailAttachPoint: {fileID: 6377554268994352374}
+  tailRoot: {fileID: 0}
   tailAngleThreshold: 15
+  SineWaveIntensity: {x: 15, y: 15, z: 0}
+  SineWaveFrequency: 1
+  tailWhipRotations:
+  - key: 4
+    value: {x: 0, y: 0, z: 0}
+  - key: 1
+    value: {x: 0, y: 0, z: -50}
+  - key: 0
+    value: {x: 0, y: 0, z: 50}
+  - key: 2
+    value: {x: 50, y: 0, z: 0}
+  - key: 3
+    value: {x: -50, y: 0, z: 0}
 --- !u!33 &578389860788925799
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -3033,6 +3047,7 @@ MonoBehaviour:
   playerVisuals:
   - {fileID: 2697035677187692754}
   - {fileID: 1208988884803968829}
+  scriptsToDisable: []
   deathParticles: {fileID: 5063654226452644442}
 --- !u!4 &3010012633023446042
 Transform:
@@ -10206,8 +10221,6 @@ MonoBehaviour:
   postProcessing: {fileID: 290068808851750390}
   minCameraFOV: 50
   maxCameraFOV: 100
-  minCameraZOffset: -15
-  maxCameraZOffset: -2
   FOVLerpSpeed: 4
   minChromaticAbberationIntensity: 0
   maxChromaticAbberationIntensity: 0.5
@@ -10375,22 +10388,18 @@ MonoBehaviour:
   minHeadTargetExtendDistance: 3
   wingRotateSpeed: 700
   wingLerpSpeed: 1000
-  leftWingIKConstraint: {fileID: 8152268736095194319}
-  rightWingIKConstraint: {fileID: 4486043193618131978}
   headIKConstraint: {fileID: 3516262967214221736}
-  wingSpreadRig: {fileID: 312159826745070282}
   leftLegDampConstraint: {fileID: 3056807199677252216}
   rightLegDampConstraint: {fileID: 4342237346660835853}
-  leftWingIdleTarget: {fileID: 2126020265342648025}
-  rightWingIdleTarget: {fileID: 3403397933900980058}
-  leftWingFlapStartTarget: {fileID: 206439927934587614}
-  rightWingFlapStartTarget: {fileID: 7197438517441873367}
-  leftWingFlapEndTarget: {fileID: 2005930907268212574}
-  rightWingFlapEndTarget: {fileID: 1239351816890986659}
-  currentLeftWingTarget: {fileID: 1682796442431003774}
-  currentRightWingTarget: {fileID: 677974114464511914}
+  wingIdleRotation: {x: 0, y: 0, z: 0}
+  wingFlapStartRotation: {x: 0, y: 0, z: 80}
+  wingFlapEndRotation: {x: 0, y: 0, z: -30}
+  wingDiveRotation: {x: 55, y: 80, z: 10}
+  leftWingRoot: {fileID: 0}
+  rightWingRoot: {fileID: 0}
   headTarget: {fileID: 221512280580940528}
   neckBase: {fileID: 4396163734028887388}
+  WingSpreadWeight: 0
 --- !u!33 &8845339059373215663
 MeshFilter:
   m_ObjectHideFlags: 0

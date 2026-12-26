@@ -33,6 +33,7 @@ public class WindSounds : MonoBehaviour
 
         audioSource.loop = true;
         audioSource.clip = soundData.AirWoosh;
+        audioSource.outputAudioMixerGroup = soundData.SoundEffectsMixer;
         audioSource.Play();
     }
 

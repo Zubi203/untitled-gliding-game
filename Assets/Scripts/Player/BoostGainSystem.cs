@@ -147,6 +147,7 @@ public class BoostGainSystem : MonoBehaviour
                 audioManager.CreateSound(soundData.ComboLow)
                             .WithCustomPitch(0.6f)
                             .WithCustomVolume(0.2f)
+                            .SetMixerGroup(soundData.ScoreSoundsMixer)
                             .WithPosition(transform.position)
                             .Play();
                 break;
@@ -154,6 +155,7 @@ public class BoostGainSystem : MonoBehaviour
                 audioManager.CreateSound(soundData.ComboMedium)
                             .WithCustomPitch(0.6f)
                             .WithCustomVolume(0.2f)
+                            .SetMixerGroup(soundData.ScoreSoundsMixer)
                             .WithPosition(transform.position)
                             .Play();
                 break;
@@ -161,6 +163,7 @@ public class BoostGainSystem : MonoBehaviour
                 audioManager.CreateSound(soundData.ComboHigh)
                             .WithCustomPitch(0.6f)
                             .WithCustomVolume(0.2f)
+                            .SetMixerGroup(soundData.ScoreSoundsMixer)
                             .WithPosition(transform.position)
                             .Play();
                 break;
@@ -270,6 +273,7 @@ public class BoostGainSystem : MonoBehaviour
         audioManager.CreateSound(soundData.BoostGain)
                     .WithCustomPitch(currentPitch)
                     .WithCustomVolume(0.6f)
+                    .SetMixerGroup(soundData.ScoreSoundsMixer)
                     .WithPosition(transform.position)
                     .Play();
         climbingPitchResetTimer = climbingPitchResetDuration;

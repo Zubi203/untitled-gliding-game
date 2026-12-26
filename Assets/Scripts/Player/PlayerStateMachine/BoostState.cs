@@ -26,6 +26,7 @@ public class BoostState : FlightState
         {
             audioManager.CreateSound(soundData.BoostBoom)
                         .WithRandomPitch()
+                        .SetMixerGroup(soundData.SoundEffectsMixer)
                         .WithPosition(Context.PlayerTransform.position)
                         .Play();
         }
@@ -166,6 +167,7 @@ public class BoostState : FlightState
                     audioManager.CreateSound(soundData.Flap)
                                 .WithCustomVolume(0.5f)
                                 .WithRandomPitch(0.1f)
+                                .SetMixerGroup(soundData.SoundEffectsMixer)
                                 .WithPosition(Context.PlayerTransform.position)
                                 .Play();
                 }

@@ -39,7 +39,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _FresnelActive: 0
-    - _FresnelPower: 6.5
+    - _FresnelPower: 3
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
