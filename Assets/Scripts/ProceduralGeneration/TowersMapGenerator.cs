@@ -4,7 +4,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class ObsidianTowersMapGenerator : MapGenerator
+public class TowersMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;

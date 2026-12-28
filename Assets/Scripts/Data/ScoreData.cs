@@ -7,6 +7,12 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 {
     public ScoreSaveData scoreRecords;
 
+    [Header("Display")]
+    public string CurrentTimeDisplay;
+    public string TopSpeedDisplay;
+    public string FinalTimeDisplay;
+    public string ComboCounterDisplay;
+
     [Header("Speed")]
     private float topSpeed;
 
@@ -14,7 +20,6 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     private int comboCounter;
 
     [Header("Time")]
-    public string CurrentTimeDisplay;
     private float timeInSeconds;
 
     #region Combo Methods

@@ -4,7 +4,7 @@ using Unity.Burst;
 using UnityEngine;
 using Unity.Mathematics;
 
-public class SkyIslandsMapGenerator : MapGenerator
+public class IslandsMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;

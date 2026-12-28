@@ -828,6 +828,7 @@ MonoBehaviour:
   - {fileID: 71067521}
   - {fileID: 71067520}
   terrainMaterial: {fileID: 2100000, guid: cab9422f168284344ba6c89da855458f, type: 2}
+  applyColorToTerrain: 0
   skyMaterial: {fileID: 2100000, guid: f02d14ed3e68de8428fff6f572189130, type: 2}
   portalMaterial: {fileID: 2100000, guid: 801fd9ad1ef2bf94d92bee6f2f7ac21d, type: 2}
 --- !u!64 &71067529

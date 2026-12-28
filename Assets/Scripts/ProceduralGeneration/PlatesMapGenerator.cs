@@ -3,9 +3,8 @@ using Unity.Mathematics;
 using Unity.Jobs;
 using Unity.Burst;
 using Unity.Collections;
-using System.Runtime.InteropServices;
 
-public class TectonicPlatesMapGenerator : MapGenerator
+public class PlatesMapGenerator : MapGenerator
 {
     [SerializeField] private int width = 256;
     [SerializeField] private int height = 96;

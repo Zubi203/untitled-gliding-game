@@ -68,13 +68,13 @@ Material:
     - _NormalThreshold: 1
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _SidesValue: 0.25
-    - _TopsValue: 0.3
+    - _SidesValue: 0.484
+    - _TopsValue: 0.275
     m_Colors:
-    - _KeyColor1: {r: 1, g: 0.9201844, b: 0.37084812, a: 1}
-    - _KeyColor2: {r: 0.5063076, g: 0.56893855, b: 1, a: 1}
-    - _KeyColor3: {r: 0.67083627, g: 0.8765183, b: 1, a: 1}
-    - _KeyColor4: {r: 0.79300135, g: 0.67083627, b: 1, a: 1}
+    - _KeyColor1: {r: 0.05166, g: 1, b: 0, a: 1}
+    - _KeyColor2: {r: 0.25190818, g: 0, b: 1, a: 1}
+    - _KeyColor3: {r: 1, g: 0, b: 0.05376649, a: 1}
+    - _KeyColor4: {r: 0.91396505, g: 0.65839136, b: 1, a: 1}
     - _SideColorRatio: {r: 0, g: 0.55, b: 0.74, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

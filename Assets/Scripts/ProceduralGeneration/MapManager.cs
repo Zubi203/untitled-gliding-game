@@ -18,6 +18,7 @@ public class MapManager : Service
 
     [SerializeField] private List<MapGenerator> mapGenerators = new List<MapGenerator>();
     [SerializeField] private Material terrainMaterial;
+    [SerializeField] private bool applyColorToTerrain = true;
     [SerializeField] private Material skyMaterial;
     [SerializeField] private Material portalMaterial;
     private SeedData seedData;
@@ -65,10 +66,13 @@ public class MapManager : Service
         Color fogColor = Color.HSVToRGB(analogous1Hue, fogSaturation, value);
         Color skyColor = Color.HSVToRGB(analogous1Hue, skySaturation, value);
 
-        terrainMaterial.SetColor("_KeyColor1", complementaryTop);
-        terrainMaterial.SetColor("_KeyColor2", primary);
-        terrainMaterial.SetColor("_KeyColor3", analogous1);
-        terrainMaterial.SetColor("_KeyColor4", analogous2);
+        if (applyColorToTerrain)
+        {
+            terrainMaterial.SetColor("_KeyColor1", complementaryTop);
+            terrainMaterial.SetColor("_KeyColor2", primary);
+            terrainMaterial.SetColor("_KeyColor3", analogous1);
+            terrainMaterial.SetColor("_KeyColor4", analogous2);
+        }
         skyMaterial.SetColor("_SkyColor", skyColor);
         portalMaterial.SetColor("_PortalColor", complementary);
 

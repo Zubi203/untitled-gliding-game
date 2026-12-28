@@ -58,7 +58,7 @@ Material:
     - _ColorMask: 15
     - _EdgeSmoothness: 0.1
     - _Fullscreen_DepthWrite: 0
-    - _Progress: -0.018846275
+    - _Progress: 0
     - _QueueControl: 0
     - _QueueOffset: 0
     - _Stencil: 0
