@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 
-public class SideSwipeLoadingScreen : LoadingScreen
+public class SweepUpLoadingScreen : LoadingScreen
 {
     [SerializeField] private Slider transitionProgress;
     private float sceneTransitionEnterCountdown;
@@ -28,7 +28,7 @@ public class SideSwipeLoadingScreen : LoadingScreen
 
     private IEnumerator SweepRightEnter()
     {
-        transitionProgress.direction = Slider.Direction.LeftToRight;
+        transitionProgress.direction = Slider.Direction.BottomToTop;
         transitionProgress.value = 0f;
         sceneTransitionEnterCountdown = 0f;
         while (sceneTransitionEnterCountdown < TransitionDuration)
@@ -42,13 +42,13 @@ public class SideSwipeLoadingScreen : LoadingScreen
 
     private IEnumerator SweepRightExit()
     {
-        transitionProgress.direction = Slider.Direction.RightToLeft;
+        transitionProgress.direction = Slider.Direction.TopToBottom;
         transitionProgress.value = 1f;
-        sceneTransitionExitCountdown = TransitionDuration;
+        sceneTransitionExitCountdown = (TransitionDuration * 1.5f);
         while (sceneTransitionExitCountdown > 0f)
         {
             sceneTransitionExitCountdown -= Time.deltaTime;
-            float progress = sceneTransitionExitCountdown / TransitionDuration;
+            float progress = sceneTransitionExitCountdown / (TransitionDuration * 1.5f);
             transitionProgress.value = progress;
             yield return null;
         } 

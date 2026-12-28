@@ -5364,7 +5364,7 @@ ParticleSystem:
     radiusScale: 1
     collidesWith:
       serializedVersion: 2
-      m_Bits: 119
+      m_Bits: 256
     maxCollisionShapes: 256
     quality: 0
     voxelSize: 0.5
@@ -23883,15 +23883,15 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 1
-      inSlope: -0.016957048
-      outSlope: -0.016957048
+      inSlope: -0.056533556
+      outSlope: -0.056533556
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.3344417
+      outWeight: 0.26273274
     - serializedVersion: 3
-      time: 0.80197144
-      value: 0.0008544922
+      time: 0.84215754
+      value: 0.002012229
       inSlope: -3.1614122
       outSlope: -3.1614122
       tangentMode: 0
@@ -23966,7 +23966,7 @@ MonoBehaviour:
   comboBufferDuration: 0.3
   maxShakeIntensity: 1
   shakeLerpSpeed: 15
-  maxPlayerSpeed: 500
+  maxPlayerSpeed: 600
   shakeCurve:
     serializedVersion: 2
     m_Curve:
@@ -24020,36 +24020,36 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
-      inSlope: 3.9010468
-      outSlope: 3.9010468
+      inSlope: 2.5115845
+      outSlope: 2.5115845
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.030000003
+      outWeight: 0.061664697
     - serializedVersion: 3
-      time: 0.80667114
-      value: 1
-      inSlope: 0
-      outSlope: 0
+      time: 0.7693939
+      value: 0.80553055
+      inSlope: 0.000021679798
+      outSlope: 0.000021679798
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0
-      outWeight: 0
+      inWeight: 0.26442826
+      outWeight: 1
     - serializedVersion: 3
-      time: 1.0166667
-      value: 1.0019029
-      inSlope: 0
-      outSlope: 0
+      time: 1.0098917
+      value: 0.8074335
+      inSlope: -0.02250052
+      outSlope: -0.02250052
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0
+      inWeight: 1
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
   resetCountdownDuration: 5
-  maxVignetteIntensity: 0.4
-  maxOverlayTransparency: 0.5
+  maxVignetteIntensity: 0.3
+  maxOverlayTransparency: 0.3
   maxOverlayIntensity: 1.5
   minOverlayIntensity: 0.5
   soundFilterCurve:
@@ -24138,7 +24138,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   followTarget: {fileID: 2229713125018047543}
   rotationSpeed: 1
-  maxTargetSpeed: 500
+  maxTargetSpeed: 600
   atmosphereParticles:
   - {fileID: 8354854930389964333}
   - {fileID: 1296149602845848964}

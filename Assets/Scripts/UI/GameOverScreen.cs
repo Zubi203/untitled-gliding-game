@@ -8,6 +8,7 @@ public class GameOverScreen : ButtonControl
     [SerializeField] private string newMapButtonName = "NewMapButton";
     [SerializeField] private string mainMenuButtonName = "MainMenuButton";
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
 
     void Awake()
     {
@@ -36,6 +37,8 @@ public class GameOverScreen : ButtonControl
 
     private void OnRetryButtonPressed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
 
         sceneLoader
@@ -48,6 +51,8 @@ public class GameOverScreen : ButtonControl
 
     private void OnNewMapButtonPressed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
@@ -62,6 +67,8 @@ public class GameOverScreen : ButtonControl
 
     private void OnMainMenuButtonPressed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
         
         uiManager.ChangeState(UIManager.UIStates.TitleScreen, 0.5f);

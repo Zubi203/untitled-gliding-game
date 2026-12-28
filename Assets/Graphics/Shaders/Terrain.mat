@@ -33,7 +33,7 @@ Material:
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
-  m_LockedProperties: 
+  m_LockedProperties: _TopsValue
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -63,15 +63,18 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _EdgeSharpness: 0.1
-    - _NoiseScale: 0.5
-    - _NormalThreshold: 0.5
+    - _EdgeSharpness: 32
+    - _NoiseScale: 1
+    - _NormalThreshold: 1
     - _QueueControl: 0
     - _QueueOffset: 0
+    - _SidesValue: 0.25
+    - _TopsValue: 0.3
     m_Colors:
-    - _KeyColor1: {r: 0.6, g: 0.4380341, b: 0.41640136, a: 1}
-    - _KeyColor2: {r: 0.8940315, g: 0.5677067, b: 0.9455179, a: 1}
-    - _KeyColor3: {r: 0.8940315, g: 0.5677067, b: 0.9455179, a: 1}
-    - _KeyColor4: {r: 0.8940315, g: 0.5677067, b: 0.9455179, a: 1}
+    - _KeyColor1: {r: 1, g: 0.9201844, b: 0.37084812, a: 1}
+    - _KeyColor2: {r: 0.5063076, g: 0.56893855, b: 1, a: 1}
+    - _KeyColor3: {r: 0.67083627, g: 0.8765183, b: 1, a: 1}
+    - _KeyColor4: {r: 0.79300135, g: 0.67083627, b: 1, a: 1}
+    - _SideColorRatio: {r: 0, g: 0.55, b: 0.74, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

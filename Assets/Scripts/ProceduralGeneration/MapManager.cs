@@ -44,23 +44,32 @@ public class MapManager : Service
 
         float primaryHue = RandomizerUtillity.RandomFloat(0, 1, colorSeed + 1u);
         float offset = (RandomizerUtillity.RandomInt(0, 2, colorSeed + 2u) < 1) ? 0.083f : -0.083f;
-        float analogousHue = Mathf.Repeat(primaryHue + offset, 1f);
+        float analogous1Hue = Mathf.Repeat(primaryHue + offset, 1f);
+        float analogous2Hue = Mathf.Repeat(primaryHue - offset, 1f);
         float complementaryHue = (primaryHue + 0.5f) % 1.0f;
 
         float primarySaturation = RandomizerUtillity.RandomFloat(0.3f, 0.6f, colorSeed + 3u);
-        float analogousSaturation = RandomizerUtillity.RandomFloat(0.1f, 0.2f, colorSeed + 4u);
+        float analogousSaturation = RandomizerUtillity.RandomFloat(0.2f, 0.4f, colorSeed + 4u);
+        float skySaturation = RandomizerUtillity.RandomFloat(0.1f, 0.2f, colorSeed + 4u);
         float complementarySaturation = RandomizerUtillity.RandomFloat(0.8f, 1.0f, colorSeed + 5u);
+        float complementaryTerrainTopSaturation = RandomizerUtillity.RandomFloat(0.5f, 0.7f, colorSeed + 5u);
         float fogSaturation = analogousSaturation - 0.05f;
 
         float value = 1.0f;
 
-        Color primary = Color.HSVToRGB(primaryHue, primarySaturation, 0.6f);
-        Color analogous = Color.HSVToRGB(analogousHue, analogousSaturation, value);
+        Color primary = Color.HSVToRGB(primaryHue, primarySaturation, value);
+        Color analogous1 = Color.HSVToRGB(analogous1Hue, analogousSaturation, value);
+        Color analogous2 = Color.HSVToRGB(analogous2Hue, analogousSaturation, value);
         Color complementary = Color.HSVToRGB(complementaryHue, complementarySaturation, value);
-        Color fogColor = Color.HSVToRGB(analogousHue, fogSaturation, value);
+        Color complementaryTop = Color.HSVToRGB(complementaryHue, complementaryTerrainTopSaturation, value);
+        Color fogColor = Color.HSVToRGB(analogous1Hue, fogSaturation, value);
+        Color skyColor = Color.HSVToRGB(analogous1Hue, skySaturation, value);
 
-        terrainMaterial.SetColor("_KeyColor1", primary);
-        skyMaterial.SetColor("_SkyColor", analogous);
+        terrainMaterial.SetColor("_KeyColor1", complementaryTop);
+        terrainMaterial.SetColor("_KeyColor2", primary);
+        terrainMaterial.SetColor("_KeyColor3", analogous1);
+        terrainMaterial.SetColor("_KeyColor4", analogous2);
+        skyMaterial.SetColor("_SkyColor", skyColor);
         portalMaterial.SetColor("_PortalColor", complementary);
 
         RenderSettings.fog = true;

@@ -28,7 +28,7 @@ public class MarchingCubes : MonoBehaviour
     }
 
 
-    public void GenerateMesh(NativeArray<bool> heightMapFlat, int width, int height, int depth, int noiseScale = 10)
+    public void GenerateMesh(NativeArray<bool> heightMapFlat, int width, int height, int depth, uint mapSeed, int noiseScale = 10)
     { 
         int w = width;
         int h = height;
@@ -46,6 +46,16 @@ public class MarchingCubes : MonoBehaviour
 
         NativeList<Triangle> trianglesList = new NativeList<Triangle>(maxVertices, Allocator.TempJob);
 
+        TrimMapEdgesJob trimJob = new TrimMapEdgesJob
+        {
+            randomSeed = mapSeed,
+            Height = h,
+            Width = w,
+            Depth = d,
+            heightMap = heightMapFlat,
+        };
+        trimJob.Schedule(totalVoxels, 64).Complete();
+
         MarchingCubesJob marchingCubesJob = new MarchingCubesJob
         {
             Height = h,
@@ -57,7 +67,7 @@ public class MarchingCubes : MonoBehaviour
             triTable = triTableFlat,
             edgeTable = edgeTableFlat,
             cornerTable = cornerTableFlat,
-            heights = heightMapFlat,
+            heights = trimJob.heightMap,
             trianglesOutput = trianglesList.AsParallelWriter()
         };
         marchingCubesJob.Schedule(totalVoxels, 64).Complete();
@@ -290,5 +300,63 @@ public static class ArrayUtility
             result[i] = curve.Evaluate((float)i / (float)(curveResolution - 1));
         }
         return result;
+    }
+}
+
+[BurstCompile]
+public struct TrimMapEdgesJob: IJobParallelFor
+{
+    public uint randomSeed;
+    public int Width;
+    public int Height;
+    public int Depth;
+    public NativeArray<bool> heightMap;
+    public void Execute(int index)
+    {
+        int x = index % Width;
+        int y = (index / Width) % Height;
+        int z = index / (Width * Height);
+
+        float widthPercent = (float)x / (float)Width;
+        float depthPercent = (float)z / (float)Depth;
+
+        float2 trimMapRaw = noise.cellular(new float3(x, 0f, z) * 0.06f + RandomizerUtillity.GetRandomOffset3D(randomSeed));
+        float trimMap = trimMapRaw.x;
+
+        float depthMin = 0.1f;
+        float depthMax = 0.9f;
+        float widthMin = 0.15f;
+        float widthMax = 0.85f;
+
+        float widthEdgePercent = 1f;
+        float depthEdgePercent = 1f;
+        if (widthPercent < widthMin)
+        {
+            widthEdgePercent = widthPercent / widthMin;
+        }
+        else if (widthPercent > widthMax)
+        {
+            widthEdgePercent = 1f - ((widthPercent - widthMax) / (1f - widthMax));
+        }
+
+        if (depthPercent < depthMin)
+        {
+            depthEdgePercent = depthPercent / depthMin;
+        }
+        else if (depthPercent > depthMax)
+        {
+            depthEdgePercent = 1f - ((depthPercent - depthMax) / (1f - depthMax));
+        }
+
+        if (trimMap >= widthEdgePercent)
+        {
+            heightMap[index] = false;
+        }
+
+        if (trimMap >= depthEdgePercent)
+        {
+            heightMap[index] = false;
+        }
+
     }
 }

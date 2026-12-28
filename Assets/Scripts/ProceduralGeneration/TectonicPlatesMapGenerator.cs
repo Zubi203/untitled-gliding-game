@@ -66,7 +66,7 @@ public class TectonicPlatesMapGenerator : MapGenerator
 
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 
         curveSamples.Dispose();
         heights.Dispose();
@@ -156,7 +156,7 @@ public struct MapCleanupJob: IJobParallelFor
         {
             outputHeights[index] = false;
         }
-        if (y >= Height - 1)
+        if (y >= Height - 1 || y <= 0)
         {
             outputHeights[index] = false;
         }

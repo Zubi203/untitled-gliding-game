@@ -243,7 +243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55117e479887e734b887880bbf86a05f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -412,7 +412,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde37009a7817bf4dab096d4e626718e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -508,7 +508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6209410c61e17a4d931af5d44cdadc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -600,7 +600,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0846e9c7ba0d0504d9d24a7c67599e43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -731,7 +731,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fea8e03f451d4b14bb438e2ca2834228, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -753,7 +753,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8f5f394e1126d540ab1fdeef157b6f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -775,7 +775,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48ee451fcf583b64a9a260a11dd8f442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  width: 128
+  width: 160
   height: 96
   depth: 768
   noiseScale: 25
@@ -3447,8 +3447,8 @@ Transform:
   m_GameObject: {fileID: 465381432}
   serializedVersion: 2
   m_LocalRotation: {x: 0.70710677, y: 0, z: 0, w: 0.70710677}
-  m_LocalPosition: {x: 1600, y: 1300, z: 10000}
-  m_LocalScale: {x: 3500, y: 13000, z: 3500}
+  m_LocalPosition: {x: 2000, y: 1300, z: 10000}
+  m_LocalScale: {x: 4000, y: 13000, z: 4000}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -3603,8 +3603,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6ac7e09f1f9a4ca182398ca5008db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  totalScoreText: {fileID: 475053530}
-  scorePoolText: {fileID: 1990003005}
 --- !u!1 &479442021
 GameObject:
   m_ObjectHideFlags: 0
@@ -8384,7 +8382,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 10, y: 200, z: 10.000002}
+  m_Size: {x: 10, y: 1000, z: 10.000002}
   m_Center: {x: 0, y: 100, z: 0}
 --- !u!114 &845654352
 MonoBehaviour:
@@ -8633,7 +8631,7 @@ Transform:
   m_GameObject: {fileID: 1498371085}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1600, y: 1800, z: -600}
+  m_LocalPosition: {x: 1600, y: 1500, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11028,7 +11026,7 @@ Transform:
   m_GameObject: {fileID: 1854502824}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1600, y: 1400, z: 19500}
+  m_LocalPosition: {x: 2000, y: 1400, z: 19500}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -11085,8 +11083,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6ac7e09f1f9a4ca182398ca5008db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  totalScoreText: {fileID: 0}
-  scorePoolText: {fileID: 0}
 --- !u!114 &1990003005
 MonoBehaviour:
   m_ObjectHideFlags: 0

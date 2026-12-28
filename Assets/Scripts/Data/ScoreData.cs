@@ -5,76 +5,60 @@ using UnityEngine.Events;
 [CreateAssetMenu(fileName = "ScoreData", menuName = "Scriptable Objects/ScoreData")]
 public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 {
-    [Header("Events")]
-    public UnityEvent<int> TotalScoreChanged;
-    public UnityEvent<int> ScorePoolChanged;
-
-    [Header("Score")]
-    private int _currentScore;
-    private int _scorePool;
-    public int BaseScoreGain = 10;
-    public int CurrentScore => _currentScore;
-    public int ScorePool => _scorePool;
-    public string CurrentScoreDisplay;
-    public string ScorePoolDisplay;
     public ScoreSaveData scoreRecords;
-    private bool preserveScore = false;
+
+    [Header("Speed")]
+    private float topSpeed;
+
+    [Header("Combo")]
+    private int comboCounter;
 
     [Header("Time")]
     public string CurrentTimeDisplay;
     private float timeInSeconds;
 
-    #region Score Methods
-    public void ChangeTotalScore(int amount)
+    #region Combo Methods
+    public void ResetComboCounter()
     {
-        _currentScore += amount;
-        TotalScoreChanged?.Invoke(_currentScore);
-        CurrentScoreDisplay = _currentScore.ToString();
-
-        if (_currentScore > scoreRecords.highestScore)
-        {
-            scoreRecords.highestScore = _currentScore;
-        }
-    } 
-
-    public void ResetTotalScore()
-    {
-        if (preserveScore)
-        {
-            preserveScore = false;
-            return;
-        }
-
-        ChangeTotalScore(-_currentScore);
-    } 
-
-    public void PreserveCurrentScore()
-    {
-        preserveScore = true;
+        comboCounter = 0;
     }
 
-    public void ChangeScorePool(int amount)
+    public void IncrementComboCounter(int amount = 1)
     {
-        _scorePool += amount;
-        ScorePoolChanged?.Invoke(_scorePool);
-        ScorePoolDisplay = (_scorePool > 0) ? string.Format("+" + _scorePool) : "";
-
-        if (_scorePool > scoreRecords.highestCombo)
-        {
-            scoreRecords.highestCombo = _scorePool;
-        }
-    } 
-
-    public void ResetScorePool()
-    {
-        ChangeScorePool(-_scorePool);
-    } 
-
-    public void AddPoolToTotal()
-    {
-        ChangeTotalScore(_scorePool);
-        ResetScorePool();
+        comboCounter += amount;
     }
+
+    public int GetComboCounter()
+    {
+        if (comboCounter > scoreRecords.highestPerfectCombos)
+        {
+            scoreRecords.highestPerfectCombos = comboCounter;
+        }
+        return comboCounter;
+    }
+    #endregion
+
+    #region Speed Methods
+    public void ResetTopSpeed()
+    {
+        topSpeed = 0f;
+    }
+
+    public void UpdateTopSpeed(float currentSpeed)
+    {
+        if(currentSpeed < topSpeed) return;
+        topSpeed = currentSpeed;
+    }
+
+    public float GetTopSpeed()
+    {
+        if (topSpeed > scoreRecords.highestSpeed)
+        {
+            scoreRecords.highestSpeed = topSpeed;
+        }
+        return topSpeed;
+    }
+
     #endregion
 
     #region Time Methods
@@ -99,14 +83,18 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 
     public void Save(ref ScoreSaveData data)
     {
-        data.highestScore = scoreRecords.highestScore;
-        data.highestCombo = scoreRecords.highestCombo;
+        data.highestAverageSpeed = scoreRecords.highestAverageSpeed;
+        data.highestPerfectCombos = scoreRecords.highestPerfectCombos;
+        data.highestSpeed = scoreRecords.highestSpeed;
+        data.bestTime = scoreRecords.bestTime;
     }
 
     public void Load(ScoreSaveData data)
     {
-        scoreRecords.highestScore = data.highestScore;
-        scoreRecords.highestCombo = data.highestCombo;
+        scoreRecords.highestAverageSpeed =  data.highestAverageSpeed;
+        scoreRecords.highestPerfectCombos = data.highestPerfectCombos;
+        scoreRecords.highestSpeed = data.highestSpeed;
+        scoreRecords.bestTime = data.bestTime;
     }
 
 }
@@ -114,6 +102,8 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 [System.Serializable]
 public struct ScoreSaveData
 {
-    public int highestScore;
-    public int highestCombo;
+    public float highestSpeed;
+    public int highestPerfectCombos;
+    public float highestAverageSpeed;
+    public float bestTime;
 }

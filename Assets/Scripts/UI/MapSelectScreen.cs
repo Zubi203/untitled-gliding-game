@@ -28,6 +28,7 @@ public class MapSelectScreen : ButtonControl
     [SerializeField] private string cancelAddButtonName = "CancelSaveButton";
 
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
 
     protected override void RegisterButtons()
     {
@@ -75,6 +76,8 @@ public class MapSelectScreen : ButtonControl
 
     private void PlayButtonPressed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         uiManager.ChangeState(UIManager.UIStates.InGameHUD);
 
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();

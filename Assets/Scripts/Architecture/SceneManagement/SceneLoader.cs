@@ -19,7 +19,7 @@ public class SceneLoader : Service
     }
     #endregion
 
-    [SerializeField] private LoadingScreen loadingScreen;
+    private LoadingScreen loadingScreen => ServiceLocator.Instance.GetService<LoadingScreenManager>().GetLoadingTransition();
     private Dictionary<SceneDatabase.Scenes, string> currentLoadedScenes = new Dictionary<SceneDatabase.Scenes, string>();
     private bool isBusy = false;
 
@@ -44,7 +44,7 @@ public class SceneLoader : Service
 
     private IEnumerator ChangeSceneRoutine(SceneTransitionPlan plan)
     {
-        if (plan.LoadingOverlay)
+        if (plan.LoadingOverlay && loadingScreen != null)
         {
             loadingScreen.StartTransition();
             yield return new WaitForSeconds(loadingScreen.TransitionDuration);
@@ -69,7 +69,7 @@ public class SceneLoader : Service
             yield return LoadAdditiveRoutine(kvp.Key, kvp.Value, plan.ActiveSceneName == kvp.Value);
         }
 
-        if (plan.LoadingOverlay)
+        if (plan.LoadingOverlay && loadingScreen != null)
         {
             loadingScreen.EndTransition();
         }

@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class PauseScreen : ButtonControl
 {
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
 
     [SerializeField] private string resumeButtonName = "ResumeButton";
     [SerializeField] private string settingsButtonName = "SettingsButton";
@@ -45,6 +46,7 @@ public class PauseScreen : ButtonControl
 
     private void MainMenuButtonPressed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
         uiManager.ChangeState(UIManager.UIStates.TitleScreen);
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 

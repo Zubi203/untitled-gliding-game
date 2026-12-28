@@ -11,6 +11,7 @@ public class TitleScreen : ButtonControl
     [SerializeField] private string exitButtonName = "Exit";
 
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
 
     protected override void RegisterButtons()
     {
@@ -32,6 +33,8 @@ public class TitleScreen : ButtonControl
 
     private void PlayButtonPressed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 0.5f);
 
         sceneLoader

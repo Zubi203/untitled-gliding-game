@@ -81,7 +81,7 @@ public class FracturedSpiresMapGenerator : MapGenerator
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 
         heightMapRaw.Dispose();
         witherCurveBaked.Dispose();
@@ -116,7 +116,7 @@ public struct GenerateBaseSpireMapJob: IJobParallelFor
 
         float heightPercent = (float)y / (float)(Height);
 
-        heightMap[index] = (heightPercent < currentHeight);
+        heightMap[index] = (heightPercent < currentHeight || y <= 1);
 
 
         //Create Spires

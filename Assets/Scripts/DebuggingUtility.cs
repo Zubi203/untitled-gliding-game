@@ -4,6 +4,7 @@ public class DebuggingUtility : MonoBehaviour
 {
     private UIManager uiManager => ServiceLocator.Instance.GetService<UIManager>();
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
 
     void Update()
     {
@@ -25,6 +26,8 @@ public class DebuggingUtility : MonoBehaviour
 
     private void ResetSeed()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
@@ -39,6 +42,8 @@ public class DebuggingUtility : MonoBehaviour
 
     private void RetryCurrentMap()
     {
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
+
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
 
         sceneLoader

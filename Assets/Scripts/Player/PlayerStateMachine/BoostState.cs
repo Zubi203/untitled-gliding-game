@@ -90,7 +90,6 @@ public class BoostState : FlightState
         }
         currentSpeed += Context.BoostAcceleration * boostAccelerationMultiplier * Time.fixedDeltaTime;
         if (currentSpeed > Context.CurrentSpeedCap) Context.CurrentSpeedCap = currentSpeed;
-        Context.CurrentSpeedCap = Mathf.Clamp(Context.CurrentSpeedCap, Context.MaxSpeed, Context.BoostedMaxSpeed);
 
 
         currentSpeed = Mathf.Clamp(currentSpeed, 1f, Context.CurrentSpeedCap);

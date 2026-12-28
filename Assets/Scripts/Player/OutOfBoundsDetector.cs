@@ -36,6 +36,7 @@ public class OutOfBoundsDetector : MonoBehaviour
 
     private UIManager uiManager => ServiceLocator.Instance.GetService<UIManager>();
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
+    private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
 
     void Start()
     {
@@ -84,7 +85,7 @@ public class OutOfBoundsDetector : MonoBehaviour
             }
             else
             {
-                rb.linearDamping = Mathf.Lerp(rb.linearDamping, 15, Time.fixedDeltaTime * 5f);
+                rb.linearDamping = Mathf.Lerp(rb.linearDamping, 25, Time.fixedDeltaTime * 2f);
             }
         }
     }
@@ -97,6 +98,8 @@ public class OutOfBoundsDetector : MonoBehaviour
         isResettingLevel = true;
 
         uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1f);
+
+        loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.Fade);
 
         sceneLoader
             .NewTransition()

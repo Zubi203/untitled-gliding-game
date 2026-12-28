@@ -88,7 +88,7 @@ public class SkyIslandsMapGenerator : MapGenerator
         };
         cleanupJob.Schedule(totalVoxels, 64).Complete();
 
-        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, noiseScale);
+        marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 
         heightMapRaw.Dispose();
         heightMapDetailed.Dispose();
