@@ -50,7 +50,7 @@ public class PlatesMapGenerator : MapGenerator
             spireCurveSamples = curveSamples
         };
 
-        terrainJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle terrainHandle = terrainJob.Schedule(totalVoxels, 64);
         
         NativeArray<bool> cleanedUpHeights = new NativeArray<bool>(totalVoxels, Allocator.TempJob);
 
@@ -63,7 +63,7 @@ public class PlatesMapGenerator : MapGenerator
             outputHeights = cleanedUpHeights
         };
 
-        cleanupJob.Schedule(totalVoxels, 64).Complete();
+        cleanupJob.Schedule(totalVoxels, 64, terrainHandle).Complete();
 
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 

@@ -172,7 +172,7 @@ public class MapManager : Service
 
         //Generate Secondary Color (dominant color of walls)
         float multiplier = (RandomizerUtillity.RandomInt(0, 2, colorSeed + 5u) < 1) ? 1f : -1f;
-        float secondaryHue = Mathf.Repeat(primaryHue + (RandomizerUtillity.RandomFloat(0.1f, 0.285f, colorSeed + 6u) * multiplier), 1f);
+        float secondaryHue = Mathf.Repeat(primaryHue + (RandomizerUtillity.RandomFloat(0.075f, 0.235f, colorSeed + 6u) * multiplier), 1f);
         ColorRange secondarySaturationRange = (primarySaturationValueRange == ColorRange.Low) ? ColorRange.High : ColorRange.Low;
         float secondarySaturation = 0f;
         if (secondarySaturationRange == ColorRange.Low)
@@ -210,8 +210,8 @@ public class MapManager : Service
         Color analogous2 = Color.HSVToRGB(analogous2Hue, analogousSaturation, value);
         Color complementary = Color.HSVToRGB(complementaryHue, complementarySaturation, value);
         Color complementaryTop = Color.HSVToRGB(complementaryHue, complementaryTerrainTopSaturation, value);
-        Color fogColor = Color.HSVToRGB(primaryHue, fogSaturation, fogValue);
-        Color skyColor = Color.HSVToRGB(primaryHue, fogSaturation, value);
+        Color fogColor = Color.HSVToRGB(secondaryHue, 0.2f, 1f);
+        Color skyColor = Color.HSVToRGB(secondaryHue, 0.2f, 1f);
 
         if (applyColorToTerrain)
         {

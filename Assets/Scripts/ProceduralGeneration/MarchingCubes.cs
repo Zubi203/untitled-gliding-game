@@ -4,6 +4,7 @@ using Unity.Mathematics;
 using Unity.Collections;
 using Unity.Burst;
 using Unity.Jobs;
+using System.Security.Cryptography.X509Certificates;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class MarchingCubes : MonoBehaviour
@@ -54,7 +55,7 @@ public class MarchingCubes : MonoBehaviour
             Depth = d,
             heightMap = heightMapFlat,
         };
-        trimJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle trimHandle = trimJob.Schedule(totalVoxels, 64);
 
         MarchingCubesJob marchingCubesJob = new MarchingCubesJob
         {
@@ -70,7 +71,7 @@ public class MarchingCubes : MonoBehaviour
             heights = trimJob.heightMap,
             trianglesOutput = trianglesList.AsParallelWriter()
         };
-        marchingCubesJob.Schedule(totalVoxels, 64).Complete();
+        marchingCubesJob.Schedule(totalVoxels, 64, trimHandle).Complete();
 
         //Set vertices and triangles arrays
         int triCount = trianglesList.Length;
@@ -116,6 +117,11 @@ public class MarchingCubes : MonoBehaviour
         //reset meshCollider
         if (meshCollider != null)
         {
+            BakeMeshJob bakeMeshJob = new BakeMeshJob
+            {
+                meshID = mesh.GetEntityId()
+            };
+            bakeMeshJob.Schedule().Complete();
             meshCollider.sharedMesh = null;
             meshCollider.sharedMesh = mesh;
         }
@@ -141,6 +147,16 @@ public struct Triangle
     public float3 v0;
     public float3 v1;
     public float3 v2;
+}
+
+[BurstCompile]
+public struct BakeMeshJob: IJob
+{
+    public EntityId meshID;
+    public void Execute()
+    {
+        Physics.BakeMesh(meshID, false);
+    }
 }
 
 [BurstCompile]

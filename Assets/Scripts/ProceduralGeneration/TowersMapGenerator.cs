@@ -55,7 +55,7 @@ public class TowersMapGenerator : MapGenerator
             tunnelDensityCurveSamples = tunnelDensityCurveBaked,
             heightMap = heightMapRaw
         };
-        terrainJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle terrainHandle = terrainJob.Schedule(totalVoxels, 64);
 
         MapCleanupJob cleanupJob = new MapCleanupJob
         {
@@ -65,7 +65,7 @@ public class TowersMapGenerator : MapGenerator
             inputHeights = terrainJob.heightMap,
             outputHeights = heightMapCleaned
         };
-        cleanupJob.Schedule(totalVoxels, 64).Complete();
+        cleanupJob.Schedule(totalVoxels, 64, terrainHandle).Complete();
 
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 

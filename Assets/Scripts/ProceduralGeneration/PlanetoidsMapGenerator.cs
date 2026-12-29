@@ -49,7 +49,7 @@ public class PlanetoidsMapGenerator : MapGenerator
             planetInsidesMap = insidesMap,
             heightMap = heightMapRaw
         };
-        planetsJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle baseHandle = planetsJob.Schedule(totalVoxels, 64);
 
         DetailPlanetsJob detailJob = new DetailPlanetsJob
         {
@@ -62,7 +62,7 @@ public class PlanetoidsMapGenerator : MapGenerator
             planetInsidesMap = planetsJob.planetInsidesMap,
             outputMap = planetsJob.heightMap
         };
-        detailJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle detailHandle = detailJob.Schedule(totalVoxels, 64, baseHandle);
 
         MapCleanupJob cleanupJob = new MapCleanupJob
         {
@@ -72,7 +72,7 @@ public class PlanetoidsMapGenerator : MapGenerator
             inputHeights = detailJob.outputMap,
             outputHeights = heightMapCleaned
         };
-        cleanupJob.Schedule(totalVoxels, 64).Complete();
+        cleanupJob.Schedule(totalVoxels, 64, detailHandle).Complete();
 
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 

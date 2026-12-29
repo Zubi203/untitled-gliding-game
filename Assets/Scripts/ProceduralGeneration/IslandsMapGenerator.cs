@@ -50,7 +50,7 @@ public class IslandsMapGenerator : MapGenerator
             islandDensityRes = RandomizerUtillity.RandomizeFloat(islandDensityResolution, 0.01f, seed),
             outputMap = heightMapRaw  
         };
-        islandBasesJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle baseJob = islandBasesJob.Schedule(totalVoxels, 64);
 
 
         TerraceTerrainJob terraceJob = new TerraceTerrainJob
@@ -61,7 +61,7 @@ public class IslandsMapGenerator : MapGenerator
             outputMap = heightMapTerraced,
             totalSteps = RandomizerUtillity.RandomizeInt(terraceSteps, 3, seed)
         };
-        terraceJob.Schedule(totalColumns, 64).Complete();
+        JobHandle terraceHandle = terraceJob.Schedule(totalColumns, 64, baseJob);
 
 
         DetailIslandsJob detailJob = new DetailIslandsJob
@@ -75,7 +75,7 @@ public class IslandsMapGenerator : MapGenerator
             inputMap = terraceJob.outputMap,
             outputMap = heightMapDetailed
         };
-        detailJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle detailHandle = detailJob.Schedule(totalVoxels, 64, terraceHandle);
 
 
         MapCleanupJob cleanupJob = new MapCleanupJob
@@ -86,7 +86,7 @@ public class IslandsMapGenerator : MapGenerator
             inputHeights = detailJob.outputMap,
             outputHeights = heightMapCleaned
         };
-        cleanupJob.Schedule(totalVoxels, 64).Complete();
+        cleanupJob.Schedule(totalVoxels, 64, detailHandle).Complete();
 
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 

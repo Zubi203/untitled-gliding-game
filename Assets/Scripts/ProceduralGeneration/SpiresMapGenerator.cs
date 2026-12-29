@@ -55,7 +55,7 @@ public class SpiresMapGenerator : MapGenerator
             baseTerraceCurveSamples = terraceCurveBaked,
             heightMap = heightMapRaw
         };
-        baseMapJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle baseHandle = baseMapJob.Schedule(totalVoxels, 64);
 
         DetailSpireMapJob detailJob = new DetailSpireMapJob
         {
@@ -69,7 +69,7 @@ public class SpiresMapGenerator : MapGenerator
             breakageRes = RandomizerUtillity.RandomizeFloat(spireBreakageResolution, 0.01f, seed),
             heightMap = baseMapJob.heightMap
         };
-        detailJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle detailHandle = detailJob.Schedule(totalVoxels, 64, baseHandle);
 
         MapCleanupJob cleanupJob = new MapCleanupJob
         {
@@ -79,7 +79,7 @@ public class SpiresMapGenerator : MapGenerator
             inputHeights = detailJob.heightMap,
             outputHeights = heightMapCleaned
         };
-        cleanupJob.Schedule(totalVoxels, 64).Complete();
+        cleanupJob.Schedule(totalVoxels, 64, detailHandle).Complete();
 
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 

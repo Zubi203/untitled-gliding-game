@@ -49,7 +49,7 @@ public class MountainMapGenerator : MapGenerator
             caveDensityCurveYSamples = caveDensityCurveYBaked,
             heightMap = heightMapRaw
         };
-        terrainJob.Schedule(totalVoxels, 64).Complete();
+        JobHandle terrainHandle = terrainJob.Schedule(totalVoxels, 64);
 
         TerraceTerrainJob terraceJob = new TerraceTerrainJob
         {
@@ -59,7 +59,7 @@ public class MountainMapGenerator : MapGenerator
             inputMap = terrainJob.heightMap,
             outputMap = heightMapTerraced
         };
-        terraceJob.Schedule(totalColumns, 64).Complete();
+        JobHandle terraceHandle = terraceJob.Schedule(totalColumns, 64, terrainHandle);
 
         MapCleanupJob cleanupJob = new MapCleanupJob
         {
@@ -69,7 +69,7 @@ public class MountainMapGenerator : MapGenerator
             inputHeights = terraceJob.outputMap,
             outputHeights = heightMapCleaned
         };
-        cleanupJob.Schedule(totalVoxels, 64).Complete();
+        cleanupJob.Schedule(totalVoxels, 64, terraceHandle).Complete();
 
         marchingCubes.GenerateMesh(cleanupJob.outputHeights, w, h, d, seed, noiseScale);
 
