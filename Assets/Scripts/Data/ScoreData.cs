@@ -9,9 +9,9 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
 
     [Header("Display")]
     public string CurrentTimeDisplay;
-    public string TopSpeedDisplay;
     public string FinalTimeDisplay;
-    public string ComboCounterDisplay;
+    public string TopSpeedDisplay; 
+    public int ComboCounterDisplay;
 
     [Header("Speed")]
     private float topSpeed;

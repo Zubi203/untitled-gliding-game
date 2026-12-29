@@ -112,23 +112,30 @@ public class ColorGenerator : MonoBehaviour
                 if (secondaryHueOffset > 0)
                 {
                     float distanceToBlue = blueHue - secondaryHue;
-                    if (distanceToBlue > 0.5f)
+                    if (Mathf.Abs(distanceToBlue) > 0.5f)
                     {
                         skyHue = secondaryHue;
                         skySaturation = 0.08f;
                     }
-                    skyHue = Mathf.Repeat(secondaryHue + distanceToBlue / 2f, 1f);
+                    else
+                    {
+                        skyHue = Mathf.Repeat(secondaryHue + distanceToBlue / 2f, 1f);
+                    }
                 }
                 else
                 {
                     float distanceToBlue = (1f - blueHue) + secondaryHue;
-                    if (distanceToBlue > 0.5f)
+                    if (Mathf.Abs(distanceToBlue) > 0.5f)
                     {
                         skyHue = secondaryHue;
                         skySaturation = 0.08f;
+                        
                     }
-                    float offset = distanceToBlue / 2f;
-                    skyHue = Mathf.Repeat(secondaryHue - offset, 1f);
+                    else
+                    {
+                        float offset = distanceToBlue / 2f;
+                        skyHue = Mathf.Repeat(secondaryHue - offset, 1f);
+                    }
                 }
             }
             else if (secondaryHue > blueHue)
@@ -136,34 +143,40 @@ public class ColorGenerator : MonoBehaviour
                 if (secondaryHueOffset > 0)
                 {
                     float distanceToBlue = (1f - secondaryHue) + blueHue;
-                    if (distanceToBlue > 0.5f)
+                    if (Mathf.Abs(distanceToBlue) > 0.5f)
                     {
                         skyHue = secondaryHue;
                         skySaturation = 0.08f;
                     }
-                    float offset = distanceToBlue / 2f;
-                    skyHue = Mathf.Repeat(secondaryHue + offset, 1f);
+                    else
+                    {
+                        float offset = distanceToBlue / 2f;
+                        skyHue = Mathf.Repeat(secondaryHue + offset, 1f);
+                    }
                 }
                 else
                 {
                     float distanceToBlue = secondaryHue - blueHue;
-                    if (distanceToBlue > 0.5f)
+                    if (Mathf.Abs(distanceToBlue) > 0.5f)
                     {
                         skyHue = secondaryHue;
                         skySaturation = 0.08f;
                     }
-                    skyHue = Mathf.Repeat(secondaryHue - distanceToBlue / 2f, 1f);
+                    else
+                    {
+                        skyHue = Mathf.Repeat(secondaryHue - distanceToBlue / 2f, 1f);
+                    }
                 }
             }
         }
 
         //Generate Tertiary colors 1 and 2 (accent colors for walls)
-        float tertiary1Hue = Mathf.Repeat(primaryHue - secondaryHueOffset, 1f);
+        float tertiary1Hue = Mathf.Repeat(primaryHue - (secondaryHueOffset / 2), 1f);
         float tertiary1Saturation = RandomizerUtillity.RandomFloat(0.4f, 0.9f, colorSeed + 9u);
         float tertiary1Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 10u);
 
         float tertiary2Hue = Mathf.Repeat(primaryHue + 0.5f, 1f);
-        float tertiary2Saturation = RandomizerUtillity.RandomFloat(0.4f, 0.9f, colorSeed + 11u);
+        float tertiary2Saturation = RandomizerUtillity.RandomFloat(0.3f, 0.7f, colorSeed + 11u);
         float tertiary2Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 12u);
 
 
