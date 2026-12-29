@@ -63,18 +63,20 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DistributionThreshold: 0.65
     - _EdgeSharpness: 32
     - _NoiseScale: 1
     - _NormalThreshold: 1
+    - _PatternDistribution: 0.0015
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _SidesValue: 0.484
-    - _TopsValue: 0.275
+    - _SidesValue: 1
+    - _TopsValue: 1
     m_Colors:
-    - _KeyColor1: {r: 0.05166, g: 1, b: 0, a: 1}
-    - _KeyColor2: {r: 0.25190818, g: 0, b: 1, a: 1}
-    - _KeyColor3: {r: 1, g: 0, b: 0.05376649, a: 1}
-    - _KeyColor4: {r: 0.91396505, g: 0.65839136, b: 1, a: 1}
-    - _SideColorRatio: {r: 0, g: 0.55, b: 0.74, a: 0}
+    - _KeyColor1: {r: 0.29244635, g: 0.86576676, b: 0.5722668, a: 1}
+    - _KeyColor2: {r: 0.22966982, g: 0.24944036, b: 0.2658045, a: 1}
+    - _KeyColor3: {r: 0.22966982, g: 0.24944036, b: 0.2658045, a: 1}
+    - _KeyColor4: {r: 0.22966982, g: 0.24944036, b: 0.2658045, a: 1}
+    - _SideColorRatio: {r: 0, g: 0.53, b: 0.65, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
