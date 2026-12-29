@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine.SceneManagement;
 using SaveAndLoadSystem;
 using PooledAudioSystem;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Collider))]
 public class DestroyOnCrash : MonoBehaviour
@@ -30,12 +31,40 @@ public class DestroyOnCrash : MonoBehaviour
         }
     }
 
-    void Crash()
+    private void ShatterBodyWithPhysics()
     {
-        if (deathParticles != null)
+        if (!TryGetComponent(out Rigidbody playerRigidbody)) return;
+        Vector3 velocity = playerRigidbody.linearVelocity;
+        MeshRenderer[] cubes = GetComponentsInChildren<MeshRenderer>();
+
+        foreach (MeshRenderer cube in cubes)
         {
-            deathParticles.Play();
+            if (cube.gameObject.CompareTag("IgnorePlayer")) continue;
+            GameObject cubeObj = cube.gameObject;
+            cubeObj.transform.SetParent(null);
+
+            if (cubeObj.GetComponent<Collider>() == null)
+            {
+                cubeObj.AddComponent<BoxCollider>();
+            }
+
+            Rigidbody rb = cubeObj.GetComponent<Rigidbody>();
+            if (rb == null)
+            {
+                rb = cubeObj.AddComponent<Rigidbody>();
+            }
+
+            rb.linearDamping = 1f;
+            rb.mass = cubeObj.transform.localScale.x * cubeObj.transform.localScale.y * cubeObj.transform.localScale.z;
+            rb.mass *= 2;
+            rb.AddForce(velocity.normalized * 5f, ForceMode.Impulse);
         }
+    }
+
+    private void Crash()
+    {
+        if (deathParticles != null) deathParticles.Play();
+        ShatterBodyWithPhysics();
 
         if (audioManager != null && soundData != null)
         {

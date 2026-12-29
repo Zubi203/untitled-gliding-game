@@ -9,9 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1812119917411226051}
-  - component: {fileID: 4202686709450359656}
   - component: {fileID: 5698429619308583301}
-  m_Layer: 0
+  - component: {fileID: 4202686709450359656}
+  m_Layer: 6
   m_Name: Wings
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -35,22 +35,6 @@ Transform:
   - {fileID: 7942541151785089701}
   m_Father: {fileID: 3021136286431690139}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4202686709450359656
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 35317223746747354}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 07f4542f19b2ecd4cb70587627abec1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProceduralWings
-  wingRoot: {fileID: 1255081067708224783}
-  attachPoint: {fileID: 3552319325693948102}
-  wingSegmentParent: {fileID: 6721264122208804899}
-  distanceBetweenSegments: 2.9
 --- !u!114 &5698429619308583301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67,6 +51,22 @@ MonoBehaviour:
   attachPoint: {fileID: 2700259750896488602}
   wingSegmentParent: {fileID: 7942541151785089701}
   distanceBetweenSegments: 2.9
+--- !u!114 &4202686709450359656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35317223746747354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07f4542f19b2ecd4cb70587627abec1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProceduralWings
+  wingRoot: {fileID: 1255081067708224783}
+  attachPoint: {fileID: 3552319325693948102}
+  wingSegmentParent: {fileID: 6721264122208804899}
+  distanceBetweenSegments: 2.9
 --- !u!1 &76611881505162499
 GameObject:
   m_ObjectHideFlags: 0
@@ -78,7 +78,7 @@ GameObject:
   - component: {fileID: 3562544207349074667}
   - component: {fileID: 6325964155215432070}
   - component: {fileID: 5270527880371686259}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: UpperLid
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -168,7 +168,7 @@ GameObject:
   - component: {fileID: 3611480349340294542}
   - component: {fileID: 5210932053668990969}
   - component: {fileID: 5839510985165012175}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TailLower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -259,7 +259,7 @@ GameObject:
   - component: {fileID: 7811136948491556807}
   - component: {fileID: 8238553587453935112}
   - component: {fileID: 5932497614588651524}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LFoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -347,7 +347,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8933966417186695958}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegEndTip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -380,7 +380,7 @@ GameObject:
   - component: {fileID: 1990360984135984525}
   - component: {fileID: 469061203973798758}
   - component: {fileID: 7659943183019934196}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RFoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -547,7 +547,7 @@ GameObject:
   - component: {fileID: 7324806858065539099}
   m_Layer: 7
   m_Name: Sphere
-  m_TagString: Untagged
+  m_TagString: IgnorePlayer
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -635,7 +635,7 @@ GameObject:
   - component: {fileID: 7953082260850197698}
   - component: {fileID: 6032989668731264680}
   - component: {fileID: 3218958422926463266}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (22)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3149,7 +3149,7 @@ GameObject:
   - component: {fileID: 9013300272600506516}
   - component: {fileID: 3230483318815918007}
   - component: {fileID: 4538060175383946916}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (14)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3237,7 +3237,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2318933136343270678}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegMiddle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3272,7 +3272,7 @@ GameObject:
   - component: {fileID: 3640470696841127526}
   - component: {fileID: 1710466365423259877}
   - component: {fileID: 5887223097569496689}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (15)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3360,7 +3360,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4138428006342381836}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3410,7 +3410,7 @@ GameObject:
   - component: {fileID: 193780504372205102}
   - component: {fileID: 6412096733689061660}
   - component: {fileID: 3267744291252162237}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (19)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3500,7 +3500,7 @@ GameObject:
   - component: {fileID: 4092714471525037713}
   - component: {fileID: 3138943681520040677}
   - component: {fileID: 1986476275770040696}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (41)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3588,7 +3588,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4747414273691090030}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Lower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3637,13 +3637,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1322844487888940666}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 1.85, z: 1.9300003}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2229713125018047543}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!198 &5063654227217389564
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -3681,7 +3681,7 @@ ParticleSystem:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  moveWithTransform: 0
+  moveWithTransform: 1
   moveWithCustomTransform: {fileID: 0}
   scalingMode: 1
   randomSeed: 0
@@ -3708,8 +3708,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 25
-      minScalar: 1
+      scalar: 30
+      minScalar: 5
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -3790,7 +3790,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.8
+      scalar: 0.7
       minScalar: 0.1
       maxCurve:
         serializedVersion: 2
@@ -3897,8 +3897,8 @@ ParticleSystem:
     rotation3D: 0
     gravityModifier:
       serializedVersion: 3
-      minMaxState: 1
-      scalar: 5
+      minMaxState: 0
+      scalar: 1
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -3943,13 +3943,13 @@ ParticleSystem:
     serializedVersion: 6
     enabled: 1
     type: 0
-    angle: 25
+    angle: 33.7
     length: 5
     boxThickness: {x: 0, y: 0, z: 0}
-    radiusThickness: 1
+    radiusThickness: 0
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 0}
+    m_Rotation: {x: -89.99, y: 0, z: 0}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -4078,7 +4078,7 @@ ParticleSystem:
       countCurve:
         serializedVersion: 3
         minMaxState: 0
-        scalar: 50
+        scalar: 70
         minScalar: 30
         maxCurve:
           serializedVersion: 2
@@ -4096,7 +4096,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
   SizeModule:
-    enabled: 0
+    enabled: 1
     curve:
       serializedVersion: 3
       minMaxState: 1
@@ -4107,22 +4107,22 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0
-          inSlope: 0
-          outSlope: 1
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 0.33333334
-          outWeight: 0.33333334
-        - serializedVersion: 3
-          time: 1
           value: 1
-          inSlope: 1
+          inSlope: 0
           outSlope: 0
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.33333334
-          outWeight: 0.33333334
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: -2
+          outSlope: -2
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -4589,9 +4589,9 @@ ParticleSystem:
     m_Mode: 0
     m_Curve:
       serializedVersion: 3
-      minMaxState: 0
-      scalar: 0.98
-      minScalar: 0
+      minMaxState: 3
+      scalar: 5.01
+      minScalar: 1.11
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -4618,7 +4618,25 @@ ParticleSystem:
         m_RotationOrder: 4
       minCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -5176,7 +5194,7 @@ ParticleSystem:
     range: {x: 0, y: 1}
     separateAxes: 0
   RotationBySpeedModule:
-    enabled: 0
+    enabled: 1
     x:
       serializedVersion: 3
       minMaxState: 0
@@ -5214,7 +5232,7 @@ ParticleSystem:
     curve:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 0.7853982
+      scalar: 1.5707963
       minScalar: 0.7853982
       maxCurve:
         serializedVersion: 2
@@ -5364,7 +5382,7 @@ ParticleSystem:
     radiusScale: 1
     collidesWith:
       serializedVersion: 2
-      m_Bits: 256
+      m_Bits: 320
     maxCollisionShapes: 256
     quality: 0
     voxelSize: 0.5
@@ -5985,7 +6003,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8004687845519349565}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Middle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6019,7 +6037,7 @@ GameObject:
   - component: {fileID: 4311978311961326315}
   - component: {fileID: 2453283764389528503}
   - component: {fileID: 8013473008652404697}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (21)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8481,7 +8499,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7800978651745437570}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8515,7 +8533,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3021136286431690139}
   - component: {fileID: 4980627902226498196}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8583,7 +8601,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1943469703257825728}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegMiddle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8616,7 +8634,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4621170425401696470}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8649,7 +8667,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4396163734654955770}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Neck1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8683,7 +8701,7 @@ GameObject:
   m_Component:
   - component: {fileID: 277575255352022144}
   - component: {fileID: 3988747800373306031}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LegRig
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8923,7 +8941,7 @@ GameObject:
   - component: {fileID: 8074548038770405880}
   - component: {fileID: 5110273914198410074}
   - component: {fileID: 3801715531849940019}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LowerLid
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9013,7 +9031,7 @@ GameObject:
   - component: {fileID: 8393081186309218402}
   - component: {fileID: 9023616418306182270}
   - component: {fileID: 7488604605832730649}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (13)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9103,7 +9121,7 @@ GameObject:
   - component: {fileID: 6938017676848314501}
   - component: {fileID: 6641739025028001727}
   - component: {fileID: 835683916033837950}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: NeckUpper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11510,9 +11528,9 @@ GameObject:
   - component: {fileID: 4391000730577823302}
   - component: {fileID: 8015607461836346314}
   - component: {fileID: 131942437991189104}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: PlayerModel
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -11631,7 +11649,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5071519330106800905}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegEnd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11695,7 +11713,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5337594588238637555}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegIKConstraint_target
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14026,7 +14044,7 @@ GameObject:
   - component: {fileID: 4713285185148031202}
   - component: {fileID: 7920309740850897302}
   - component: {fileID: 6956585284315154054}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RCalf
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14116,7 +14134,7 @@ GameObject:
   - component: {fileID: 8589846806610957078}
   - component: {fileID: 6318866280418580071}
   - component: {fileID: 7404482086894757783}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (18)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14206,7 +14224,7 @@ GameObject:
   - component: {fileID: 8478684909127794836}
   - component: {fileID: 1413546462589160586}
   - component: {fileID: 2240082151243968015}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14325,7 +14343,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7942541151785089701}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14358,7 +14376,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3010012634073524668}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegIKConstraint_target
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14391,7 +14409,7 @@ GameObject:
   - component: {fileID: 7119659556828961851}
   - component: {fileID: 1628879009420648939}
   - component: {fileID: 2315615647280547986}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pupil
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14479,7 +14497,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6366518959526030155}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: HeadTip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14676,7 +14694,7 @@ GameObject:
   - component: {fileID: 7528899458747804954}
   - component: {fileID: 8995459235267617165}
   - component: {fileID: 4460582631207200030}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LWingMiddle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15012,7 +15030,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6377554268882215248}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TailRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15047,7 +15065,7 @@ GameObject:
   - component: {fileID: 4929774797163377204}
   - component: {fileID: 8094977642099220283}
   - component: {fileID: 5968150872210284773}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: PlayerLegs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15148,7 +15166,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9138709075956524988}
   - component: {fileID: 7895312033037057331}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: WingTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15448,7 +15466,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2700259750896488602}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LWingAttachPoint (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15481,7 +15499,7 @@ GameObject:
   - component: {fileID: 5070378085428282600}
   - component: {fileID: 8044242615586249084}
   - component: {fileID: 5707426654109274311}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (40)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15571,7 +15589,7 @@ GameObject:
   - component: {fileID: 7439373904273432621}
   - component: {fileID: 1238523801747362661}
   - component: {fileID: 8721447885414485920}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (42)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15661,7 +15679,7 @@ GameObject:
   - component: {fileID: 4584625841409426707}
   - component: {fileID: 279737702276890317}
   - component: {fileID: 524276280627979801}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: REye
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15754,7 +15772,7 @@ GameObject:
   - component: {fileID: 1813831668032876077}
   - component: {fileID: 3576987818215923125}
   - component: {fileID: 8597253477885069822}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RWingLower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15845,7 +15863,7 @@ GameObject:
   - component: {fileID: 513183038099080999}
   - component: {fileID: 1065857960452475346}
   - component: {fileID: 549855401883605695}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Crest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15935,7 +15953,7 @@ GameObject:
   - component: {fileID: 8186275500047456524}
   - component: {fileID: 8232641384791787699}
   - component: {fileID: 4427397435236941721}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RThigh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16025,7 +16043,7 @@ GameObject:
   - component: {fileID: 4075975503921963033}
   - component: {fileID: 5822567738118172559}
   - component: {fileID: 1274955805085159691}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TailUpper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16113,7 +16131,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7800469962173382906}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TailAttachPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16144,7 +16162,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7126881114771600017}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16179,7 +16197,7 @@ GameObject:
   - component: {fileID: 6207304850976434697}
   - component: {fileID: 8443315185261476437}
   - component: {fileID: 6397877502890981507}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (23)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16269,7 +16287,7 @@ GameObject:
   - component: {fileID: 342454575925101707}
   - component: {fileID: 2296178175481666660}
   - component: {fileID: 825132852243047756}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LCalf
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16357,7 +16375,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6265797137139352240}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LWingRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16450,7 +16468,7 @@ GameObject:
   - component: {fileID: 286859204043588921}
   - component: {fileID: 3905921566303518520}
   - component: {fileID: 191474025363666429}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LThigh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16540,7 +16558,7 @@ GameObject:
   - component: {fileID: 883960199904601613}
   - component: {fileID: 2358259131272897922}
   - component: {fileID: 4653557498419266098}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16631,7 +16649,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6721264122208804899}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16665,7 +16683,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5081127023220728313}
   - component: {fileID: 8277237499358575505}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: WingTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16817,7 +16835,7 @@ GameObject:
   - component: {fileID: 593884524379668389}
   - component: {fileID: 1324148138791307048}
   - component: {fileID: 1570283946697370789}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (16)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16905,7 +16923,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3552319325693948102}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RWingAttachPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16937,7 +16955,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1889640834621474728}
   - component: {fileID: 1007057600538980554}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: HeadRig
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16985,7 +17003,7 @@ GameObject:
   - component: {fileID: 3458441718827464852}
   - component: {fileID: 9076092306764555295}
   - component: {fileID: 8984645375420765892}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: NeckLower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17075,7 +17093,7 @@ GameObject:
   - component: {fileID: 1817931068010471861}
   - component: {fileID: 6724689272057322889}
   - component: {fileID: 6348164971118608471}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (12)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19508,7 +19526,7 @@ GameObject:
   - component: {fileID: 1334655948315201544}
   - component: {fileID: 5861735201954245360}
   - component: {fileID: 4678318833702294260}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LowerJaw
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19598,7 +19616,7 @@ GameObject:
   - component: {fileID: 5191266443479267165}
   - component: {fileID: 5512365319407129394}
   - component: {fileID: 5710832618066081000}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: UpperLid
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19686,7 +19704,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7921596068704159896}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegIKConstraint_hint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22033,7 +22051,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3487316859703825603}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegEnd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22120,7 +22138,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7932935416207748271}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Eyes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22155,7 +22173,7 @@ GameObject:
   - component: {fileID: 3641576055287375397}
   - component: {fileID: 8906519600916732328}
   - component: {fileID: 2023021425077527341}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LEye
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22295,7 +22313,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1255081067708224783}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RWingRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22330,7 +22348,7 @@ GameObject:
   - component: {fileID: 7170295108730218832}
   - component: {fileID: 4002270794606952266}
   - component: {fileID: 6669121333406189356}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RWingMiddle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22419,7 +22437,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8323122851372238223}
   - component: {fileID: 8926345905690806431}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22468,7 +22486,7 @@ GameObject:
   - component: {fileID: 9045602342144506485}
   - component: {fileID: 6143122883622034408}
   - component: {fileID: 3967951522860142374}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RWingUpper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22556,7 +22574,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4826078649941843063}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Neck2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22591,7 +22609,7 @@ GameObject:
   - component: {fileID: 8279666409554378359}
   - component: {fileID: 8845339060189469193}
   - component: {fileID: 8075305072973429790}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LowerLid
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22710,7 +22728,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2921451629820101498}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Middle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22744,7 +22762,7 @@ GameObject:
   - component: {fileID: 114715844641777238}
   - component: {fileID: 578389861253112001}
   - component: {fileID: 1219380463719612815}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LWingUpper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22832,7 +22850,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6472820612365660575}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Lower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22864,7 +22882,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 909481979693200891}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegEndTip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22899,7 +22917,7 @@ GameObject:
   - component: {fileID: 3209902451143713668}
   m_Layer: 7
   m_Name: WindEffect
-  m_TagString: Untagged
+  m_TagString: IgnorePlayer
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -22987,7 +23005,7 @@ GameObject:
   - component: {fileID: 5494616056625722999}
   - component: {fileID: 7293208361226584814}
   - component: {fileID: 4700252648332301951}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Pupil
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -23106,8 +23124,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7464708946398804552}
-  - component: {fileID: 8815864766590656039}
   - component: {fileID: 567570773981999350}
+  - component: {fileID: 8815864766590656039}
   m_Layer: 0
   m_Name: PlayerAnimation
   m_TagString: Untagged
@@ -23134,36 +23152,6 @@ Transform:
   - {fileID: 596069336804299490}
   m_Father: {fileID: 2229713125018047543}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8815864766590656039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8399911339014477425}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b796035ba49ac648b5a202a10597628, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  inputHandler: {fileID: 7343187318014395313}
-  legMaxDampDistance: 1
-  maxHeadTargetExtendDistance: 4
-  minHeadTargetExtendDistance: 3
-  wingRotateSpeed: 10000
-  wingLerpSpeed: 10000
-  headIKConstraint: {fileID: 3516262966884645902}
-  leftLegDampConstraint: {fileID: 3056807200089544670}
-  rightLegDampConstraint: {fileID: 4342237347120183211}
-  wingIdleRotation: {x: 0, y: 0, z: 10}
-  wingFlapStartRotation: {x: 30, y: 10, z: 80}
-  wingFlapEndRotation: {x: 30, y: -10, z: -90}
-  wingDiveRotation: {x: 35, y: 75, z: 10}
-  leftWingRoot: {fileID: 6265797137139352240}
-  rightWingRoot: {fileID: 1255081067708224783}
-  headTarget: {fileID: 221512280670926678}
-  neckBase: {fileID: 4396163734654955770}
-  WingSpreadWeight: 0
 --- !u!114 &567570773981999350
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23238,6 +23226,36 @@ MonoBehaviour:
     value: {x: 70, y: 0, z: 0}
   - key: 3
     value: {x: -70, y: 0, z: 0}
+--- !u!114 &8815864766590656039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8399911339014477425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b796035ba49ac648b5a202a10597628, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  inputHandler: {fileID: 7343187318014395313}
+  legMaxDampDistance: 1
+  maxHeadTargetExtendDistance: 4
+  minHeadTargetExtendDistance: 3
+  wingRotateSpeed: 10000
+  wingLerpSpeed: 10000
+  headIKConstraint: {fileID: 3516262966884645902}
+  leftLegDampConstraint: {fileID: 3056807200089544670}
+  rightLegDampConstraint: {fileID: 4342237347120183211}
+  wingIdleRotation: {x: 0, y: 0, z: 10}
+  wingFlapStartRotation: {x: 30, y: 10, z: 80}
+  wingFlapEndRotation: {x: 30, y: -10, z: -90}
+  wingDiveRotation: {x: 35, y: 75, z: 10}
+  leftWingRoot: {fileID: 6265797137139352240}
+  rightWingRoot: {fileID: 1255081067708224783}
+  headTarget: {fileID: 221512280670926678}
+  neckBase: {fileID: 4396163734654955770}
+  WingSpreadWeight: 0
 --- !u!1 &8513567770862421512
 GameObject:
   m_ObjectHideFlags: 0
@@ -23249,7 +23267,7 @@ GameObject:
   - component: {fileID: 6799502819849733656}
   - component: {fileID: 6245781225987140725}
   - component: {fileID: 5502747524900731373}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LWingLower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -23391,7 +23409,7 @@ GameObject:
   - component: {fileID: 8694488465112548685}
   - component: {fileID: 4554328454738658779}
   - component: {fileID: 4001107975369627793}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (20)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -23481,7 +23499,7 @@ GameObject:
   - component: {fileID: 4853951977546104284}
   - component: {fileID: 3516262966884645902}
   - component: {fileID: 7946051521470491727}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: HeadConstraint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -23698,6 +23716,9 @@ MonoBehaviour:
   - {fileID: 8399911339014477425}
   scriptsToDisable:
   - {fileID: 8389790411407387177}
+  - {fileID: 567570773981999350}
+  - {fileID: 4202686709450359656}
+  - {fileID: 5698429619308583301}
   deathParticles: {fileID: 5063654227217389564}
 --- !u!114 &8680621266058039951
 MonoBehaviour:
@@ -24151,7 +24172,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2265434623301272722}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegIKConstraint_hint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24184,7 +24205,7 @@ GameObject:
   - component: {fileID: 3045047488082532413}
   - component: {fileID: 5706974693058100435}
   - component: {fileID: 3056807200089544670}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LLegIKConstraint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24260,7 +24281,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3594119904710920791}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: HeadRig_hint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24293,7 +24314,7 @@ GameObject:
   - component: {fileID: 4367102947515860366}
   - component: {fileID: 2353389163433977931}
   - component: {fileID: 6072121419939868593}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (17)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24383,7 +24404,7 @@ GameObject:
   - component: {fileID: 2169464737175152973}
   - component: {fileID: 6232248175187855335}
   - component: {fileID: 4342237347120183211}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: RLegIKConstraint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
