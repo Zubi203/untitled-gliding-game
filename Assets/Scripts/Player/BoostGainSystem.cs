@@ -178,11 +178,11 @@ public class BoostGainSystem : MonoBehaviour
             BoostGainTiers comboTier = BoostGainTiers.Nice;
             if(highestWallCount <= comboThresholds[BoostGainTiers.Nice])
             {
-                comboTier = (closestDistance < wallDetectionRange / 2) ? BoostGainTiers.Great : BoostGainTiers.Nice;
+                comboTier = (closestDistance < wallDetectionRange / 3) ? BoostGainTiers.Great : BoostGainTiers.Nice;
             }
             else if (highestWallCount <= comboThresholds[BoostGainTiers.Great])
             {
-                comboTier = (closestDistance < wallDetectionRange / 2) ? BoostGainTiers.Perfect : BoostGainTiers.Great;
+                comboTier = (closestDistance < wallDetectionRange / 3) ? BoostGainTiers.Perfect : BoostGainTiers.Great;
             }
             else
             {
