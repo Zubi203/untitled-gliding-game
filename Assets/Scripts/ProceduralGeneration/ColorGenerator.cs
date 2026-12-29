@@ -98,21 +98,36 @@ public class ColorGenerator : MonoBehaviour
         //Set Fog and Sky Color
         float blueHue = 0.65f;
         float skyHue = blueHue;
+        float skySaturation = 0.2f;
         if ((primaryHue > blueHue && secondaryHue < blueHue) || (primaryHue < blueHue && secondaryHue > blueHue))
         {
-            skyHue = Mathf.Repeat(secondaryHue + secondaryHueOffset, 1f);
+            skyHue = secondaryHue;
+            skySaturation = 0.08f;
         }
         else
         {
+
             if (secondaryHue < blueHue)
             {
                 if (secondaryHueOffset > 0)
                 {
-                    skyHue = Mathf.Repeat(secondaryHue + (blueHue - secondaryHue) / 2f, 1f);
+                    float distanceToBlue = blueHue - secondaryHue;
+                    if (distanceToBlue > 0.5f)
+                    {
+                        skyHue = secondaryHue;
+                        skySaturation = 0.08f;
+                    }
+                    skyHue = Mathf.Repeat(secondaryHue + distanceToBlue / 2f, 1f);
                 }
                 else
                 {
-                    float offset = ((1f - blueHue) + secondaryHue) / 2;
+                    float distanceToBlue = (1f - blueHue) + secondaryHue;
+                    if (distanceToBlue > 0.5f)
+                    {
+                        skyHue = secondaryHue;
+                        skySaturation = 0.08f;
+                    }
+                    float offset = distanceToBlue / 2f;
                     skyHue = Mathf.Repeat(secondaryHue - offset, 1f);
                 }
             }
@@ -120,27 +135,51 @@ public class ColorGenerator : MonoBehaviour
             {
                 if (secondaryHueOffset > 0)
                 {
-                    float offset = ((1f - secondaryHue) + blueHue) / 2f;
+                    float distanceToBlue = (1f - secondaryHue) + blueHue;
+                    if (distanceToBlue > 0.5f)
+                    {
+                        skyHue = secondaryHue;
+                        skySaturation = 0.08f;
+                    }
+                    float offset = distanceToBlue / 2f;
                     skyHue = Mathf.Repeat(secondaryHue + offset, 1f);
                 }
                 else
                 {
-                    skyHue = Mathf.Repeat(secondaryHue - (secondaryHue -  blueHue) / 2f, 1f);
+                    float distanceToBlue = secondaryHue - blueHue;
+                    if (distanceToBlue > 0.5f)
+                    {
+                        skyHue = secondaryHue;
+                        skySaturation = 0.08f;
+                    }
+                    skyHue = Mathf.Repeat(secondaryHue - distanceToBlue / 2f, 1f);
                 }
             }
         }
 
+        //Generate Tertiary colors 1 and 2 (accent colors for walls)
+        float tertiary1Hue = Mathf.Repeat(primaryHue - secondaryHueOffset, 1f);
+        float tertiary1Saturation = RandomizerUtillity.RandomFloat(0.4f, 0.9f, colorSeed + 9u);
+        float tertiary1Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 10u);
+
+        float tertiary2Hue = Mathf.Repeat(primaryHue + 0.5f, 1f);
+        float tertiary2Saturation = RandomizerUtillity.RandomFloat(0.4f, 0.9f, colorSeed + 11u);
+        float tertiary2Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 12u);
+
+
         Color primary = Color.HSVToRGB(primaryHue, primarySaturation, primaryValue);
         Color secondary = Color.HSVToRGB(secondaryHue, secondarySaturation, secondaryValue);
-        Color fogColor = Color.HSVToRGB(skyHue, 0.2f, 1f);
-        Color skyColor = Color.HSVToRGB(skyHue, 0.2f, 1f);
+        Color tertiary1 = Color.HSVToRGB(tertiary1Hue, tertiary1Saturation, tertiary1Value);
+        Color tertiary2 = Color.HSVToRGB(tertiary2Hue, tertiary2Saturation, tertiary2Value);
+        Color fogColor = Color.HSVToRGB(skyHue, skySaturation, 1f);
+        Color skyColor = Color.HSVToRGB(skyHue, skySaturation, 1f);
 
         if (applyColorToTerrain)
         {
             terrainMaterial.SetColor("_KeyColor1", primary);
             terrainMaterial.SetColor("_KeyColor2", secondary);
-            terrainMaterial.SetColor("_KeyColor3", secondary);
-            terrainMaterial.SetColor("_KeyColor4", secondary);
+            terrainMaterial.SetColor("_KeyColor3", tertiary1);
+            terrainMaterial.SetColor("_KeyColor4", tertiary2);
         }
         skyMaterial.SetColor("_SkyColor", skyColor);
         portalMaterial.SetColor("_PortalColor", primary);
