@@ -214,6 +214,7 @@ public class ColorGenerator : MonoBehaviour
         Color tertiary2 = Color.HSVToRGB(tertiary2Hue, tertiary2Saturation, tertiary2Value);
         Color fogColor = Color.HSVToRGB(skyHue, fogSaturation, 1f);
         Color skyColor = Color.HSVToRGB(skyHue, skySaturation, 1f);
+        Color portalColor = Color.HSVToRGB(tertiary2Hue, 0.8f, tertiary2Value);
 
         if (applyColorToTerrain)
         {
@@ -223,7 +224,7 @@ public class ColorGenerator : MonoBehaviour
             terrainMaterial.SetColor("_KeyColor4", tertiary2);
         }
         skyMaterial.SetColor("_SkyColor", skyColor);
-        portalMaterial.SetColor("_PortalColor", tertiary2);
+        portalMaterial.SetColor("_PortalColor", portalColor);
 
         RenderSettings.fog = true;
         RenderSettings.fogColor = fogColor;
