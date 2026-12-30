@@ -58,6 +58,6 @@ Material:
     - _QueueControl: 1
     - _QueueOffset: 0
     m_Colors:
-    - _PortalColor: {r: 0.81515956, g: 0.4998742, b: 0.23205827, a: 1}
+    - _PortalColor: {r: 0.30242634, g: 0.8696943, b: 0.35183445, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -1,16 +1,21 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Fog : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        SetColor();
     }
-
-    // Update is called once per frame
-    void Update()
+    private void SetColor()
     {
-        
+        ParticleSystem[] fogParticles = GetComponentsInChildren<ParticleSystem>();
+        Color color = RenderSettings.fogColor;
+
+        foreach (ParticleSystem particles in fogParticles)
+        {
+            var main = particles.main;
+            main.startColor = color;
+        }
     }
 }

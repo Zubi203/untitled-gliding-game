@@ -8,7 +8,8 @@ public class CameraTracking : MonoBehaviour
     [SerializeField] private float maxCameraSmoothingRange = 30f;
     [SerializeField] private Vector3 offset;
     [SerializeField] private float maxVerticalRotation = 30f;
-
+    [SerializeField] private float targetMaxSpeed = 600f;
+    private Rigidbody targetRigidbody;
     private Vector3 currentVelocity;
 
     void FixedUpdate()
@@ -28,9 +29,17 @@ public class CameraTracking : MonoBehaviour
         Vector3 targetPos = target.position + offset;
         float distanceToTarget = Vector3.Distance(transform.position, targetPos);
 
+        float currentSmoothing = smoothing;
+        if (target.TryGetComponent(out Rigidbody rb))
+        {
+            float speedPercent = 1f - (rb.linearVelocity.magnitude / targetMaxSpeed);
+            currentSmoothing *= speedPercent;
+        }
+        currentSmoothing = Mathf.Clamp(currentSmoothing, 0f, smoothing);
+
         if (distanceToTarget < maxCameraSmoothingRange)
         {
-            Vector3 interpolatedPos = Vector3.SmoothDamp(transform.position, targetPos, ref currentVelocity, smoothing);
+            Vector3 interpolatedPos = Vector3.SmoothDamp(transform.position, targetPos, ref currentVelocity, currentSmoothing);
             transform.position = interpolatedPos;
         }
         else

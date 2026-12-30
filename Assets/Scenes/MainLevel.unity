@@ -867,6 +867,7 @@ MonoBehaviour:
   applyColorToTerrain: 1
   skyMaterial: {fileID: 2100000, guid: f02d14ed3e68de8428fff6f572189130, type: 2}
   portalMaterial: {fileID: 2100000, guid: 801fd9ad1ef2bf94d92bee6f2f7ac21d, type: 2}
+  fog: {fileID: 1338701154}
 --- !u!1 &178673726
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class ColorGenerator : MonoBehaviour
@@ -169,14 +170,38 @@ public class ColorGenerator : MonoBehaviour
                 }
             }
         }
+        float fogSaturation = 0f;
+        ColorRange fogSaturationRange = (RandomizerUtillity.RandomInt(0, 2, colorSeed + 12u) < 1) ? ColorRange.Low : ColorRange.High;
+        if ((skyHue >= 0.16f && skyHue <= 0.55) || (skyHue >= 0.67f && skyHue <= 0.85))
+        {
+            if (fogSaturationRange == ColorRange.Low)
+            {
+                fogSaturation = RandomizerUtillity.RandomFloat(0.05f, 0.1f, colorSeed + 13u);
+            }
+            else
+            {
+                fogSaturation = RandomizerUtillity.RandomFloat(0.35f, 0.55f, colorSeed + 13u);
+            }
+        }
+        else
+        {
+            if (fogSaturationRange == ColorRange.Low)
+            {
+                fogSaturation = RandomizerUtillity.RandomFloat(0.05f, 0.1f, colorSeed + 13u);
+            }
+            else
+            {
+                fogSaturation = RandomizerUtillity.RandomFloat(0.45f, 0.8f, colorSeed + 13u);
+            }
+        }
 
         //Generate Tertiary colors 1 and 2 (accent colors for walls)
         float tertiary1Hue = Mathf.Repeat(primaryHue - (secondaryHueOffset / 2), 1f);
-        float tertiary1Saturation = RandomizerUtillity.RandomFloat(0.4f, 0.9f, colorSeed + 9u);
+        float tertiary1Saturation = RandomizerUtillity.RandomFloat(0.3f, 0.7f, colorSeed + 9u);
         float tertiary1Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 10u);
 
         float tertiary2Hue = Mathf.Repeat(primaryHue + 0.5f, 1f);
-        float tertiary2Saturation = RandomizerUtillity.RandomFloat(0.3f, 0.7f, colorSeed + 11u);
+        float tertiary2Saturation = RandomizerUtillity.RandomFloat(0.2f, 0.55f, colorSeed + 11u);
         float tertiary2Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 12u);
 
 
@@ -184,7 +209,7 @@ public class ColorGenerator : MonoBehaviour
         Color secondary = Color.HSVToRGB(secondaryHue, secondarySaturation, secondaryValue);
         Color tertiary1 = Color.HSVToRGB(tertiary1Hue, tertiary1Saturation, tertiary1Value);
         Color tertiary2 = Color.HSVToRGB(tertiary2Hue, tertiary2Saturation, tertiary2Value);
-        Color fogColor = Color.HSVToRGB(skyHue, skySaturation, 1f);
+        Color fogColor = Color.HSVToRGB(skyHue, fogSaturation, 1f);
         Color skyColor = Color.HSVToRGB(skyHue, skySaturation, 1f);
 
         if (applyColorToTerrain)

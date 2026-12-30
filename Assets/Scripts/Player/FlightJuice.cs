@@ -63,6 +63,7 @@ public class FlightJuice : MonoBehaviour
         float currentSpeedPercent = currentSpeed / maxPlayerSpeed;
         float cameraFOVRange = maxCameraFOV - minCameraFOV;
         currentCameraFOV = minCameraFOV + (cameraFOVRange * currentSpeedPercent);
+        currentCameraFOV = Mathf.Clamp(currentCameraFOV, minCameraFOV, maxCameraFOV);
         
 
     }
