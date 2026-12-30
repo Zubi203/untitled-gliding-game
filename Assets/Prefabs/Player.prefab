@@ -15336,7 +15336,7 @@ Transform:
   m_GameObject: {fileID: 4845890888035492545}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3, z: -15}
+  m_LocalPosition: {x: 0, y: 2.5, z: -8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17199,7 +17199,7 @@ Transform:
   m_GameObject: {fileID: 6570807022584374284}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.79, z: -1.4099998}
+  m_LocalPosition: {x: 0, y: -0.04, z: 5.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17252,8 +17252,8 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 2
-      minScalar: 1
+      scalar: 1.5
+      minScalar: 0.5
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -17369,8 +17369,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 12
-      minScalar: 7
+      scalar: 10
+      minScalar: 5
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -17545,7 +17545,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 0.5
+      value: 0.3
       mode: 0
       spread: 0
       speed:
@@ -19501,7 +19501,7 @@ ParticleSystemRenderer:
   m_EnableGPUInstancing: 1
   m_ApplyActiveColorSpace: 1
   m_AllowRoll: 1
-  m_FreeformStretching: 0
+  m_FreeformStretching: 1
   m_RotateWithStretchDirection: 1
   m_UseCustomVertexStreams: 0
   m_VertexStreams: 00010304y
@@ -22953,7 +22953,7 @@ MeshRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7931721451443603675}
   m_Enabled: 1
-  m_CastShadows: 1
+  m_CastShadows: 0
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -23209,7 +23209,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   tailScaleMultiplier: 1
   tailParent: {fileID: 4138428006342381836}
-  distanceBetweenTailSegments: 0.8
+  distanceBetweenTailSegments: 0.6
   tailAttachPoint: {fileID: 7800469962173382906}
   tailRoot: {fileID: 6377554268882215248}
   tailAngleThreshold: 15
@@ -23741,7 +23741,7 @@ MonoBehaviour:
   minChromaticAbberationIntensity: 0
   maxChromaticAbberationIntensity: 0.7
   minDepthOfFieldAperture: 8
-  maxDepthOfFieldAperture: 14
+  maxDepthOfFieldAperture: 32
 --- !u!114 &5177438427304244949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23986,7 +23986,7 @@ MonoBehaviour:
   - key: 2
     value: Perfect!
   comboBufferDuration: 0.3
-  maxShakeIntensity: 1
+  maxShakeIntensity: 0.8
   shakeLerpSpeed: 15
   maxPlayerSpeed: 600
   shakeCurve:

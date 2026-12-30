@@ -223,7 +223,7 @@ public class ColorGenerator : MonoBehaviour
             terrainMaterial.SetColor("_KeyColor4", tertiary2);
         }
         skyMaterial.SetColor("_SkyColor", skyColor);
-        portalMaterial.SetColor("_PortalColor", primary);
+        portalMaterial.SetColor("_PortalColor", tertiary2);
 
         RenderSettings.fog = true;
         RenderSettings.fogColor = fogColor;

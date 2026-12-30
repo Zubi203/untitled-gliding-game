@@ -35,7 +35,7 @@ public class CameraTracking : MonoBehaviour
             float speedPercent = 1f - (rb.linearVelocity.magnitude / targetMaxSpeed);
             currentSmoothing *= speedPercent;
         }
-        currentSmoothing = Mathf.Clamp(currentSmoothing, 0f, smoothing);
+        currentSmoothing = Mathf.Clamp(currentSmoothing, 0.005f, smoothing);
 
         if (distanceToTarget < maxCameraSmoothingRange)
         {
