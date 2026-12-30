@@ -73,10 +73,10 @@ Material:
     - _SidesValue: 1
     - _TopsValue: 1
     m_Colors:
-    - _KeyColor1: {r: 0.30242634, g: 0.8696943, b: 0.35183445, a: 1}
-    - _KeyColor2: {r: 0.23212166, g: 0.26965806, b: 0.26482877, a: 1}
-    - _KeyColor3: {r: 0.40792874, g: 0.587228, b: 0.32923448, a: 1}
-    - _KeyColor4: {r: 0.58725756, g: 0.3980777, b: 0.57078034, a: 1}
+    - _KeyColor1: {r: 0.5338769, g: 0.85279983, b: 0.30735722, a: 1}
+    - _KeyColor2: {r: 0.22133288, g: 0.25290552, b: 0.23042127, a: 1}
+    - _KeyColor3: {r: 0.3340952, g: 0.36900786, b: 0.21925111, a: 1}
+    - _KeyColor4: {r: 0.32414708, g: 0.26102805, b: 0.3689783, a: 1}
     - _SideColorRatio: {r: 0, g: 0.53, b: 0.65, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

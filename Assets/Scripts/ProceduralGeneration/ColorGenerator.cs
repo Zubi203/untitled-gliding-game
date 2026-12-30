@@ -196,13 +196,16 @@ public class ColorGenerator : MonoBehaviour
         }
 
         //Generate Tertiary colors 1 and 2 (accent colors for walls)
+        float minTertiaryValue = Mathf.Clamp01(secondaryValue + 0.05f);
+        float maxTertiaryValue = Mathf.Clamp01(secondaryValue + 0.3f);
+
         float tertiary1Hue = Mathf.Repeat(primaryHue - (secondaryHueOffset / 2), 1f);
         float tertiary1Saturation = RandomizerUtillity.RandomFloat(0.3f, 0.7f, colorSeed + 9u);
-        float tertiary1Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 10u);
+        float tertiary1Value = RandomizerUtillity.RandomFloat(minTertiaryValue, maxTertiaryValue, colorSeed + 10u);
 
         float tertiary2Hue = Mathf.Repeat(primaryHue + 0.5f, 1f);
         float tertiary2Saturation = RandomizerUtillity.RandomFloat(0.2f, 0.55f, colorSeed + 11u);
-        float tertiary2Value = RandomizerUtillity.RandomFloat(0.5f, 0.75f, colorSeed + 12u);
+        float tertiary2Value = RandomizerUtillity.RandomFloat(minTertiaryValue, maxTertiaryValue, colorSeed + 12u);
 
 
         Color primary = Color.HSVToRGB(primaryHue, primarySaturation, primaryValue);

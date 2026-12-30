@@ -6744,8 +6744,8 @@ ParticleSystem:
       maxColor: {r: 1, g: 1, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
-        key0: {r: 1, g: 0.97556067, b: 0.5641509, a: 1}
-        key1: {r: 1, g: 0.7910358, b: 0, a: 0}
+        key0: {r: 1, g: 1, b: 1, a: 1}
+        key1: {r: 1, g: 1, b: 1, a: 0}
         key2: {r: 0, g: 0, b: 0, a: 0}
         key3: {r: 0, g: 0, b: 0, a: 0}
         key4: {r: 0, g: 0, b: 0, a: 0}
@@ -23736,7 +23736,7 @@ MonoBehaviour:
   maxPlayerSpeed: 600
   postProcessing: {fileID: 290068808040212560}
   minCameraFOV: 50
-  maxCameraFOV: 120
+  maxCameraFOV: 100
   FOVLerpSpeed: 10
   minChromaticAbberationIntensity: 0
   maxChromaticAbberationIntensity: 0.7
