@@ -215,6 +215,7 @@ public class ColorGenerator : MonoBehaviour
         Color fogColor = Color.HSVToRGB(skyHue, fogSaturation, 1f);
         Color skyColor = Color.HSVToRGB(skyHue, skySaturation, 1f);
         Color portalColor = Color.HSVToRGB(tertiary2Hue, 0.8f, tertiary2Value);
+        portalColor *= Mathf.Pow(2, 2.75f);
 
         if (applyColorToTerrain)
         {

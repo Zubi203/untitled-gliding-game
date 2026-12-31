@@ -24,6 +24,8 @@ public class LevelEndPortal : MonoBehaviour
 
         // add score pool to total and preserve current score
         ScoreData scoreData = Resources.Load<ScoreData>(nameof(ScoreData));
+        scoreData.SetFinalTime();
+        
 
         // reroll seed
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();

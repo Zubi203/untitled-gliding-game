@@ -8,6 +8,6 @@ public class GlobalEvents : ScriptableObject
     public UnityEvent PauseGame;
     public UnityEvent<float, float> ShakeCamera;
     public UnityEvent<float> ShakeCameraPersistent;
-    public UnityEvent<string> BoostComboActivated;
+    public UnityEvent<ComboDisplayView.comboTiers> BoostComboActivated;
     public UnityEvent LoadFinished;
 }

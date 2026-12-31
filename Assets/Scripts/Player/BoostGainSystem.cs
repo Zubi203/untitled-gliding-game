@@ -48,11 +48,11 @@ public class BoostGainSystem : MonoBehaviour
         {BoostGainTiers.Great, 0.2f},
         {BoostGainTiers.Perfect, 0.4f},
     };
-    [SerializeField] private Dictionary<BoostGainTiers, string> comboMessages = new Dictionary<BoostGainTiers, string>
+    [SerializeField] private Dictionary<BoostGainTiers, ComboDisplayView.comboTiers> comboMessages = new Dictionary<BoostGainTiers, ComboDisplayView.comboTiers>
     {
-        {BoostGainTiers.Nice, "Nice"},
-        {BoostGainTiers.Great, "Great!"},
-        {BoostGainTiers.Perfect, "Perfect!"},
+        {BoostGainTiers.Nice, ComboDisplayView.comboTiers.Low},
+        {BoostGainTiers.Great, ComboDisplayView.comboTiers.Medium},
+        {BoostGainTiers.Perfect, ComboDisplayView.comboTiers.High},
     };
     [SerializeField] private float comboBufferDuration = 0.3f;
 
@@ -133,6 +133,7 @@ public class BoostGainSystem : MonoBehaviour
             shakeSpeedMultiplier = rb.linearVelocity.magnitude / maxPlayerSpeed;
         }
         float shakeMagnitudeTarget = shakeCurve.Evaluate(wallProximityPercent) * maxShakeIntensity * shakeSpeedMultiplier;
+        shakeMagnitudeTarget = Mathf.Clamp(shakeMagnitudeTarget, 0f, 1f);
         shakeMagnitude = Mathf.Lerp(shakeMagnitude, shakeMagnitudeTarget, Time.deltaTime * shakeLerpSpeed);
         globalEvents.ShakeCameraPersistent?.Invoke(shakeMagnitude);
     }

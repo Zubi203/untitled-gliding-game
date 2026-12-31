@@ -227,3 +227,63 @@
     flex-grow: 0;
     justify-content: flex-start;
 }
+
+.EndScreenContainer {
+    width: 60%;
+    height: 10%;
+    border-left-color: rgb(255, 255, 255);
+    border-right-color: rgb(255, 255, 255);
+    border-top-color: rgb(255, 255, 255);
+    border-bottom-color: rgb(255, 255, 255);
+    border-top-width: 5px;
+    border-right-width: 5px;
+    border-bottom-width: 5px;
+    border-left-width: 5px;
+    margin-top: 6%;
+}
+
+.unity-progress-bar__background {
+    -unity-background-image-tint-color: rgb(0, 0, 0);
+    border-left-color: rgba(38, 0, 0, 0.937);
+    border-right-color: rgba(38, 0, 0, 0.937);
+    border-top-color: rgba(38, 0, 0, 0.937);
+    border-bottom-color: rgba(38, 0, 0, 0.937);
+    background-color: rgba(49, 0, 0, 0.718);
+    border-bottom-width: 3px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-left-width: 0;
+    color: rgb(255, 255, 255);
+    height: 15px;
+    min-height: auto;
+    margin-bottom: 6px;
+}
+
+.unity-progress-bar__progress {
+    background-color: rgb(201, 0, 0);
+    padding-top: 0;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    -unity-material: url("project://database/Assets/Graphics/Shaders/BoostBarMaterial.mat?fileID=2100000&guid=b15e8c9b3f45e554ab05ff05a378ed7e&type=2#BoostBarMaterial");
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    height: 15px;
+}
+
+.unity-progress-bar__container {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+}
+
+.unity-progress-bar__title-container {
+    display: none;
+    height: 0;
+}

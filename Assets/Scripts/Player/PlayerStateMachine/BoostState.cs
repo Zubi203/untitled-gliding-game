@@ -20,7 +20,7 @@ public class BoostState : FlightState
         Context.PlayerVFX.EnergyReleasedEffect();
 
         GlobalEvents globalEvents = Resources.Load<GlobalEvents>(nameof(GlobalEvents)); 
-        globalEvents.ShakeCamera?.Invoke(2f, 0.5f);
+        globalEvents.ShakeCamera?.Invoke(1.5f, 0.5f);
 
         if(audioManager != null && soundData != null)
         {

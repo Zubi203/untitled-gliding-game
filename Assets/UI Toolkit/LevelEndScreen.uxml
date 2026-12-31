@@ -1,3 +1,15 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/MainUITheme.uss?fileID=7433441132597879392&amp;guid=a612165c82779b841964bc3d65589c0e&amp;type=3#MainUITheme"/>
+    <ui:VisualElement name="LevelEndScreenContainer" style="flex-grow: 1; align-items: center; justify-content: center; align-self: center; width: 60%;">
+        <ui:Label text="Map Cleared!" name="EndText" class="header"/>
+        <ui:VisualElement name="BestTimeContainer" class="EndScreenContainer"/>
+        <ui:VisualElement name="TopSpeedContainer" class="EndScreenContainer"/>
+        <ui:VisualElement name="ComboCounterContainer" class="EndScreenContainer"/>
+        <ui:VisualElement name="ButtonContainer" style="width: 105%; height: 10%; flex-direction: row; align-items: center; justify-content: center; align-content: auto; align-self: center; margin-top: 5%; margin-bottom: 5%;">
+            <ui:Button text="Retry" name="RetryButton" class="menuButton"/>
+            <ui:Button text="Save Seed" name="SaveMapButton" class="menuButton"/>
+            <ui:Button text="New Map" name="NewMapButton" class="menuButton"/>
+            <ui:Button text="Main Menu" name="MainMenuButton" class="menuButton"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

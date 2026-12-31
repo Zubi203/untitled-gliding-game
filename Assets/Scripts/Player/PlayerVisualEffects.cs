@@ -6,6 +6,7 @@ using UnityEngine;
 public class PlayerVisualEffects : MonoBehaviour
 {
     [SerializeField] private Material playerMaterial;
+    [SerializeField] private Material boostUIMaterial;
     [SerializeField] private ParticleSystem flameParticles;
     [SerializeField] private ParticleSystem flameBurstParticles;
     [SerializeField] private ParticleSystem distortionEffect;
@@ -44,6 +45,14 @@ public class PlayerVisualEffects : MonoBehaviour
                         .WithPosition(transform.position)
                         .Play();
         }
+
+        if (boostUIMaterial != null)
+        {
+            Color boostColor = Color.HSVToRGB(0f, 1f, 1f);
+            Color boostSecondaryColor = Color.HSVToRGB(0f, 1f, 0.8f);
+            boostUIMaterial.SetColor("_SecondaryColor", boostSecondaryColor);
+            boostUIMaterial.SetColor("_ProgressColor", boostColor);
+        }
     }
 
     //plays when boost is activated
@@ -56,6 +65,14 @@ public class PlayerVisualEffects : MonoBehaviour
         SetFresnel(true);
         if (speedLinesEffect != null) speedLinesEffect.Play();
         auraTargetAlpha = 1f;
+
+        if (boostUIMaterial != null)
+        {
+            Color boostColor = Color.HSVToRGB(0f, 0.7f, 1f);
+            Color boostSecondaryColor = Color.HSVToRGB(0f, 1f, 1f);
+            boostUIMaterial.SetColor("_SecondaryColor", boostSecondaryColor);
+            boostUIMaterial.SetColor("_ProgressColor", boostColor);
+        }
     }
 
     //plays when boost activation ends
@@ -66,6 +83,14 @@ public class PlayerVisualEffects : MonoBehaviour
         if (speedLinesEffect != null) speedLinesEffect.Stop();
         SetFresnel(false);
         auraTargetAlpha = 0f;
+
+        if (boostUIMaterial != null)
+        {
+            Color boostColor = Color.HSVToRGB(0, 0.8f, 0.8f);
+            Color boostSecondaryColor = Color.HSVToRGB(0f, 1f, 0.7f);
+            boostUIMaterial.SetColor("_SecondaryColor", boostSecondaryColor);
+            boostUIMaterial.SetColor("_ProgressColor", boostColor);
+        }
     }
 
     public void ResetEffects()
@@ -74,6 +99,14 @@ public class PlayerVisualEffects : MonoBehaviour
         if (flameParticles != null) flameParticles.Stop();
         SetFresnel(false);
         auraTargetAlpha = 0f;
+
+        if (boostUIMaterial != null)
+        {
+            Color boostColor = Color.HSVToRGB(0, 0.8f, 0.8f);
+            Color boostSecondaryColor = Color.HSVToRGB(0f, 1f, 0.7f);
+            boostUIMaterial.SetColor("_SecondaryColor", boostSecondaryColor);
+            boostUIMaterial.SetColor("_ProgressColor", boostColor);
+        }
     }
 
 

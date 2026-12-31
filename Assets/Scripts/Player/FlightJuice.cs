@@ -46,13 +46,10 @@ public class FlightJuice : MonoBehaviour
 
     void Update()
     {
-        AdjustCameraFOV();
         AdjustChromaticAberration();
         AdjustDepthOfField();
-
+        AdjustCameraFOV();
         camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, currentCameraFOV, Time.deltaTime * FOVLerpSpeed);
-
-
     }
 
     void AdjustCameraFOV()
@@ -64,8 +61,6 @@ public class FlightJuice : MonoBehaviour
         float cameraFOVRange = maxCameraFOV - minCameraFOV;
         currentCameraFOV = minCameraFOV + (cameraFOVRange * currentSpeedPercent);
         currentCameraFOV = Mathf.Clamp(currentCameraFOV, minCameraFOV, maxCameraFOV);
-        
-
     }
 
     void AdjustChromaticAberration()

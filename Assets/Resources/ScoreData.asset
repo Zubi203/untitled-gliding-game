@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 542abb8e0ff1ab44396703aa37cd9580, type: 3}
   m_Name: ScoreData
   m_EditorClassIdentifier: Assembly-CSharp::ScoreData
-  TotalScoreChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  ScorePoolChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  BaseScoreGain: 3
-  CurrentScoreDisplay: 0
-  ScorePoolDisplay: 
   scoreRecords:
-    highestScore: 63247
-    highestCombo: 18453
+    highestSpeed: 0
+    highestPerfectCombos: 0
+    highestAverageSpeed: 0
+    bestTime: 0
+  CurrentTimeDisplay: 00:00.00
+  FinalTimeDisplay: --:--.--
+  BestTimeDisplay: --:--.--
+  CurrentTopSpeedDisplay: 
+  BestTopSpeedDisplay: ---- m/s

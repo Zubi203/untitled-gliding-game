@@ -1,10 +1,35 @@
 using TMPro;
 using UnityEngine;
 using DG.Tweening;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(TMP_Text))]
 public class ComboDisplayView : MonoBehaviour
 {
+    public enum comboTiers
+    {
+        Low,
+        Medium,
+        High
+    }
+    [SerializeField] private Dictionary<comboTiers, int> fonts = new Dictionary<comboTiers, int>
+    {
+        {comboTiers.Low, 54},
+        {comboTiers.Medium, 62},
+        {comboTiers.High, 72}
+    };
+    [SerializeField] private Dictionary<comboTiers, Color> colors = new Dictionary<comboTiers, Color>
+    {
+        {comboTiers.Low, Color.white},
+        {comboTiers.Medium, Color.yellow},
+        {comboTiers.High, Color.orange}
+    };
+    [SerializeField] private Dictionary<comboTiers, string> messages = new Dictionary<comboTiers, string>
+    {
+        {comboTiers.Low, "Nice"},
+        {comboTiers.Medium, "Great"},
+        {comboTiers.High, "Perfect!"}
+    };
     [SerializeField] private float messageDisplayDuration = 1f;
     private RectTransform rectTransform;
     private TMP_Text textDisplay;
@@ -32,9 +57,11 @@ public class ComboDisplayView : MonoBehaviour
         Resources.Load<GlobalEvents>(nameof(GlobalEvents)).BoostComboActivated.RemoveListener(OnComboDetected);
     }
 
-    private void OnComboDetected(string comboMessage)
+    private void OnComboDetected(comboTiers comboTier)
     {
-        textDisplay.text = comboMessage;
+        textDisplay.text = messages[comboTier];
+        textDisplay.fontSize = fonts[comboTier];
+        textDisplay.color = colors[comboTier];
         messageDisplayTimer = messageDisplayDuration;
         messageActive = true;
 

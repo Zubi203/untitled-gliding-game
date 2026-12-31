@@ -1,4 +1,5 @@
 using SaveAndLoadSystem;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -8,10 +9,17 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     public ScoreSaveData scoreRecords;
 
     [Header("Display")]
+    // Best Time
     public string CurrentTimeDisplay;
-    public string FinalTimeDisplay;
-    public string TopSpeedDisplay; 
-    public int ComboCounterDisplay;
+    public string FinalTimeDisplay = "--:--.--";
+    public string BestTimeDisplay = "--:--.--";
+    
+    // Top Speed
+    public string CurrentTopSpeedDisplay; 
+    public string BestTopSpeedDisplay = "---- m/s"; 
+
+    // Highest Combo
+    public int ComboCounterDisplay => comboCounter;
 
     [Header("Speed")]
     private float topSpeed;
@@ -53,6 +61,7 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
     {
         if(currentSpeed < topSpeed) return;
         topSpeed = currentSpeed;
+        UpdateTopSpeedDisplay(ref CurrentTopSpeedDisplay, topSpeed);
     }
 
     public float GetTopSpeed()
@@ -60,29 +69,53 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
         if (topSpeed > scoreRecords.highestSpeed)
         {
             scoreRecords.highestSpeed = topSpeed;
+            UpdateTopSpeedDisplay(ref BestTopSpeedDisplay, scoreRecords.highestSpeed);
         }
         return topSpeed;
     }
 
+    private void UpdateTopSpeedDisplay(ref string display, float speed)
+    {
+        speed = (int)speed;
+        display = speed.ToString() + " m/s";
+    }
     #endregion
 
     #region Time Methods
     public void IncrementTimer()
     {
         timeInSeconds += Time.deltaTime;
-        UpdateTimeDisplay();
+        UpdateTimeDisplay(ref CurrentTimeDisplay, timeInSeconds);
     }
     public void ResetTimer()
     {
         timeInSeconds = 0;
-        UpdateTimeDisplay();
+        UpdateTimeDisplay(ref CurrentTimeDisplay, timeInSeconds);
     }
-    private void UpdateTimeDisplay()
+    public void SetFinalTime()
     {
-        int minutes = (int)Mathf.Floor(timeInSeconds / 60);
-        int seconds = (int)timeInSeconds % 60;
-        int milliseconds = (int)((timeInSeconds * 100) % 100);
-        CurrentTimeDisplay = string.Format("{0:00}:{1:00}.{2:00}", minutes, seconds, milliseconds);
+        float finalTime = timeInSeconds;
+        UpdateTimeDisplay(ref FinalTimeDisplay, finalTime);
+        if (finalTime < scoreRecords.bestTime)
+        {
+            scoreRecords.bestTime = finalTime;
+            UpdateTimeDisplay(ref BestTimeDisplay, scoreRecords.bestTime);
+        }
+    }
+    public void InitializeBestTime()
+    {
+        if (scoreRecords.bestTime <= 0f)
+        {
+            scoreRecords.bestTime = Mathf.Infinity;
+        }
+        UpdateTimeDisplay(ref BestTimeDisplay, scoreRecords.bestTime);
+    }
+    private void UpdateTimeDisplay(ref string display, float time)
+    {
+        int minutes = (int)Mathf.Floor(time / 60);
+        int seconds = (int)time % 60;
+        int milliseconds = (int)((time * 100) % 100);
+        display = string.Format("{0:00}:{1:00}.{2:00}", minutes, seconds, milliseconds);
     }
     #endregion
 
@@ -100,6 +133,9 @@ public class ScoreData : ScriptableObject, ISaveable<ScoreSaveData>
         scoreRecords.highestPerfectCombos = data.highestPerfectCombos;
         scoreRecords.highestSpeed = data.highestSpeed;
         scoreRecords.bestTime = data.bestTime;
+
+        UpdateTimeDisplay(ref BestTimeDisplay, scoreRecords.bestTime);
+        UpdateTopSpeedDisplay(ref BestTopSpeedDisplay, scoreRecords.highestSpeed);
     }
 
 }

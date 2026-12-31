@@ -51,6 +51,7 @@ public class WindSounds : MonoBehaviour
         float speedPercent = targetRigidbody.linearVelocity.magnitude / maxTargetSpeed;
         float range = maxWindPitch - minWindPitch;
         float pitch = (range * speedPercent) + minWindPitch;
+        pitch = Mathf.Clamp(pitch, minWindPitch, maxWindPitch);
         audioSource.pitch = pitch;
     }
 
@@ -61,6 +62,7 @@ public class WindSounds : MonoBehaviour
         Debug.Log(distancePercent);
         float range = maxWindVolume - minWindVolume;
         float volume = (range * distancePercent) + minWindVolume;
+        volume = Mathf.Clamp(volume, minWindVolume, maxWindVolume);
         audioSource.volume = volume;
     }
 
