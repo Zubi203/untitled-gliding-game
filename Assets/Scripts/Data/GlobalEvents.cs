@@ -10,4 +10,5 @@ public class GlobalEvents : ScriptableObject
     public UnityEvent<float> ShakeCameraPersistent;
     public UnityEvent<ComboDisplayView.comboTiers> BoostComboActivated;
     public UnityEvent LoadFinished;
+    public UnityEvent PlayButtonPressed;
 }

@@ -1,6 +1,4 @@
-using System;
 using PooledAudioSystem;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerVisualEffects : MonoBehaviour
@@ -10,6 +8,7 @@ public class PlayerVisualEffects : MonoBehaviour
     [SerializeField] private ParticleSystem flameParticles;
     [SerializeField] private ParticleSystem flameBurstParticles;
     [SerializeField] private ParticleSystem distortionEffect;
+    [SerializeField] private ParticleSystem dustEffect;
     [SerializeField] private ParticleSystem speedLinesEffect;
     [SerializeField] private Material auraMaterial;
     [SerializeField] private float minFresnel = 0.5f;
@@ -24,6 +23,13 @@ public class PlayerVisualEffects : MonoBehaviour
     {
         ResetEffects();
         soundData = Resources.Load<SoundData>(nameof(SoundData));
+    }
+
+    //title screen only
+    public void OnFlapEffect()
+    {
+        if (distortionEffect != null) distortionEffect.Play();
+        if (dustEffect != null) dustEffect.Play();
     }
 
     //plays when boost ability is available
@@ -95,9 +101,9 @@ public class PlayerVisualEffects : MonoBehaviour
 
     public void ResetEffects()
     {
+        SetFresnel(false);
         currentFresnelIntensity = maxFresnel;
         if (flameParticles != null) flameParticles.Stop();
-        SetFresnel(false);
         auraTargetAlpha = 0f;
 
         if (boostUIMaterial != null)

@@ -14,6 +14,7 @@ public class LevelManager : Service
     {
         UnregisterFromServiceLocator<LevelManager>();
         if (scoreData != null) scoreData.ResetTimer();
+        if (globalEvents != null) globalEvents.LoadFinished.RemoveListener(SetupLevel);
     }
 
     #endregion

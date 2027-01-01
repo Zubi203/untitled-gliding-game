@@ -76,15 +76,18 @@ public class MapSelectScreen : ButtonControl
 
     private void PlayButtonPressed()
     {
+        Resources.Load<GlobalEvents>(nameof(GlobalEvents)).PlayButtonPressed?.Invoke();
+        
         loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
 
-        uiManager.ChangeState(UIManager.UIStates.InGameHUD);
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1.5f);
 
         Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 
         sceneLoader
             .NewTransition()
             .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
+            .WithDelay(1f)
             .UseLoadingOverlay()
             .Unload(SceneDatabase.Scenes.TitleScreen)
             .Perform();

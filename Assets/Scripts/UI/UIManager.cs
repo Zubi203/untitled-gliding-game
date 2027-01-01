@@ -101,8 +101,6 @@ public class UIManager : Service
         if (isChangingState) return;
 
         previousState = currentState;
-        currentState = UIStates.None;
-        OnCurrentStateChanged();
         
         if (waitTime == 0f)
         {

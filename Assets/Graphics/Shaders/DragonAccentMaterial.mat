@@ -40,9 +40,11 @@ Material:
     m_Floats:
     - _FresnelActive: 0
     - _FresnelPower: 4
+    - _IsWing: 0
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
+    - _AccentColor: {r: 0.6301887, g: 0, b: 0, a: 1}
     - _BodyColor: {r: 0.5396226, g: 0, b: 0, a: 1}
     - _EdgeColor: {r: 1, g: 0, b: 0, a: 1}
     - _EmissionColor: {r: 2.6701567, g: 0.0047411686, b: 0, a: 1}

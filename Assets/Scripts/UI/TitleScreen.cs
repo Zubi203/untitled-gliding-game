@@ -33,14 +33,16 @@ public class TitleScreen : ButtonControl
 
     private void PlayButtonPressed()
     {
+        Resources.Load<GlobalEvents>(nameof(GlobalEvents)).PlayButtonPressed?.Invoke();
         loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.SweepUp);
 
-        uiManager.ChangeState(UIManager.UIStates.InGameHUD, 0.5f);
+        uiManager.ChangeState(UIManager.UIStates.InGameHUD, 1.5f);
 
         sceneLoader
             .NewTransition()
             .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
             .UseLoadingOverlay()
+            .WithDelay(1f)
             .Unload(SceneDatabase.Scenes.TitleScreen)
             .Perform();
     }

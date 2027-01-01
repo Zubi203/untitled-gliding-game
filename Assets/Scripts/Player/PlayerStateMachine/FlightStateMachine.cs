@@ -14,6 +14,7 @@ public class FlightStateMachine : StateMachine<FlightStateMachine.EFlightState>
     }
 
     [SerializeField] private FlightStateMachineContext context;
+    [SerializeField] private EFlightState startingState = EFlightState.Glide;
 
     void Awake()
     {
@@ -28,6 +29,6 @@ public class FlightStateMachine : StateMachine<FlightStateMachine.EFlightState>
         States.Add(EFlightState.TakeoffAnticipation, new TakeoffAnticipationState(context, EFlightState.TakeoffAnticipation));
         States.Add(EFlightState.Takeoff, new TakeoffState(context, EFlightState.TakeoffAnticipation));
 
-        currentState = States[EFlightState.Glide];
+        currentState = States[startingState];
     }
 }

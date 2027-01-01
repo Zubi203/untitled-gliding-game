@@ -16,7 +16,7 @@ public class PlayerInput : MonoBehaviour
     private InputAction moveAction, specialAction;
     private float rotationInputX, rotationInputY;
     [System.NonSerialized] public bool overrideRotationX = false;
-    private bool inputDisabled = false;
+    public bool inputDisabled = false;
 
     void Awake()
     {

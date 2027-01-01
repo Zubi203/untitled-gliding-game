@@ -11,7 +11,9 @@ public class ProceduralTail : MonoBehaviour
         Right,
         Up,
         Down,
-        Neutral
+        Neutral,
+        LeftIdle,
+        RightIdle
     }
     [SerializeField] private bool adjustSegmentScale = true;
     [SerializeField] private AnimationCurve tailScaleCurve;
@@ -21,10 +23,7 @@ public class ProceduralTail : MonoBehaviour
     [SerializeField] private Transform tailAttachPoint;
     [SerializeField] private Transform tailRoot;
     [SerializeField] private float tailAngleThreshold = 30f;
-
-    [Header("Sine Wave")]
-    [SerializeField] private Vector3 SineWaveIntensity = new Vector3(15, 15, 0);
-    public float SineWaveFrequency = 1f;
+    [SerializeField] private int tailStiffness = 0;
 
     private List<Transform> tailSegments = new List<Transform>();
     [SerializeField] private Dictionary<Directions, Vector3> tailWhipRotations = new Dictionary<Directions, Vector3>
@@ -34,11 +33,12 @@ public class ProceduralTail : MonoBehaviour
         {Directions.Left, new Vector3(0, 0, 50)},
         {Directions.Up, new Vector3(50, 0, 0)},
         {Directions.Down, new Vector3(-50, 0, 0)},
+        {Directions.RightIdle, new Vector3(5, 0, -20)},
+        {Directions.LeftIdle, new Vector3(5, 0, 20)}
     };
     private Quaternion tailAnchorRotation;
     private List<Vector3> relativeVectorHistoryBuffer = new List<Vector3>();
     private int historyBufferCapacity = 100;
-    private float historybufferTimer, historyBufferUpdateInterval = 0.0001f;
     
 
     void Awake()
@@ -54,28 +54,7 @@ public class ProceduralTail : MonoBehaviour
         tailRoot.localRotation = Quaternion.Slerp(tailRoot.localRotation, tailAnchorRotation, Time.fixedDeltaTime * 2f);
         UpdateHistoryBuffer();
         
-        
-
         EvaluateTailConstraints();
-        //SineWave(); 
-        //EvaluateTailRotation();
-        
-        
-    }
-
-    private void SineWave()
-    {
-        for (int i = 0; i < tailSegments.Count; i++)
-        {
-            float phaseShift = i * 0.5f;
-            float offsetY = Mathf.Sin(SineWaveFrequency * (Time.time - phaseShift)) * SineWaveIntensity.y;
-            float offsetX = Mathf.Sin(SineWaveFrequency * (Time.time - phaseShift)) * SineWaveIntensity.x;
-            float offsetZ = Mathf.Sin(SineWaveFrequency * (Time.time - phaseShift)) * SineWaveIntensity.z;
-            Vector3 offset = new Vector3(offsetX, offsetY, offsetZ);
-
-            tailSegments[i].Translate(offset * Time.deltaTime * 5f);
-        }
-        
     }
 
     public void WhipTail(Directions dir)
@@ -124,7 +103,7 @@ public class ProceduralTail : MonoBehaviour
 
         for(int i = 0; i < tailSegments.Count; i++)
         {
-            Vector3 relativePositionVector = relativeVectorHistoryBuffer[(relativeVectorHistoryBuffer.Count - 1) - (i)];
+            Vector3 relativePositionVector = relativeVectorHistoryBuffer[(relativeVectorHistoryBuffer.Count - 1) - (i + tailStiffness)];
             Vector3 relativetargetPos = relativePositionVector.normalized * (i) * distanceBetweenTailSegments;
             tailSegments[i].position = Vector3.Lerp(tailSegments[i].position, tailRoot.position + relativetargetPos, Time.fixedDeltaTime * 10f);
 

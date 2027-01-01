@@ -1,9 +1,7 @@
+using DG.Tweening;
+using Unity.GraphToolkit.Editor.GraphVisualization;
 using UnityEngine;
-using UnityEngine.Assertions;
 using UnityEngine.Animations.Rigging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 public class PlayerProceduralAnimation : MonoBehaviour
 {
@@ -16,10 +14,12 @@ public class PlayerProceduralAnimation : MonoBehaviour
 
     [Header("Constraints")]
     [SerializeField] private TwoBoneIKConstraint headIKConstraint;
-    [SerializeField] private DampedTransform leftLegDampConstraint;
-    [SerializeField] private DampedTransform rightLegDampConstraint;
+    [SerializeField] private TwoBoneIKConstraint leftLegIKConstraint;
+    [SerializeField] private TwoBoneIKConstraint rightLegIKConstraint;
 
     [Header("Target Transforms")]
+    [SerializeField] private Vector3 wingPerchRotation = new Vector3(0, 0, -15);
+    [SerializeField] private Vector3 wingPerchRelaxRotation = new Vector3(0, 0, 5);
     [SerializeField] private Vector3 wingIdleRotation = new Vector3(0, 0, 0);
     [SerializeField] private Vector3 wingFlapStartRotation = new Vector3(0, 0, 80);
     [SerializeField] private Vector3 wingFlapEndRotation = new Vector3(0, 0, -30);
@@ -28,6 +28,12 @@ public class PlayerProceduralAnimation : MonoBehaviour
     [SerializeField] private Transform rightWingRoot;
     [SerializeField] private Transform headTarget;
     [SerializeField] private Transform neckBase;
+    [SerializeField] private Transform headPerchTargetPos;
+
+    [Header("Leg Animation")]
+    [SerializeField] private LayerMask floorLayer;
+    [SerializeField] private float raycastDist = 5f;
+    [SerializeField] private float offsetFromGround = 1f;
 
     private Vector3 leftLegOriginPos, rightLegOriginPos, headTargetPos;
     private Quaternion leftWingRotation, rightWingRotation;
@@ -38,19 +44,56 @@ public class PlayerProceduralAnimation : MonoBehaviour
     void Awake()
     {
 
-        if (leftLegDampConstraint == null || rightLegDampConstraint == null) return;
+        if (leftLegIKConstraint == null || rightLegIKConstraint == null) return;
 
-        leftLegOriginPos = leftLegDampConstraint.data.sourceObject.localPosition;
-        rightLegOriginPos = rightLegDampConstraint.data.sourceObject.localPosition;
+        leftLegOriginPos = leftLegIKConstraint.data.root.position;
+        rightLegOriginPos = rightLegIKConstraint.data.root.position;
+    }
+
+    public void IdleAnimation(float timePercent)
+    {
+        if (headPerchTargetPos != null)
+        {
+            float offset = ((timePercent * 2) - 1) * 0.02f;
+            headTarget.position = new Vector3(headPerchTargetPos.position.x, headPerchTargetPos.position.y + offset, headPerchTargetPos.position.z);
+            headTarget.rotation = headPerchTargetPos.rotation;
+        }
+
+        if(timePercent > 0.5f)
+        {
+            MoveTail(ProceduralTail.Directions.LeftIdle);
+        }
+        else
+        {
+            MoveTail(ProceduralTail.Directions.RightIdle);
+        }
+
+        Quaternion rightWingTargetRotation = Quaternion.Euler(wingPerchRotation);
+        Quaternion leftWingTargetRotation = Quaternion.Euler(OppositeWingRotation(wingPerchRotation));
+
+        Quaternion rightWingStartRotation = Quaternion.Euler(wingPerchRelaxRotation);
+        Quaternion leftWingStartRotation = Quaternion.Euler(OppositeWingRotation(wingPerchRelaxRotation));
+
+        rightWingRotation = Quaternion.Slerp(rightWingTargetRotation, rightWingStartRotation, timePercent);
+        leftWingRotation = Quaternion.Slerp(leftWingTargetRotation, leftWingStartRotation, timePercent);;
     }
 
     
 
-    public void LookAtRotationDirection()
+    public void LookAtRotationDirection(bool overrideDir = false)
     {
         if (headTarget == null || neckBase == null || inputHandler == null) return;
 
-        Vector3 neckDir = Quaternion.Euler(inputHandler.rotationInput) * Vector3.forward;
+        Vector3 neckDir;
+        if (!overrideDir)
+        {
+            neckDir = Quaternion.Euler(inputHandler.rotationInput) * Vector3.forward;
+        }
+        else
+        {
+            neckDir = (transform.forward + transform.up).normalized;
+        }
+        
         Vector3 offsetVector = headYOffset * Vector3.Cross(neckDir, neckBase.right);
         headTargetPos = neckBase.position + (neckDir * maxHeadTargetExtendDistance);
         headTargetPos += offsetVector;
@@ -103,8 +146,6 @@ public class PlayerProceduralAnimation : MonoBehaviour
 
     private void FixedUpdate()
     {
-        ConstrainLeg(leftLegDampConstraint);
-        ConstrainLeg(rightLegDampConstraint);
         MoveWingsToTarget();
 
         if (headTarget == null) return;
@@ -121,21 +162,24 @@ public class PlayerProceduralAnimation : MonoBehaviour
         leftWingRoot.localRotation = Quaternion.Slerp(leftWingRotation, leftWingDiveRotation, WingSpreadWeight);
     }
 
-    private void ConstrainLeg(DampedTransform legToConstrain)
+    public void TryGroundLegs()
     {
-        if (legToConstrain == null) return;
+        GroundLeg(rightLegIKConstraint, rightLegOriginPos);
+        GroundLeg(leftLegIKConstraint, leftLegOriginPos);
+    }
 
-        Vector3 originPoint = (legToConstrain == leftLegDampConstraint) ? leftLegOriginPos : rightLegOriginPos;
-        Vector3 currentPos = legToConstrain.data.constrainedObject.localPosition;
-
-        float distance = Vector3.Distance(originPoint, currentPos);
-
-        if (distance > legMaxDampDistance)
+    private void GroundLeg(TwoBoneIKConstraint leg, Vector3 startPos)
+    {
+        if (Physics.Raycast(startPos, Vector3.down, out RaycastHit hit, raycastDist, floorLayer))
         {
-            Vector3 constrainedDirection = currentPos - originPoint;
-            Vector3 newPosition = (constrainedDirection.normalized * legMaxDampDistance) + originPoint;
-            legToConstrain.data.constrainedObject.localPosition = newPosition;
+            Vector3 targetPos = hit.point;
+            leg.data.target.position = new Vector3(targetPos.x, targetPos.y + offsetFromGround, targetPos.z);
+            leg.data.target.rotation = Quaternion.LookRotation(-Vector3.forward, hit.normal);
         }
+    }
+
+    public void LegsToIdle()
+    {
         
     }
 

@@ -44,6 +44,10 @@ public class SceneLoader : Service
 
     private IEnumerator ChangeSceneRoutine(SceneTransitionPlan plan)
     {
+        if (plan.LoadDelay > 0.0f)
+        {
+            yield return new WaitForSeconds(plan.LoadDelay);
+        }
         if (plan.LoadingOverlay && loadingScreen != null)
         {
             loadingScreen.StartTransition();
@@ -138,6 +142,7 @@ public class SceneLoader : Service
         public string ActiveSceneName {get; private set;} = "";
         public bool CleanUnusedAssets {get; private set;} = false;
         public bool LoadingOverlay {get; private set;} = false;
+        public float LoadDelay = 0.0f;
 
         public SceneTransitionPlan Load(SceneDatabase.Scenes slotKey, string sceneName, bool setActive = false)
         {
@@ -149,6 +154,12 @@ public class SceneLoader : Service
         public SceneTransitionPlan Unload(SceneDatabase.Scenes slotKey)
         {
             scenesToUnload.Add(slotKey);
+            return this;
+        }
+
+        public SceneTransitionPlan WithDelay(float delay)
+        {
+            LoadDelay = delay;
             return this;
         }
 

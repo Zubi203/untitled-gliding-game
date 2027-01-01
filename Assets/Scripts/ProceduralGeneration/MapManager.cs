@@ -1,6 +1,7 @@
 using Unity.Mathematics;
 using UnityEngine;
 using System.Collections.Generic;
+using System.Collections;
 
 public class MapManager : Service
 {
@@ -13,13 +14,22 @@ public class MapManager : Service
     void OnDestroy()
     {
         UnregisterFromServiceLocator<MapManager>();
+        Resources.Load<GlobalEvents>(nameof(GlobalEvents)).LoadFinished.RemoveListener(BuildLevel);
     }
     #endregion
 
-
+    [SerializeField] private bool generateOnReady = false;
     [SerializeField] private List<MapGenerator> mapGenerators = new List<MapGenerator>();
     [SerializeField] private ColorGenerator colorGenerator;
     private SeedData seedData;
+
+    private void Start()
+    {
+        if (generateOnReady)
+        {
+            Resources.Load<GlobalEvents>(nameof(GlobalEvents)).LoadFinished.AddListener(BuildLevel);
+        }
+    }
 
     public void BuildLevel()
     {
