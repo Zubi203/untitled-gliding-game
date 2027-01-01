@@ -4,6 +4,7 @@ using UnityEngine;
 public class LevelEndPortal : MonoBehaviour
 {
     [SerializeField] private string playerTag = "Player";
+    private UIManager uiManager => ServiceLocator.Instance.GetService<UIManager>();
     private SceneLoader sceneLoader => ServiceLocator.Instance.GetService<SceneLoader>();
     private LevelManager levelManager => ServiceLocator.Instance.GetService<LevelManager>();
     private LoadingScreenManager loadingScreenManager => ServiceLocator.Instance.GetService<LoadingScreenManager>();
@@ -22,21 +23,20 @@ public class LevelEndPortal : MonoBehaviour
         Time.timeScale = 0;
 
 
-        // add score pool to total and preserve current score
+        // save final time, highest combos, and highest speed for this round
         ScoreData scoreData = Resources.Load<ScoreData>(nameof(ScoreData));
         scoreData.SetFinalTime();
-        
-
-        // reroll seed
-        Resources.Load<SeedData>(nameof(SeedData)).RerollSeed();
 
         // change load transition
         loadingScreenManager.SetLoadingTransition(LoadingScreenManager.LoadingType.Twirl);
+
+        // change UI state
+        uiManager.ChangeState(UIManager.UIStates.LevelEnd, 1f);
         
         // reload scene 
         sceneLoader
             .NewTransition()
-            .Load(SceneDatabase.Scenes.MainLevel, SceneDatabase.GetSceneName(SceneDatabase.Scenes.MainLevel), true)
+            .Load(SceneDatabase.Scenes.LevelEnd, SceneDatabase.GetSceneName(SceneDatabase.Scenes.LevelEnd), true)
             .UseLoadingOverlay()
             .Unload(SceneDatabase.Scenes.MainLevel)
             .Perform();

@@ -9,14 +9,16 @@ public class SceneDatabase
     {
         TitleScreen,
         MainLevel,
-        UIOverlay
+        UIOverlay,
+        LevelEnd
     }
 
     static Dictionary<Scenes, string> scenePaths = new Dictionary<Scenes, string>
     {
         {Scenes.TitleScreen , "TitleScreen"},
         {Scenes.MainLevel , "MainLevel"},
-        {Scenes.UIOverlay , "UIOverlay"}
+        {Scenes.UIOverlay , "UIOverlay"},
+        {Scenes.LevelEnd , "LevelEndScene"}
     };
 
     public static string GetSceneName(Scenes targetScene)

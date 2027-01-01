@@ -39,7 +39,8 @@ public class UIManager : Service
         Settings,
         GameOver,
         InGameHUD,
-        MapSelect
+        MapSelect,
+        LevelEnd
     }
 
     public enum UIPanels
@@ -50,7 +51,8 @@ public class UIManager : Service
         PauseMenu,
         SettingsMenu,
         CrashedMenu,
-        MapSelectMenu
+        MapSelectMenu,
+        LevelEndMenu
     }
 
     [SerializeField] private Dictionary<UIPanels, PanelInfo> Panels = new Dictionary<UIPanels, PanelInfo>
@@ -62,6 +64,7 @@ public class UIManager : Service
         {UIPanels.SettingsMenu , new PanelInfo()},
         {UIPanels.CrashedMenu , new PanelInfo()},
         {UIPanels.MapSelectMenu , new PanelInfo()},
+        {UIPanels.LevelEndMenu , new PanelInfo()}
     };
 
     private UIStates currentState = UIStates.None;
@@ -96,10 +99,13 @@ public class UIManager : Service
     public void ChangeState(UIStates newState, float waitTime = 0f)
     {
         if (isChangingState) return;
+
+        previousState = currentState;
+        currentState = UIStates.None;
+        OnCurrentStateChanged();
         
         if (waitTime == 0f)
         {
-            previousState = currentState;
             currentState = newState;
             OnCurrentStateChanged();
             return;
@@ -118,7 +124,6 @@ public class UIManager : Service
         yield return new WaitForSeconds(waitTime);
 
         isChangingState = false;
-        previousState = currentState;
         currentState = newState;
         OnCurrentStateChanged();
     }
@@ -162,6 +167,10 @@ public class UIManager : Service
             case UIStates.Settings:
                 visiblePanels.Clear();
                 visiblePanels.Add(UIPanels.SettingsMenu);
+                break;
+            case UIStates.LevelEnd:
+                visiblePanels.Clear();
+                visiblePanels.Add(UIPanels.LevelEndMenu);
                 break;
         }
         UpdateVisiblePanels();

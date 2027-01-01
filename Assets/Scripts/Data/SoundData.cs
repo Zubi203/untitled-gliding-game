@@ -22,6 +22,7 @@ public class SoundData : ScriptableObject
     [Header("UI")]
     public AudioClip ButtonHover;
     public AudioClip ButtonPress;
+    public AudioClip SliderChange;
     public AudioClip ComboLow;
     public AudioClip ComboMedium;
     public AudioClip ComboHigh;
